@@ -1,0 +1,170 @@
+﻿import { auth, db } from "../../js/firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  signOut,
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  doc,
+  getDocFromServer,
+  onSnapshot,
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// ==========================================
+// ADMINISTRATOR PAGE PROTECTION
+// ==========================================
+
+export function protectPage(onReady) {
+  let unsubscribe = null;
+
+  let version = 0;
+
+  let accessBlocked = false;
+  let initializedUid = null;
+  const loading = document.getElementById("authLoading");
+
+  const app = document.getElementById("adminApp");
+
+  function hideApp() {
+    app?.classList.add("hidden");
+
+    // Close all native dialogs, including dialogs
+    // located outside the main application.
+
+    document.querySelectorAll("dialog[open]").forEach((dialog) => {
+      dialog.close();
+    });
+  }
+
+  function stopMonitoring() {
+    if (unsubscribe) {
+      unsubscribe();
+
+      unsubscribe = null;
+    }
+  }
+
+  function showBlockedMessage(message) {
+    hideApp();
+
+    if (loading) {
+      loading.classList.remove("hidden");
+
+      loading.textContent = message;
+    }
+  }
+
+  async function denyAccess(expectedVersion) {
+    if (expectedVersion !== version || accessBlocked) {
+      return;
+    }
+
+    accessBlocked = true;
+
+    version++;
+
+    stopMonitoring();
+
+    showBlockedMessage("Administrator access blocked.");
+
+    try {
+      await signOut(auth);
+
+      location.replace("index.html");
+    } catch {
+      showBlockedMessage("Access blocked. Please return to the login page.");
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    const current = ++version;
+
+    stopMonitoring();
+
+    hideApp();
+
+    if (!user) {
+      location.replace("index.html");
+
+      return;
+    }
+    if (accessBlocked) {
+      showBlockedMessage("Administrator access blocked.");
+
+      return;
+    }
+    if (initializedUid !== null) {
+      location.reload();
+      return;
+    }
+    if (loading) {
+      loading.classList.remove("hidden");
+    }
+
+    try {
+      const reference = doc(db, "admins", user.uid);
+
+      const snapshot = await getDocFromServer(reference);
+
+      if (current !== version || auth.currentUser?.uid !== user.uid) {
+        return;
+      }
+
+      const data = snapshot.data();
+
+      if (!snapshot.exists() || data?.active !== true || data?.role !== "superadmin") {
+        await denyAccess(current);
+
+        return;
+      }
+
+      unsubscribe = onSnapshot(
+        reference,
+
+        (updated) => {
+          if (current !== version) return;
+
+          const admin = updated.data();
+
+          if (!updated.exists() || admin?.active !== true || admin?.role !== "superadmin") {
+            void denyAccess(current);
+          }
+        },
+
+        () => {
+          void denyAccess(current);
+        },
+      );
+
+      loading?.classList.add("hidden");
+
+      app?.classList.remove("hidden");
+      initializedUid = user.uid;
+      await onReady(user, data);
+
+      if (current !== version) return;
+
+      if (auth.currentUser?.uid !== user.uid) {
+        await denyAccess(current);
+      }
+    } catch (error) {
+      if (current !== version) return;
+
+      console.error("Administrator workspace unavailable:", error.stack);
+      stopMonitoring();
+
+      showBlockedMessage("Unable to verify or load your workspace. Please refresh.");
+    }
+  });
+}
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+export async function logout() {
+  await signOut(auth);
+
+  location.replace("index.html");
+}

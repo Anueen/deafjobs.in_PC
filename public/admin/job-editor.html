@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Job Editor | DeafJobs Admin</title>
+
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script type="module" src="js/job-editor.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6"
+    >
+      <div
+        class="h-9 w-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm text-slate-500">Opening job editor...</p>
+    </div>
+
+    <!-- APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <!-- MOBILE OVERLAY -->
+
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <!-- SHARED SIDEBAR -->
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <!-- WORKSPACE -->
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- SHARED TOPBAR -->
+
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <!-- MAIN -->
+
+        <main class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 p-2.5 sm:p-4">
+          <!-- PAGE HEADER -->
+
+          <section class="flex shrink-0 items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <a
+                href="jobs.html"
+                aria-label="Back to jobs"
+                class="shrink-0 rounded-xl border border-slate-200 bg-white p-2.5 transition hover:bg-slate-50"
+              >
+                <i data-lucide="arrow-left" class="h-5 w-5"></i>
+              </a>
+
+              <div class="min-w-0">
+                <p class="text-[11px] font-medium text-slate-500">Workspace / Jobs</p>
+
+                <h1
+                  id="editorTitle"
+                  class="truncate text-xl font-extrabold tracking-tight sm:text-2xl"
+                >
+                  Create new job
+                </h1>
+              </div>
+            </div>
+
+            <span
+              id="editorStatus"
+              class="shrink-0 rounded-full bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-700"
+            >
+              New draft
+            </span>
+          </section>
+
+          <!-- EDITOR CARD -->
+
+          <section
+            class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          >
+            <!-- PROGRESS HEADER -->
+
+            <div class="shrink-0 border-b border-slate-100 px-4 py-3 sm:px-6">
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <p
+                  id="stepCounter"
+                  class="text-xs font-bold uppercase tracking-wider text-blue-600"
+                >
+                  Step 1 of 9
+                </p>
+
+                <p id="progressText" class="text-xs font-medium text-slate-500">0% completed</p>
+              </div>
+
+              <div
+                id="progressBar"
+                role="progressbar"
+                aria-label="Job editor progress"
+                aria-valuemin="0"
+                aria-valuemax="9"
+                aria-valuenow="0"
+                class="grid grid-cols-9 gap-1.5"
+              ></div>
+            </div>
+
+            <!-- EDITOR BODY -->
+
+            <div class="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_245px]">
+              <!-- MAIN FORM -->
+
+              <form id="jobForm" novalidate class="flex min-h-0 min-w-0 flex-col">
+                <!-- STEP CONTENT -->
+
+                <div
+                  id="editorContent"
+                  class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:px-6 sm:py-4"
+                >
+                  <div class="mx-auto w-full max-w-4xl">
+                    <!-- STEP TITLE -->
+
+                    <div class="mb-4 flex items-start gap-3">
+                      <div
+                        id="stepIcon"
+                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+                      ></div>
+
+                      <div class="min-w-0">
+                        <h2
+                          id="stepTitle"
+                          tabindex="-1"
+                          class="text-lg font-extrabold tracking-tight outline-none sm:text-xl"
+                        ></h2>
+
+                        <p
+                          id="stepDescription"
+                          class="mt-1 text-xs leading-5 text-slate-500 sm:text-sm"
+                        ></p>
+                      </div>
+                    </div>
+
+                    <!-- DYNAMIC FORM FIELDS -->
+
+                    <div id="stepFields" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+                  </div>
+                </div>
+
+                <!-- ERROR / SUCCESS -->
+
+                <div
+                  id="editorMessage"
+                  role="status"
+                  aria-live="polite"
+                  class="mx-4 mb-2 hidden max-h-24 shrink-0 overflow-y-auto rounded-lg border p-2.5 text-xs"
+                ></div>
+
+                <!-- FIXED ACTION BAR -->
+
+                <div class="shrink-0 border-t border-slate-200 bg-white p-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button
+                      id="backStep"
+                      type="button"
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold transition hover:bg-slate-50 disabled:opacity-30 sm:text-sm"
+                    >
+                      <i data-lucide="chevron-left" class="h-4 w-4"></i>
+
+                      Back
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button
+                        id="saveDraft"
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-semibold transition hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+                      >
+                        <i data-lucide="save" class="h-4 w-4"></i>
+
+                        Save draft
+                      </button>
+
+                      <button
+                        id="nextStep"
+                        type="button"
+                        class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700 disabled:opacity-50 sm:text-sm"
+                      >
+                        Continue
+
+                        <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                      </button>
+
+                      <button
+                        id="publishJob"
+                        type="button"
+                        class="hidden items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700 disabled:opacity-50 sm:text-sm"
+                      >
+                        <i data-lucide="check-circle" class="h-4 w-4"></i>
+
+                        Publish job
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <!-- DESKTOP CHECKLIST -->
+
+              <aside class="hidden min-h-0 flex-col border-l border-slate-200 bg-slate-50 xl:flex">
+                <div class="shrink-0 border-b border-slate-200 px-4 py-3">
+                  <h3 class="text-sm font-bold">Job checklist</h3>
+
+                  <p class="mt-1 text-xs text-slate-500">Jump to any section.</p>
+                </div>
+
+                <nav
+                  id="stepNavigation"
+                  aria-label="Job editor steps"
+                  class="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5"
+                ></nav>
+
+                <div class="shrink-0 border-t border-slate-200 p-3">
+                  <div class="flex items-center gap-2">
+                    <div class="rounded-lg bg-emerald-100 p-2 text-emerald-700">
+                      <i data-lucide="shield-check" class="h-4 w-4"></i>
+                    </div>
+
+                    <div>
+                      <p class="text-xs font-semibold">Admin workspace</p>
+
+                      <p class="text-[10px] text-slate-500">Firebase protected</p>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- WORKSPACE FOOTER -->
+
+          <footer
+            class="hidden shrink-0 items-center justify-between gap-3 px-1 text-[11px] text-slate-500 sm:flex"
+          >
+            <span id="saveIndicator" class="flex items-center gap-1.5">
+              <i data-lucide="cloud" class="h-3.5 w-3.5"></i>
+
+              <span id="saveIndicatorText"> Not saved yet </span>
+            </span>
+
+            <span> DeafJobs Editor v3.2 </span>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,972 @@
+import { loadPublishedJobs } from "./jobs-api.js";
+
+("use strict");
+
+window.DeafJobsPortal = (() => {
+  const CONFIG = {
+    savedKey: "deafjobs_saved_jobs_v2",
+  };
+
+  let memorySaved = [];
+
+  function element(tag, className = "", text = "") {
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+
+    if (text !== "") {
+      node.textContent = String(text);
+    }
+
+    return node;
+  }
+
+  function icon(name, className = "h-5 w-5") {
+    const node = element("i", className);
+
+    node.dataset.lucide = name;
+    node.setAttribute("aria-hidden", "true");
+
+    return node;
+  }
+
+  function refreshIcons() {
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  }
+
+  function show(node, visible) {
+    if (node) {
+      node.classList.toggle("hidden", !visible);
+    }
+  }
+
+  function safeText(value, fallback = "") {
+    return typeof value === "string" && value.trim() ? value.trim() : fallback;
+  }
+
+  function stringList(value) {
+    return Array.isArray(value)
+      ? value.filter((item) => typeof item === "string" && item.trim())
+      : [];
+  }
+
+  function safeUrl(value) {
+    if (typeof value !== "string" || !value.trim()) {
+      return null;
+    }
+
+    try {
+      const url = new URL(value);
+
+      if (url.protocol !== "https:" || url.username || url.password) {
+        return null;
+      }
+
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function todayIndia() {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+
+    const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+
+    return `${values.year}-${values.month}-${values.day}`;
+  }
+
+  function validDate(value) {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return false;
+    }
+
+    const date = new Date(`${value}T00:00:00Z`);
+
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  function formatDate(value) {
+    if (!validDate(value)) return "Not specified";
+
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${value}T00:00:00Z`));
+  }
+
+  function isExpired(job) {
+    return Boolean(job.deadline && validDate(job.deadline) && job.deadline < todayIndia());
+  }
+
+  function isPublished(job) {
+    return (
+      job &&
+      typeof job.id === "string" &&
+      typeof job.slug === "string" &&
+      /^[a-zA-Z0-9_-]{1,128}$/.test(job.slug) &&
+      typeof job.title === "string" &&
+      job.title.trim() &&
+      typeof job.company === "string" &&
+      ["Government", "Private"].includes(job.sector) &&
+      job.status === "published" &&
+      validDate(job.postedDate) &&
+      job.postedDate <= todayIndia() &&
+      (!job.deadline || validDate(job.deadline))
+    );
+  }
+
+  async function loadJobs() {
+    const jobs = await loadPublishedJobs();
+
+    return jobs.filter(isPublished);
+  }
+
+  function getSaved() {
+    try {
+      const raw = localStorage.getItem(CONFIG.savedKey);
+
+      if (raw === null) return [...memorySaved];
+
+      const saved = JSON.parse(raw);
+
+      return Array.isArray(saved) ? saved.filter((item) => typeof item === "string") : [];
+    } catch {
+      return [...memorySaved];
+    }
+  }
+
+  function isSaved(slug) {
+    return getSaved().includes(slug);
+  }
+
+  function toggleSaved(slug) {
+    const saved = new Set(getSaved());
+
+    if (saved.has(slug)) {
+      saved.delete(slug);
+    } else {
+      saved.add(slug);
+    }
+
+    memorySaved = [...saved];
+
+    try {
+      localStorage.setItem(CONFIG.savedKey, JSON.stringify(memorySaved));
+    } catch {
+      // Keep bookmarks in memory if storage is unavailable.
+    }
+
+    return saved.has(slug);
+  }
+
+  function jobUrl(job) {
+    return `job.html?id=${encodeURIComponent(job.id)}`;
+  }
+  function location(job) {
+    const city = safeText(job.city);
+    const state = safeText(job.state);
+
+    return [...new Set([city, state].filter(Boolean))].join(", ") || "Location not specified";
+  }
+
+  function makeBadge(text, style = "bg-slate-100 text-slate-700") {
+    return element(
+      "span",
+      `inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ${style}`,
+      text,
+    );
+  }
+
+  function companyIcon(job, large = false) {
+    const node = element(
+      "div",
+      `${large ? "h-16 w-16" : "h-12 w-12"}
+    flex shrink-0 items-center justify-center
+    overflow-hidden rounded-xl border border-slate-100
+    ${job.sector === "Government" ? "bg-violet-50 text-violet-700" : "bg-blue-50 text-blue-700"}`,
+    );
+
+    function fallback() {
+      node.replaceChildren(
+        icon(
+          job.sector === "Government" ? "landmark" : "building-2",
+          large ? "h-8 w-8" : "h-6 w-6",
+        ),
+      );
+
+      refreshIcons();
+    }
+
+    if (job.logoUrl) {
+      const img = element("img", "h-full w-full object-contain p-1.5");
+
+      img.alt = `${job.company} logo`;
+      img.loading = "lazy";
+      img.decoding = "async";
+
+      img.addEventListener("error", fallback, {
+        once: true,
+      });
+
+      img.src = job.logoUrl;
+
+      node.append(img);
+    } else {
+      fallback();
+    }
+
+    return node;
+  }
+
+  function createThumbnail(job) {
+    if (!job.thumbnailUrl) return null;
+
+    const wrapper = element(
+      "div",
+      "overflow-hidden rounded-xl border border-slate-100 bg-slate-50",
+    );
+
+    const image = element("img", "aspect-video w-full object-contain");
+
+    image.alt = `${job.title} recruitment image`;
+    image.loading = "lazy";
+    image.decoding = "async";
+
+    image.addEventListener("error", () => wrapper.remove(), { once: true });
+
+    image.src = job.thumbnailUrl;
+
+    wrapper.append(image);
+
+    return wrapper;
+  }
+
+  function metadata(iconName, value) {
+    const row = element("div", "flex items-start gap-2 text-sm text-slate-600");
+
+    row.append(
+      icon(iconName, "mt-0.5 h-4 w-4 shrink-0"),
+      element("span", "min-w-0 break-words", value),
+    );
+
+    return row;
+  }
+
+  function externalButton(url, label, primary = false) {
+    const safe = safeUrl(url);
+
+    if (!safe) return null;
+
+    const link = element(
+      "a",
+      `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold ${
+        primary
+          ? "bg-blue-700 text-white hover:bg-blue-800"
+          : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+      }`,
+      label,
+    );
+
+    link.href = safe;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+
+    link.append(icon("external-link", "h-4 w-4"));
+
+    return link;
+  }
+
+  function makeSaveButton(job, onChange) {
+    const button = element(
+      "button",
+      "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-blue-50",
+    );
+
+    button.type = "button";
+
+    function update() {
+      const saved = isSaved(job.slug);
+
+      button.replaceChildren(
+        icon(saved ? "bookmark-check" : "bookmark", "h-5 w-5"),
+        element("span", "", saved ? "Saved" : "Save"),
+      );
+
+      button.setAttribute("aria-pressed", String(saved));
+
+      button.setAttribute(
+        "aria-label",
+        saved ? `Remove saved job: ${job.title}` : `Save job: ${job.title}`,
+      );
+
+      button.classList.toggle("text-blue-700", saved);
+
+      refreshIcons();
+    }
+
+    button.addEventListener("click", () => {
+      toggleSaved(job.slug);
+
+      update();
+
+      if (typeof onChange === "function") {
+        onChange();
+      }
+    });
+
+    update();
+
+    return button;
+  }
+
+  function addSection(parent, title, text) {
+    if (!safeText(text)) return;
+
+    const section = element("section", "space-y-3");
+
+    section.append(
+      element("h2", "text-lg font-extrabold text-slate-900", title),
+      element("p", "whitespace-pre-line break-words text-sm leading-7 text-slate-600", text),
+    );
+
+    parent.append(section);
+  }
+
+  function addList(parent, title, values) {
+    const items = stringList(values);
+
+    if (!items.length) return;
+
+    const section = element("section", "space-y-3");
+
+    const list = element(
+      "ul",
+      "list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600 marker:text-blue-600",
+    );
+
+    items.forEach((value) => {
+      list.append(element("li", "break-words", value));
+    });
+
+    section.append(element("h2", "text-lg font-extrabold", title), list);
+
+    parent.append(section);
+  }
+
+  function addFact(parent, label, value) {
+    if (value === null || value === undefined || String(value).trim() === "") {
+      return;
+    }
+
+    const node = element("div", "rounded-xl border border-slate-100 bg-slate-50 p-3");
+
+    node.append(
+      element("dt", "text-xs font-medium text-slate-500", label),
+      element("dd", "mt-1 break-words text-sm font-bold text-slate-800", value),
+    );
+
+    parent.append(node);
+  }
+
+  function createJobCard(job, selected, onSelect, onSave) {
+    const card = element(
+      "article",
+      `rounded-2xl border bg-white p-4 transition ${
+        selected ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200 hover:border-blue-300"
+      }`,
+    );
+
+    const top = element("div", "flex items-start gap-3");
+
+    const identity = element("div", "min-w-0 flex-1");
+
+    const heading = element("h3", "break-words text-base font-extrabold leading-snug");
+
+    const link = element("a", "hover:text-blue-700 hover:underline", job.title);
+
+    link.href = jobUrl(job);
+
+    link.addEventListener("click", (event) => {
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+
+      if (
+        desktop &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.altKey &&
+        typeof onSelect === "function"
+      ) {
+        event.preventDefault();
+
+        onSelect(job.slug);
+      }
+    });
+
+    if (selected) {
+      link.setAttribute("aria-current", "true");
+    }
+
+    heading.append(link);
+
+    identity.append(heading, element("p", "mt-1 break-words text-sm text-slate-500", job.company));
+
+    const bookmark = element(
+      "button",
+      "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg hover:bg-blue-50",
+    );
+
+    bookmark.type = "button";
+
+    const saved = isSaved(job.slug);
+
+    bookmark.append(
+      icon(
+        saved ? "bookmark-check" : "bookmark",
+        saved ? "h-5 w-5 text-blue-700" : "h-5 w-5 text-slate-500",
+      ),
+    );
+
+    bookmark.setAttribute("aria-pressed", String(saved));
+    bookmark.setAttribute("aria-label", `Save or remove ${job.title}`);
+
+    bookmark.addEventListener("click", () => {
+      toggleSaved(job.slug);
+
+      if (typeof onSave === "function") {
+        onSave();
+      }
+    });
+
+    top.append(companyIcon(job), identity, bookmark);
+
+    const badges = element("div", "mt-4 flex flex-wrap gap-2");
+
+    badges.append(
+      makeBadge(
+        job.sector,
+        job.sector === "Government" ? "bg-violet-50 text-violet-700" : "bg-blue-50 text-blue-700",
+      ),
+      makeBadge(safeText(job.employmentType, "Job")),
+    );
+
+    if (job.demo === true) {
+      badges.append(makeBadge("Sample only", "bg-amber-100 text-amber-900"));
+    } else if (job.verified === true) {
+      badges.append(makeBadge("Source checked", "bg-emerald-50 text-emerald-800"));
+    }
+
+    const details = element("div", "mt-4 space-y-2");
+
+    details.append(
+      metadata("map-pin", location(job)),
+      metadata("wallet", safeText(job.salary, "Salary not disclosed")),
+      metadata("briefcase-business", safeText(job.experience, "Check requirements")),
+    );
+
+    if (job.accessibilityConfirmed === true && job.demo !== true) {
+      details.append(metadata("accessibility", "Accessibility support confirmed"));
+    }
+
+    const bottom = element(
+      "div",
+      "mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3",
+    );
+
+    bottom.append(
+      element(
+        "span",
+        "text-xs text-slate-500",
+        job.deadline
+          ? `Closes ${formatDate(job.deadline)}`
+          : `Posted ${formatDate(job.postedDate)}`,
+      ),
+    );
+
+    const view = element(
+      "a",
+      "inline-flex min-h-10 items-center gap-1 text-sm font-bold text-blue-700 hover:underline",
+      "View Details",
+    );
+
+    view.href = jobUrl(job);
+
+    view.addEventListener("click", (event) => {
+      if (
+        window.matchMedia("(min-width: 1024px)").matches &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !event.altKey &&
+        typeof onSelect === "function"
+      ) {
+        event.preventDefault();
+
+        onSelect(job.slug);
+      }
+    });
+
+    view.append(icon("arrow-right", "h-4 w-4"));
+
+    bottom.append(view);
+
+    card.append(top, badges, details, bottom);
+
+    return card;
+  }
+
+  async function shareJob(job, status) {
+    const url = new URL(jobUrl(job), window.location.href).href;
+
+    try {
+      if (typeof navigator.share === "function") {
+        await navigator.share({
+          title: job.title,
+          text: `${job.title} — ${job.company}`,
+          url,
+        });
+
+        return;
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+
+        status.textContent = "Job link copied!";
+
+        return;
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+
+    status.textContent = `Copy this link: ${url}`;
+  }
+
+  function renderJobDetails(container, job, options = {}) {
+    container.replaceChildren();
+
+    const wrapper = element("div", "min-w-0 space-y-6 p-5 sm:p-7");
+
+    const header = element("div", "flex items-start gap-4");
+
+    const identity = element("div", "min-w-0 flex-1");
+
+    identity.append(
+      element(
+        options.standalone ? "h1" : "h2",
+        "break-words text-2xl font-extrabold tracking-tight sm:text-3xl",
+        job.title,
+      ),
+      element("p", "mt-2 break-words font-medium text-slate-600", job.company),
+      element("p", "mt-1 text-sm text-slate-500", location(job)),
+    );
+
+    header.append(companyIcon(job, true), identity);
+
+    wrapper.append(header);
+
+    const thumbnail = createThumbnail(job);
+
+    if (thumbnail) {
+      wrapper.append(thumbnail);
+    }
+    const badges = element("div", "flex flex-wrap gap-2");
+
+    badges.append(
+      makeBadge(job.sector, "bg-blue-50 text-blue-700"),
+      makeBadge(safeText(job.employmentType, "Job")),
+      makeBadge(safeText(job.workMode, "Work mode not specified")),
+    );
+
+    if (job.demo === true) {
+      badges.append(makeBadge("Demonstration only", "bg-amber-100 text-amber-900"));
+    } else if (job.verified === true) {
+      badges.append(makeBadge("Source checked", "bg-emerald-50 text-emerald-800"));
+    }
+
+    if (isExpired(job)) {
+      badges.append(makeBadge("Applications closed", "bg-red-50 text-red-700"));
+    }
+
+    wrapper.append(badges);
+
+    const salary = element(
+      "p",
+      "text-xl font-extrabold text-slate-900",
+      safeText(job.salary, "Salary not disclosed"),
+    );
+
+    wrapper.append(salary);
+
+    const actions = element("div", "flex flex-wrap gap-2");
+
+    const applicationAllowed = job.demo !== true && !isExpired(job);
+
+    const apply = applicationAllowed
+      ? externalButton(
+          job.applyUrl,
+          job.sector === "Government" ? "Apply on Official Website" : "Apply Now",
+          true,
+        )
+      : null;
+
+    if (apply) {
+      actions.append(apply);
+    } else {
+      const disabled = element(
+        "button",
+        "min-h-12 rounded-xl bg-slate-100 px-5 py-3 text-sm font-bold text-slate-500",
+        job.demo === true
+          ? "Sample — Cannot Apply"
+          : isExpired(job)
+            ? "Applications Closed"
+            : "Application Link Unavailable",
+      );
+
+      disabled.type = "button";
+      disabled.disabled = true;
+
+      actions.append(disabled);
+    }
+
+    actions.append(makeSaveButton(job, options.onSave));
+
+    const share = element(
+      "button",
+      "inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50",
+      "Share",
+    );
+
+    share.type = "button";
+
+    share.prepend(icon("share-2", "h-4 w-4"));
+
+    const shareStatus = element("p", "break-all text-sm text-blue-700 empty:hidden");
+
+    shareStatus.setAttribute("role", "status");
+
+    share.addEventListener("click", () => {
+      shareJob(job, shareStatus);
+    });
+
+    actions.append(share);
+
+    wrapper.append(actions, shareStatus);
+
+    if (job.demo !== true) {
+      const sourceLinks = element("div", "flex flex-wrap gap-2");
+
+      const notification = externalButton(job.notificationUrl, "Official Notification");
+
+      const source = externalButton(job.sourceUrl, "Original Source");
+
+      if (notification) sourceLinks.append(notification);
+      if (source) sourceLinks.append(source);
+
+      if (sourceLinks.children.length) {
+        wrapper.append(sourceLinks);
+      }
+    }
+
+    if (!options.standalone) {
+      const fullPage = element(
+        "a",
+        "inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline",
+        "Open Full Job Page",
+      );
+
+      fullPage.href = jobUrl(job);
+
+      fullPage.append(icon("arrow-right", "h-4 w-4"));
+
+      wrapper.append(fullPage);
+    }
+
+    // JOB OVERVIEW
+
+    const overview = element("section", "space-y-4 border-t border-slate-100 pt-6");
+
+    overview.append(element("h2", "text-lg font-extrabold", "Job Overview"));
+
+    const facts = element("dl", "grid grid-cols-2 gap-3");
+
+    addFact(facts, "Location", location(job));
+    addFact(facts, "Experience", safeText(job.experience, "Not specified"));
+    addFact(facts, "Qualification", safeText(job.qualification, "Check requirements"));
+    addFact(facts, "Employment", job.employmentType);
+    addFact(facts, "Work mode", job.workMode);
+    addFact(facts, "Vacancies", job.vacancies);
+    addFact(facts, "Posted on", formatDate(job.postedDate));
+    addFact(facts, "Last date", job.deadline ? formatDate(job.deadline) : "Not specified");
+    addFact(facts, "Age limit", job.ageLimit);
+    addFact(facts, "Application fee", job.applicationFee);
+
+    overview.append(facts);
+
+    wrapper.append(overview);
+
+    // ACCESSIBILITY
+
+    const access = element("section", "rounded-2xl border border-blue-200 bg-blue-50 p-5");
+
+    const accessTitle = element(
+      "h2",
+      "flex items-center gap-2 font-extrabold text-blue-950",
+      "Deaf & HH Eligibility",
+    );
+
+    accessTitle.prepend(icon("accessibility", "h-6 w-6"));
+
+    access.append(
+      accessTitle,
+      element(
+        "p",
+        "mt-3 break-words text-sm font-semibold text-blue-900",
+        safeText(job.deafEligibility, "Eligibility not yet confirmed"),
+      ),
+    );
+
+    if (safeText(job.pwbdReservation)) {
+      access.append(
+        element("p", "mt-2 text-sm text-blue-900", `PwBD reservation: ${job.pwbdReservation}`),
+      );
+    }
+
+    if (job.accessibilityConfirmed === true && job.demo !== true) {
+      const list = element("ul", "mt-3 list-disc space-y-2 pl-5 text-sm text-blue-900");
+
+      stringList(job.accessibility).forEach((item) => {
+        list.append(element("li", "", item));
+      });
+
+      access.append(list);
+    } else {
+      access.append(
+        element(
+          "p",
+          "mt-3 text-sm leading-relaxed text-blue-800",
+          "Accessibility arrangements have not been confirmed. Check with the employer or read the official notification before applying.",
+        ),
+      );
+    }
+
+    if (job.accessibilityNotes) {
+      access.append(
+        element(
+          "p",
+          "mt-3 whitespace-pre-line break-words text-sm leading-6 text-blue-900",
+          job.accessibilityNotes,
+        ),
+      );
+    }
+
+    wrapper.append(access);
+    // DESCRIPTION AND REQUIREMENTS
+
+    addSection(wrapper, "Job Description", job.description);
+
+    addList(wrapper, "Responsibilities", job.responsibilities);
+
+    addList(wrapper, "Requirements", job.requirements);
+
+    const skills = stringList(job.skills);
+
+    if (skills.length) {
+      const section = element("section", "space-y-3");
+
+      section.append(element("h2", "text-lg font-extrabold", "Required Skills"));
+
+      const chips = element("div", "flex flex-wrap gap-2");
+
+      skills.forEach((skill) => {
+        chips.append(makeBadge(skill));
+      });
+
+      section.append(chips);
+
+      wrapper.append(section);
+    }
+
+    addSection(wrapper, "How to Apply", job.applicationInstructions);
+
+    if (job.sourceName && job.demo !== true) {
+      addSection(wrapper, "Source", job.sourceName);
+    }
+
+    // SAFETY AND REPORT
+
+    const safety = element(
+      "div",
+      "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900",
+    );
+
+    safety.textContent =
+      "Always verify the original vacancy and application requirements. DeafJobs.in does not guarantee selection or employment.";
+
+    wrapper.append(safety);
+
+    const report = element(
+      "a",
+      "inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-red-700",
+      "Report incorrect or suspicious job",
+    );
+
+    report.href = `contact.html?job=${encodeURIComponent(job.id)}`;
+
+    report.prepend(icon("flag", "h-4 w-4"));
+
+    wrapper.append(report);
+
+    container.append(wrapper);
+
+    refreshIcons();
+  }
+
+  return {
+    element,
+    icon,
+    refreshIcons,
+    show,
+    safeText,
+    safeUrl,
+    stringList,
+    todayIndia,
+    formatDate,
+    isExpired,
+    loadJobs,
+    getSaved,
+    isSaved,
+    toggleSaved,
+    jobUrl,
+    location,
+    createJobCard,
+    renderJobDetails,
+  };
+})();
+
+// INDIVIDUAL JOB PAGE INITIALIZATION
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const details = document.getElementById("singleJobDetails");
+
+  if (!details) return;
+
+  const portal = window.DeafJobsPortal;
+
+  const loading = document.getElementById("singleJobLoading");
+  const error = document.getElementById("singleJobError");
+  const errorTitle = document.getElementById("singleJobErrorTitle");
+  const errorMessage = document.getElementById("singleJobErrorMessage");
+  const relatedSection = document.getElementById("relatedJobsSection");
+  const relatedList = document.getElementById("relatedJobs");
+
+  function showError(title, message) {
+    portal.show(loading, false);
+    portal.show(details, false);
+    portal.show(error, true);
+
+    errorTitle.textContent = title;
+    errorMessage.textContent = message;
+
+    document.title = `${title} | DeafJobs.in`;
+
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+
+    portal.refreshIcons();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+
+  const slug = params.get("id") || params.get("slug");
+
+  if (!slug || !/^[a-zA-Z0-9_-]{1,128}$/.test(slug)) {
+    showError("Job not found", "Please select a job from our job portal.");
+
+    return;
+  }
+
+  try {
+    const jobs = await portal.loadJobs();
+
+    const job = jobs.find((item) => item.slug === slug);
+
+    if (!job) {
+      showError("Job unavailable", "This vacancy may have been removed or is no longer published.");
+
+      return;
+    }
+
+    document.title = `${job.title} | ${job.company} | DeafJobs.in`;
+
+    const canonical = new URL(portal.jobUrl(job), "https://deafjobs.in/").href;
+
+    document.getElementById("jobCanonical").href = canonical;
+
+    const description = portal.safeText(job.description, `${job.title} at ${job.company}`);
+
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", description.slice(0, 160));
+
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
+
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", description.slice(0, 160));
+
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
+    if (job.thumbnailUrl || job.logoUrl) {
+      document
+        .querySelector('meta[property="og:image"]')
+        ?.setAttribute("content", job.thumbnailUrl || job.logoUrl);
+    }
+    if (job.demo === true || portal.isExpired(job)) {
+      document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+    }
+
+    portal.renderJobDetails(details, job, {
+      standalone: true,
+    });
+
+    portal.show(loading, false);
+    portal.show(details, true);
+
+    const related = jobs
+      .filter((item) => item.slug !== job.slug && !portal.isExpired(item) && item.demo === job.demo)
+      .sort((a, b) => {
+        return Number(b.sector === job.sector) - Number(a.sector === job.sector);
+      })
+      .slice(0, 3);
+
+    function renderRelated() {
+      relatedList.replaceChildren();
+
+      related.forEach((item) => {
+        relatedList.append(portal.createJobCard(item, false, null, renderRelated));
+      });
+
+      portal.refreshIcons();
+    }
+
+    if (related.length) {
+      renderRelated();
+
+      portal.show(relatedSection, true);
+    }
+  } catch (error) {
+    console.error("Job loading failed:", error);
+
+    showError("Unable to load job", "Please check your connection and try again.");
+  }
+});

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Events & Training for Deaf Candidates | DeafJobs.in</title>
+
+    <meta
+      name="description"
+      content="Discover accessible job fairs, workshops, skill training, webinars and community events for Deaf and Hard-of-Hearing candidates in India."
+    />
+
+    <meta name="robots" content="index, follow" />
+
+    <link rel="canonical" href="https://deafjobs.in/events.html" />
+    <link rel="icon" href="img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script src="js/script.js" defer></script>
+    <script type="module" src="js/events.js"></script>
+  </head>
+
+  <body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+    <!-- HEADER -->
+
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-3">
+          <img
+            src="img/logo.png"
+            alt=""
+            width="48"
+            height="48"
+            class="h-12 w-12 rounded-xl object-contain"
+          />
+
+          <div>
+            <span class="block text-2xl font-extrabold tracking-tight">
+              DeafJobs<span class="text-blue-600">.in</span>
+            </span>
+
+            <span class="hidden text-xs font-medium text-slate-600 sm:block">
+              Equal Opportunity. Better Tomorrow.
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
+          <a href="index.html" aria-current="page" class="font-semibold text-blue-700"> Home </a>
+
+          <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            Jobs
+          </a>
+          <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+            Events
+          </a>
+
+          <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            About
+          </a>
+          <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
+          <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            Contact
+          </a>
+
+          <a
+            href="register.html"
+            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
+          >
+            <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
+            Register
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="menuButton"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+          class="rounded-xl border border-slate-200 p-3 lg:hidden"
+        >
+          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav
+        id="mobileMenu"
+        aria-label="Mobile navigation"
+        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
+      >
+        <div class="flex flex-col gap-2">
+          <a
+            href="index.html"
+            aria-current="page"
+            class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
+          >
+            Home
+          </a>
+
+          <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
+
+          <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+          <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+          <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
+
+          <a
+            href="register.html"
+            class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
+          >
+            Register Now
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <!-- HERO -->
+
+      <section class="border-b border-blue-100 bg-linear-to-br from-blue-50 via-white to-indigo-50">
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+          <div class="max-w-3xl">
+            <div
+              class="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-700"
+            >
+              <i data-lucide="calendar-days" class="h-4 w-4"></i>
+
+              Learn. Connect. Grow.
+            </div>
+
+            <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+              Events & Training
+            </h1>
+
+            <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Discover workshops, job fairs, skill development programmes and accessible learning
+              opportunities for Deaf and Hard-of-Hearing candidates.
+            </p>
+          </div>
+
+          <div class="relative mt-7 max-w-2xl">
+            <i
+              data-lucide="search"
+              class="pointer-events-none absolute top-4 left-4 h-5 w-5 text-slate-400"
+            >
+            </i>
+
+            <input
+              id="eventSearch"
+              type="search"
+              aria-label="Search events"
+              placeholder="Search events, training or organizers..."
+              class="h-14 w-full rounded-xl border border-slate-200 bg-white pr-4 pl-12 text-sm shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- EVENTS DIRECTORY -->
+
+      <section class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <!-- CATEGORY FILTERS -->
+
+        <div id="categoryFilters" class="mb-6 flex flex-wrap gap-2"></div>
+
+        <!-- LOADING -->
+
+        <div
+          id="eventsLoading"
+          role="status"
+          class="flex flex-col items-center justify-center gap-4 rounded-2xl border border-slate-200 bg-white py-20"
+        >
+          <div
+            class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+          ></div>
+
+          <p class="text-sm text-slate-500">Loading events...</p>
+        </div>
+
+        <!-- ERROR -->
+
+        <div
+          id="eventsError"
+          role="alert"
+          class="hidden rounded-2xl border border-red-200 bg-white p-8 text-center"
+        >
+          <i data-lucide="wifi-off" class="mx-auto mb-4 h-10 w-10 text-red-500"> </i>
+
+          <h2 class="text-lg font-bold">Unable to load events</h2>
+
+          <p class="mt-2 text-sm text-slate-500">
+            Please check your internet connection and try again.
+          </p>
+
+          <button
+            id="retryEvents"
+            type="button"
+            class="mt-5 rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white"
+          >
+            Try again
+          </button>
+        </div>
+
+        <!-- RESULTS -->
+
+        <div id="eventsSection" class="hidden">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 id="eventsHeading" class="text-xl font-extrabold sm:text-2xl">Upcoming events</h2>
+
+              <p id="eventCount" aria-live="polite" class="mt-1 text-sm text-slate-500">
+                0 events found
+              </p>
+            </div>
+
+            <div class="flex w-full flex-wrap gap-2 sm:w-auto">
+              <select
+                id="modeFilter"
+                aria-label="Filter event mode"
+                class="min-h-11 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="all">All modes</option>
+                <option value="online">Online</option>
+                <option value="offline">In person</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+
+              <select
+                id="statusFilter"
+                aria-label="Filter event status"
+                class="min-h-11 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="active">Upcoming & ongoing</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="ongoing">Ongoing</option>
+                <option value="completed">Completed</option>
+                <option value="all">All events</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- EVENT GRID -->
+
+          <div id="eventGrid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+          <!-- EMPTY STATE -->
+
+          <div
+            id="eventsEmpty"
+            class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center"
+          >
+            <div
+              class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-500"
+            >
+              <i data-lucide="calendar-days" class="h-10 w-10"></i>
+            </div>
+
+            <h3 class="text-xl font-bold">No events found</h3>
+
+            <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-500">
+              Try another search or check back for new events and training opportunities.
+            </p>
+
+            <button
+              id="clearFilters"
+              type="button"
+              class="mt-5 rounded-lg border border-slate-200 px-5 py-3 text-sm font-bold hover:bg-slate-50"
+            >
+              Clear filters
+            </button>
+          </div>
+
+          <div class="mt-8 text-center">
+            <button
+              id="loadMore"
+              type="button"
+              class="hidden rounded-xl border border-blue-200 bg-white px-6 py-3 text-sm font-bold text-blue-700 hover:bg-blue-50"
+            >
+              Load more events
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- INFORMATION -->
+
+      <section class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <div
+          class="flex items-start gap-4 rounded-2xl border border-blue-100 bg-blue-50 p-5 sm:p-6"
+        >
+          <i data-lucide="info" class="mt-0.5 h-6 w-6 shrink-0 text-blue-600"> </i>
+
+          <div>
+            <h2 class="font-bold text-blue-950">Before registering</h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-blue-900">
+              Events are organized by independent organizations. Please confirm dates, fees,
+              eligibility and accessibility arrangements directly with the organizer before
+              participating.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="border-t border-slate-200 bg-white">
+      <div
+        class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 text-sm text-slate-500 sm:flex-row sm:px-6 lg:px-8"
+      >
+        <p>&copy; <span id="year">2026</span> DeafJobs.in</p>
+
+        <nav class="flex flex-wrap justify-center gap-4">
+          <a href="privacy.html" class="hover:text-blue-600">Privacy Policy</a>
+          <a href="terms.html" class="hover:text-blue-600">Terms</a>
+          <a href="contact.html" class="hover:text-blue-600">Contact</a>
+        </nav>
+      </div>
+    </footer>
+
+    <button
+      id="backToTop"
+      type="button"
+      aria-label="Back to top"
+      class="fixed right-5 bottom-5 z-40 hidden rounded-xl bg-blue-600 p-3 text-white shadow-lg"
+    >
+      <i data-lucide="arrow-up" class="h-5 w-5"></i>
+    </button>
+  </body>
+</html>

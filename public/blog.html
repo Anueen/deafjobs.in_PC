@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Career & Knowledge Hub | DeafJobs.in</title>
+
+    <meta
+      name="description"
+      content="Career guidance, resume tips, accessible interviews, skills and employment resources for Deaf and Hard-of-Hearing professionals in India."
+    />
+
+    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="robots" content="index, follow" />
+
+    <link rel="canonical" href="https://deafjobs.in/blog.html" />
+    <link rel="icon" type="image/png" href="img/logo.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Career & Knowledge Hub | DeafJobs.in" />
+    <meta property="og:description" content="Learn, grow and build your career." />
+    <meta property="og:url" content="https://deafjobs.in/blog.html" />
+    <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script src="js/script.js" defer></script>
+    <script type="module" src="js/blog.js"></script>
+  </head>
+
+  <body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-4 focus:text-white"
+    >
+      Skip to main content
+    </a>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-3">
+          <img
+            src="img/logo.png"
+            alt=""
+            width="48"
+            height="48"
+            class="h-12 w-12 rounded-xl object-contain"
+          />
+
+          <div>
+            <span class="block text-2xl font-extrabold tracking-tight">
+              DeafJobs<span class="text-blue-600">.in</span>
+            </span>
+
+            <span class="hidden text-xs font-medium text-slate-600 sm:block">
+              Equal Opportunity. Better Tomorrow.
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
+          <a href="index.html" aria-current="page" class="font-semibold text-blue-700"> Home </a>
+
+          <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            Jobs
+          </a>
+          <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+            Events
+          </a>
+
+          <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            About
+          </a>
+          <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
+          <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+            Contact
+          </a>
+
+          <a
+            href="register.html"
+            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
+          >
+            <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
+            Register
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="menuButton"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+          class="rounded-xl border border-slate-200 p-3 lg:hidden"
+        >
+          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav
+        id="mobileMenu"
+        aria-label="Mobile navigation"
+        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
+      >
+        <div class="flex flex-col gap-2">
+          <a
+            href="index.html"
+            aria-current="page"
+            class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
+          >
+            Home
+          </a>
+
+          <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
+
+          <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+          <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+          <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
+
+          <a
+            href="register.html"
+            class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
+          >
+            Register Now
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="flex-1">
+      <!-- HERO -->
+      <section class="border-b border-blue-100 bg-linear-to-br from-blue-50 via-white to-indigo-50">
+        <div class="mx-auto max-w-7xl px-5 py-10 text-center sm:px-6 lg:px-8 lg:py-14">
+          <div
+            class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-xs font-bold text-blue-700"
+          >
+            <i data-lucide="book-open" class="h-4 w-4" aria-hidden="true"></i>
+
+            DEAFJOBS KNOWLEDGE HUB
+          </div>
+
+          <h1 class="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            Learn. Grow.
+            <span class="text-blue-700">Succeed.</span>
+          </h1>
+
+          <p class="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-lg">
+            Career advice, interview tips, useful resources and skills for Deaf and Hard-of-Hearing
+            professionals.
+          </p>
+
+          <!-- SEARCH -->
+          <div class="relative mx-auto mt-7 max-w-2xl">
+            <label for="blogSearch" class="sr-only"> Search articles </label>
+
+            <i
+              data-lucide="search"
+              class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            ></i>
+
+            <input
+              id="blogSearch"
+              type="search"
+              placeholder="Search resume, interview, career..."
+              autocomplete="off"
+              class="min-h-14 w-full rounded-2xl border border-slate-200 bg-white py-4 pr-5 pl-12 text-base shadow-sm outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTENT -->
+      <section class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
+        <!-- CATEGORY FILTERS -->
+        <div class="mb-8">
+          <h2 class="mb-3 text-sm font-bold text-slate-700">Explore topics</h2>
+
+          <div
+            id="categoryFilters"
+            role="group"
+            aria-label="Filter articles by category"
+            class="flex flex-wrap gap-2"
+          ></div>
+        </div>
+
+        <!-- LOADING -->
+        <div
+          id="blogLoading"
+          role="status"
+          class="rounded-2xl border border-slate-200 bg-white p-12 text-center"
+        >
+          <div
+            class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-blue-100 border-t-blue-700 motion-reduce:animate-none"
+          ></div>
+
+          <p class="mt-4 text-sm font-semibold text-slate-600">Loading articles...</p>
+        </div>
+
+        <!-- ERROR -->
+        <div
+          id="blogError"
+          role="alert"
+          class="hidden rounded-2xl border border-red-200 bg-red-50 p-8 text-center"
+        >
+          <i data-lucide="wifi-off" class="mx-auto h-10 w-10 text-red-600" aria-hidden="true"></i>
+
+          <h2 class="mt-4 text-xl font-bold">Unable to load articles</h2>
+
+          <p class="mt-2 text-sm text-slate-600">Please check your connection and try again.</p>
+
+          <button
+            id="retryBlog"
+            type="button"
+            class="mt-5 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white hover:bg-blue-800"
+          >
+            Try Again
+          </button>
+        </div>
+
+        <!-- FEATURED ARTICLE -->
+        <section id="featuredSection" class="mb-10 hidden">
+          <div class="mb-4 flex items-center gap-2">
+            <i data-lucide="star" class="h-5 w-5 text-amber-500" aria-hidden="true"></i>
+
+            <h2 class="text-xl font-extrabold sm:text-2xl">Featured Article</h2>
+          </div>
+
+          <div id="featuredArticle"></div>
+        </section>
+
+        <!-- ARTICLES -->
+        <section id="articlesSection" class="hidden">
+          <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 id="articlesHeading" class="text-xl font-extrabold sm:text-2xl">
+                Latest Articles
+              </h2>
+
+              <p id="articleCount" aria-live="polite" class="mt-1 text-sm text-slate-500"></p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label for="blogSort" class="text-sm font-medium"> Sort: </label>
+
+              <select
+                id="blogSort"
+                class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="title">Title A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="articleGrid" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+          <!-- EMPTY RESULTS -->
+          <div
+            id="blogEmpty"
+            class="hidden rounded-2xl border border-slate-200 bg-white p-10 text-center"
+          >
+            <i
+              data-lucide="search-x"
+              class="mx-auto h-12 w-12 text-slate-400"
+              aria-hidden="true"
+            ></i>
+
+            <h3 class="mt-4 text-xl font-bold">No articles found</h3>
+
+            <p class="mt-2 text-sm text-slate-500">Try another keyword or category.</p>
+
+            <button
+              id="clearFilters"
+              type="button"
+              class="mt-5 rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+            >
+              Clear Filters
+            </button>
+          </div>
+
+          <div class="mt-8 text-center">
+            <button
+              id="loadMore"
+              type="button"
+              class="hidden rounded-xl border border-slate-300 bg-white px-7 py-3 text-sm font-bold hover:border-blue-600 hover:text-blue-700"
+            >
+              Load More Articles
+            </button>
+          </div>
+        </section>
+
+        <noscript>
+          <p class="rounded-xl bg-amber-50 p-5 text-sm text-amber-900">
+            Please enable JavaScript to browse our articles.
+          </p>
+        </noscript>
+      </section>
+
+      <!-- WHATSAPP CTA -->
+      <section class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col items-center justify-between gap-6 rounded-3xl border border-emerald-200 bg-emerald-50 p-6 text-center lg:flex-row lg:p-8 lg:text-left"
+        >
+          <div class="flex flex-col items-center gap-4 lg:flex-row">
+            <div
+              class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700"
+            >
+              <i data-lucide="message-circle" class="h-8 w-8" aria-hidden="true"></i>
+            </div>
+
+            <div>
+              <h2 class="text-xl font-extrabold text-emerald-950">Stay informed</h2>
+
+              <p class="mt-1 text-sm text-emerald-800">
+                Follow our WhatsApp Channel for job updates and announcements.
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800"
+          >
+            Join WhatsApp Channel
+
+            <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-white">
+      <div class="mx-auto max-w-7xl px-5 py-8 sm:px-6 lg:px-8">
+        <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <a href="index.html" class="flex items-center gap-3">
+              <img
+                src="img/logo.png"
+                alt=""
+                width="40"
+                height="40"
+                class="h-10 w-10 rounded-lg bg-white object-contain"
+              />
+
+              <span class="text-xl font-extrabold">
+                DeafJobs<span class="text-blue-400">.in</span>
+              </span>
+            </a>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-400">
+              Equal opportunities for Deaf and Hard-of-Hearing professionals.
+            </p>
+          </div>
+
+          <div>
+            <h2 class="text-sm font-bold">Explore</h2>
+
+            <nav aria-label="Explore" class="mt-4 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="index.html" class="hover:text-white">Home</a>
+              <a href="jobs.html" class="hover:text-white">Jobs</a>
+              <a href="about.html" class="hover:text-white">About</a>
+              <a href="blog.html" class="hover:text-white">Blog</a>
+            </nav>
+          </div>
+
+          <div>
+            <h2 class="text-sm font-bold">Support</h2>
+
+            <nav aria-label="Support" class="mt-4 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="register.html" class="hover:text-white">Free Registration</a>
+              <a href="contact.html" class="hover:text-white">Contact Us</a>
+              <a href="privacy.html" class="hover:text-white">Privacy Policy</a>
+              <a href="terms.html" class="hover:text-white">Terms & Conditions</a>
+            </nav>
+          </div>
+
+          <div>
+            <h2 class="text-sm font-bold">Get in touch</h2>
+
+            <a
+              href="mailto:contact@deafjobs.in"
+              class="mt-4 block break-all text-sm text-slate-400 hover:text-white"
+            >
+              contact@deafjobs.in
+            </a>
+          </div>
+        </div>
+
+        <div
+          class="mt-8 flex flex-col justify-between gap-3 border-t border-white/10 pt-5 text-center text-xs text-slate-400 sm:flex-row sm:text-left"
+        >
+          <p>&copy; <span id="year">2026</span> DeafJobs.in. All rights reserved.</p>
+
+          <p>Equal Opportunity. Better Tomorrow.</p>
+        </div>
+      </div>
+    </footer>
+
+    <button
+      id="backToTop"
+      type="button"
+      aria-label="Back to top"
+      class="fixed right-5 bottom-5 z-30 hidden h-12 w-12 rounded-xl bg-blue-700 text-white shadow-lg hover:bg-blue-800"
+    >
+      <i data-lucide="arrow-up" class="mx-auto h-6 w-6" aria-hidden="true"></i>
+    </button>
+  </body>
+</html>

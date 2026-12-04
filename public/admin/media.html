@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Media Library | DeafJobs Admin</title>
+
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script type="module" src="js/media-library.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <!-- MAIN WORKSPACE -->
+
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 overflow-y-auto p-3 sm:p-4 lg:p-5"
+        >
+          <!-- PAGE HEADER -->
+
+          <section class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">Media Library</h1>
+
+              <p class="mt-1 text-xs text-slate-500">Manage public website images and assets.</p>
+            </div>
+
+            <button
+              id="openUpload"
+              type="button"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              <i data-lucide="upload" class="h-4 w-4"></i>
+
+              Upload image
+            </button>
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <div class="rounded-lg bg-blue-50 p-3 text-blue-600">
+                <i data-lucide="images" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Total images</p>
+                <p id="totalImages" class="text-xl font-extrabold">—</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <div class="rounded-lg bg-emerald-50 p-3 text-emerald-600">
+                <i data-lucide="hard-drive" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Known file size</p>
+                <p id="totalSize" class="text-xl font-extrabold">—</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <div class="rounded-lg bg-violet-50 p-3 text-violet-600">
+                <i data-lucide="link" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Images in use</p>
+                <p id="usedImages" class="text-xl font-extrabold">—</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+              <div class="rounded-lg bg-amber-50 p-3 text-amber-600">
+                <i data-lucide="cloud" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Media server</p>
+                <p id="mediaStatus" class="text-sm font-extrabold">Checking...</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE MESSAGE -->
+
+          <div
+            id="pageMessage"
+            role="status"
+            aria-live="polite"
+            class="hidden shrink-0 rounded-lg border p-3 text-sm"
+          ></div>
+
+          <!-- MEDIA WORKSPACE -->
+
+          <section class="flex min-h-0 flex-1 flex-col rounded-xl border border-slate-200 bg-white">
+            <!-- TOOLBAR -->
+
+            <div class="flex shrink-0 flex-wrap items-center gap-2 border-b border-slate-200 p-3">
+              <div class="relative min-w-40 flex-1">
+                <i
+                  data-lucide="search"
+                  class="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-400"
+                >
+                </i>
+
+                <input
+                  id="searchInput"
+                  type="search"
+                  aria-label="Search images"
+                  placeholder="Search images..."
+                  class="h-10 w-full rounded-lg border border-slate-200 pr-3 pl-9 text-sm outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <select
+                id="categoryFilter"
+                aria-label="Filter image category"
+                class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="all">All categories</option>
+                <option value="logo">Company logos</option>
+                <option value="thumbnail">Job thumbnails</option>
+                <option value="blog">Blog covers</option>
+                <option value="event">Event covers</option>
+                <option value="banner">Website banners</option>
+              </select>
+
+              <select
+                id="usageFilter"
+                aria-label="Filter image usage"
+                class="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm"
+              >
+                <option value="all">All images</option>
+                <option value="used">In use</option>
+                <option value="unused">No CMS references</option>
+              </select>
+
+              <button
+                id="refreshButton"
+                type="button"
+                aria-label="Refresh media library"
+                class="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 hover:bg-slate-50"
+              >
+                <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+              </button>
+            </div>
+
+            <!-- MEDIA CONTENT -->
+
+            <div class="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
+              <div
+                id="mediaLoading"
+                role="status"
+                class="flex flex-col items-center justify-center gap-3 py-16"
+              >
+                <div
+                  class="h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+                ></div>
+
+                <p class="text-sm text-slate-500">Loading media library...</p>
+              </div>
+
+              <div
+                id="mediaGrid"
+                class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5"
+              ></div>
+
+              <div id="emptyState" class="hidden py-16 text-center">
+                <i data-lucide="images" class="mx-auto mb-4 h-12 w-12 text-slate-300"> </i>
+
+                <h2 class="font-bold">No images found</h2>
+
+                <p class="mt-2 text-sm text-slate-500">Upload an image or change your filters.</p>
+              </div>
+            </div>
+
+            <!-- PAGINATION -->
+
+            <div
+              class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-3"
+            >
+              <p id="resultCount" aria-live="polite" class="text-xs text-slate-500">0 images</p>
+
+              <div class="flex items-center gap-2">
+                <button
+                  id="previousPage"
+                  type="button"
+                  aria-label="Previous page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-30"
+                >
+                  <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                </button>
+
+                <span id="pageNumber" class="px-2 text-xs font-bold"> 1 / 1 </span>
+
+                <button
+                  id="nextPage"
+                  type="button"
+                  aria-label="Next page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-30"
+                >
+                  <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer
+          class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500"
+        >
+          <span>&copy; DeafJobs.in — Administration</span>
+
+          <span>Media Library v1.0</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- UPLOAD DIALOG -->
+
+    <dialog
+      id="uploadDialog"
+      aria-labelledby="uploadTitle"
+      class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60"
+    >
+      <div class="flex items-center justify-between border-b border-slate-200 p-4">
+        <h2 id="uploadTitle" class="text-lg font-extrabold">Upload image</h2>
+
+        <button
+          id="closeUpload"
+          type="button"
+          aria-label="Close upload"
+          class="rounded-lg p-2 hover:bg-slate-100"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="space-y-4 p-4 sm:p-5">
+        <div>
+          <label for="imageName" class="mb-1.5 block text-sm font-bold"> Image name </label>
+
+          <input
+            id="imageName"
+            type="text"
+            maxlength="150"
+            required
+            placeholder="e.g. Career workshop cover"
+            class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label for="imageCategory" class="mb-1.5 block text-sm font-bold"> Category </label>
+
+          <select
+            id="imageCategory"
+            class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
+          >
+            <option value="logo">Company logo</option>
+            <option value="thumbnail" selected>Job thumbnail</option>
+            <option value="blog">Blog cover</option>
+            <option value="event">Event cover</option>
+            <option value="banner">Website banner</option>
+          </select>
+        </div>
+
+        <!-- DROP ZONE -->
+
+        <label
+          id="dropZone"
+          class="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center hover:border-blue-500"
+        >
+          <input
+            id="imageFile"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            class="sr-only"
+          />
+
+          <i data-lucide="image-plus" class="h-9 w-9 text-blue-600"></i>
+
+          <span class="text-sm font-bold"> Choose image or drag and drop </span>
+
+          <span class="text-xs text-slate-500">
+            JPG, PNG or WebP · Maximum original size 20 MB
+          </span>
+        </label>
+
+        <!-- PREVIEW -->
+
+        <div id="uploadPreview" class="hidden space-y-3">
+          <img
+            id="previewImage"
+            alt="Optimized image preview"
+            class="aspect-video w-full rounded-xl border border-slate-200 bg-slate-50 object-contain"
+          />
+
+          <div class="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-center">
+            <div>
+              <p class="text-xs text-slate-500">Original</p>
+              <p id="originalSize" class="mt-1 text-sm font-bold">—</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Optimized</p>
+              <p id="optimizedSize" class="mt-1 text-sm font-bold">—</p>
+            </div>
+
+            <div>
+              <p class="text-xs text-slate-500">Reduction</p>
+              <p id="sizeReduction" class="mt-1 text-sm font-bold text-emerald-600">—</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="uploadMessage" role="status" aria-live="polite" class="text-sm text-slate-500">
+          Images are automatically compressed before uploading.
+        </p>
+
+        <div
+          class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800"
+        >
+          Public images only. Do not upload resumes, Aadhaar cards, UDID certificates or other
+          private documents.
+        </div>
+
+        <button
+          id="uploadButton"
+          type="submit"
+          disabled
+          class="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-40"
+        >
+          <i data-lucide="cloud-upload" class="h-5 w-5"></i>
+
+          <span id="uploadButtonText">Upload to library</span>
+        </button>
+      </form>
+    </dialog>
+
+    <!-- IMAGE DETAILS DIALOG -->
+
+    <dialog
+      id="detailsDialog"
+      aria-labelledby="detailsTitle"
+      class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-24px)] max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/60"
+    >
+      <div class="flex items-center justify-between border-b border-slate-200 p-4">
+        <h2 id="detailsTitle" class="text-lg font-extrabold">Image details</h2>
+
+        <button
+          id="closeDetails"
+          type="button"
+          aria-label="Close image details"
+          class="rounded-lg p-2 hover:bg-slate-100"
+        >
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div id="detailsContent" class="space-y-4 p-4 sm:p-5"></div>
+    </dialog>
+  </body>
+</html>

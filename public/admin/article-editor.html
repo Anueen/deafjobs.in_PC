@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Article Editor | DeafJobs Admin</title>
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script type="module" src="js/article-editor.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm text-slate-500">Opening article editor...</p>
+    </div>
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <main class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 p-2.5 sm:p-4">
+          <!-- PAGE HEADER -->
+
+          <div class="flex shrink-0 items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 id="editorTitle" class="text-xl font-extrabold sm:text-2xl">Create article</h1>
+
+                <span
+                  id="editorStatus"
+                  class="rounded-md bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700"
+                >
+                  Draft
+                </span>
+              </div>
+
+              <p class="mt-1 hidden text-xs text-slate-500 sm:block">
+                Create helpful content for the Deaf community.
+              </p>
+            </div>
+
+            <a
+              href="articles.html"
+              class="flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white p-2.5 text-xs font-semibold hover:bg-slate-50"
+            >
+              <i data-lucide="arrow-left" class="h-4 w-4"></i>
+
+              <span class="hidden sm:inline"> All Articles </span>
+            </a>
+          </div>
+
+          <!-- EDITOR WORKSPACE -->
+
+          <section
+            class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+          >
+            <!-- PROGRESS -->
+
+            <div class="shrink-0 border-b border-slate-200 px-4 py-3 sm:px-6">
+              <div class="mb-2 flex items-center justify-between">
+                <span id="stepCounter" class="text-xs font-bold text-blue-700"> Step 1 of 7 </span>
+
+                <span id="progressText" class="text-xs text-slate-500"> 0% completed </span>
+              </div>
+
+              <div id="progressBar" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <div class="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_245px]">
+              <!-- MAIN FORM -->
+
+              <form id="articleForm" novalidate class="flex min-h-0 min-w-0 flex-col">
+                <!-- SCROLLABLE CONTENT -->
+
+                <div
+                  id="editorContent"
+                  class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6"
+                >
+                  <div class="mb-5 flex items-start gap-3">
+                    <div
+                      id="stepIcon"
+                      class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+                    ></div>
+
+                    <div>
+                      <h2
+                        id="stepTitle"
+                        tabindex="-1"
+                        class="text-xl font-extrabold outline-none"
+                      ></h2>
+
+                      <p id="stepDescription" class="mt-1 text-sm text-slate-500"></p>
+                    </div>
+                  </div>
+
+                  <div id="stepFields" class="grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+                </div>
+
+                <!-- MESSAGE -->
+
+                <div
+                  id="editorMessage"
+                  role="status"
+                  aria-live="polite"
+                  class="hidden max-h-24 shrink-0 overflow-y-auto border-t px-4 py-3 text-sm"
+                ></div>
+
+                <!-- FIXED ACTION BAR -->
+
+                <div
+                  class="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white p-3"
+                >
+                  <button
+                    id="backStep"
+                    type="button"
+                    class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold disabled:opacity-30"
+                  >
+                    <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                    Back
+                  </button>
+
+                  <div class="ml-auto flex flex-wrap items-center gap-2">
+                    <button
+                      id="saveDraft"
+                      type="button"
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-bold hover:bg-slate-50 disabled:opacity-50 sm:text-sm"
+                    >
+                      <i data-lucide="save" class="h-4 w-4"></i>
+                      Save draft
+                    </button>
+
+                    <button
+                      id="nextStep"
+                      type="button"
+                      class="inline-flex min-h-10 items-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                    >
+                      Next
+                      <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                    </button>
+
+                    <button
+                      id="publishArticle"
+                      type="button"
+                      class="hidden min-h-10 items-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    >
+                      <i data-lucide="send" class="h-4 w-4"></i>
+                      Publish
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- DESKTOP STEP NAVIGATION -->
+
+              <aside class="hidden min-h-0 flex-col border-l border-slate-200 bg-slate-50 xl:flex">
+                <div class="shrink-0 border-b border-slate-200 p-4">
+                  <p class="text-xs font-bold tracking-wider text-slate-500">ARTICLE CHECKLIST</p>
+                </div>
+
+                <nav
+                  id="stepNavigation"
+                  aria-label="Article editor steps"
+                  class="min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
+                ></nav>
+
+                <div class="shrink-0 border-t border-slate-200 p-4">
+                  <div class="flex items-start gap-2 text-xs leading-5 text-slate-500">
+                    <i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600">
+                    </i>
+
+                    <p>Draft articles remain private until published.</p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+        </main>
+
+        <footer
+          class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500"
+        >
+          <div class="flex min-w-0 items-center gap-2">
+            <i data-lucide="cloud" class="h-4 w-4 shrink-0"></i>
+
+            <span id="saveIndicatorText" class="truncate"> Ready </span>
+          </div>
+
+          <span class="shrink-0"> Article Editor v1.0 </span>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

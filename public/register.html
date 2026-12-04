@@ -1,0 +1,1711 @@
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+
+    <title>Free Candidate Registration | DeafJobs.in</title>
+
+    <meta
+      name="description"
+      content="Register for free with DeafJobs.in. Share your education, skills and job preferences to connect with Deaf-inclusive employment opportunities."
+    />
+
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#1d4ed8" />
+
+    <link rel="icon" type="image/png" href="img/logo.png" />
+
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Lucide Icons -->
+    <script
+      src="https://unpkg.com/lucide@latest"
+      defer
+    ></script>
+
+    <!-- Shared website JavaScript -->
+    <script src="js/script.js" defer></script>
+
+    <!-- Cloudflare Turnstile -->
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+      async
+      defer
+    ></script>
+
+    <!-- Registration JavaScript -->
+    <script type="module" src="js/register.js"></script>
+
+    <style>
+      :root {
+        color-scheme: light;
+        --primary: #1d4ed8;
+        --primary-dark: #1e40af;
+        --surface: #ffffff;
+        --background: #f5f7fb;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-padding-top: 100px;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        font-family:
+          Inter, ui-sans-serif, system-ui,
+          -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        background: var(--background);
+        color: var(--text);
+      }
+
+      [hidden],
+      .hidden {
+        display: none !important;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      button:not(:disabled) {
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+      }
+
+      :focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 3px;
+      }
+
+      .registration-container {
+        width: 100%;
+        max-width: 1440px;
+        margin-inline: auto;
+        padding: 24px;
+      }
+
+      .registration-layout {
+        display: grid;
+        grid-template-columns: 250px minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+      }
+
+      .registration-sidebar {
+        position: sticky;
+        top: 96px;
+        min-width: 0;
+        max-height: calc(100dvh - 116px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+
+      .registration-workspace {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .surface-card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .section-card {
+        min-width: 0;
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        scroll-margin-top: 100px;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .section-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: var(--primary);
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .section-title {
+        font-size: 18px;
+        line-height: 1.4;
+        font-weight: 750;
+      }
+
+      .section-description {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 650;
+        color: #334155;
+      }
+
+      .field-hint {
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .required-mark {
+        color: #b91c1c;
+      }
+
+      .optional-mark {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+
+      #stepFields input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      #stepFields select,
+      #stepFields textarea {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        border-radius: 10px;
+        font-size: 16px;
+      }
+
+      #stepFields input[type="checkbox"],
+      #stepFields input[type="radio"] {
+        accent-color: var(--primary);
+      }
+
+      #stepFields input[aria-invalid="true"],
+      #stepFields select[aria-invalid="true"],
+      #stepFields textarea[aria-invalid="true"] {
+        border-color: #dc2626;
+      }
+
+      #stepFields textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .choice-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .choice-card {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 52px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: white;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 550;
+        cursor: pointer;
+        transition:
+          border-color 150ms,
+          background-color 150ms;
+      }
+
+      .choice-card:hover {
+        border-color: #93c5fd;
+        background: #f8faff;
+      }
+
+      .choice-card:has(input:checked),
+      .choice-card.is-selected {
+        border-color: #2563eb;
+        background: #eff6ff;
+        color: #1e40af;
+      }
+
+      .choice-card:has(input:focus-visible) {
+        outline: 3px solid #2563eb;
+        outline-offset: 3px;
+      }
+
+      .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        min-height: 56px;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: left;
+        color: #475569;
+        transition: background-color 150ms;
+      }
+
+      .sidebar-link:hover {
+        background: #f1f5f9;
+      }
+
+      .sidebar-link[aria-current="step"] {
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      .sidebar-link.is-complete .sidebar-number {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .sidebar-number {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .sidebar-link[aria-current="step"] .sidebar-number {
+        background: #1d4ed8;
+        color: white;
+      }
+
+      .mode-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: white;
+        font-size: 13px;
+        font-weight: 650;
+        color: #475569;
+      }
+
+      .mode-button[aria-pressed="true"] {
+        border-color: #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      #stepContent {
+        width: 100%;
+        min-width: 0;
+        overflow: visible;
+      }
+
+      #stepFields {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .submission-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 20px 24px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: white;
+      }
+
+      .desktop-only {
+        display: block;
+      }
+
+      .mobile-only {
+        display: none;
+      }
+
+      #backBtn {
+        display: none;
+      }
+
+      #submitBtn {
+        min-width: 240px;
+      }
+
+      #progressHeader {
+        display: none;
+      }
+
+      /* Optional guided mode on desktop */
+
+      body[data-registration-mode="guided"] #progressHeader {
+        display: block;
+      }
+
+      body[data-registration-mode="guided"] #backBtn:not([hidden]) {
+        display: inline-flex;
+      }
+
+      body[data-registration-mode="guided"] #stepContent {
+        max-width: 720px;
+        margin-inline: auto;
+      }
+
+      body[data-registration-mode="guided"] .submission-bar {
+        max-width: 720px;
+        margin-inline: auto;
+      }
+
+      body[data-registration-mode="guided"] #progressHeader {
+        max-width: 720px;
+        margin-inline: auto;
+      }
+
+      @media (min-width: 1280px) {
+        .field-grid.personal-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .choice-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 1023px) {
+        .registration-container {
+          max-width: 720px;
+          padding: 16px;
+        }
+
+        .registration-layout {
+          display: block;
+        }
+
+        .registration-sidebar,
+        .desktop-only {
+          display: none;
+        }
+
+        .mobile-only {
+          display: block;
+        }
+
+        #progressHeader {
+          display: block;
+        }
+
+        #backBtn:not([hidden]) {
+          display: inline-flex;
+        }
+
+        #submitBtn {
+          min-width: 0;
+          flex: 1;
+        }
+
+        .section-card {
+          padding: 20px;
+        }
+
+        .field-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+
+        .choice-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .submission-bar {
+          display: block;
+          padding: 16px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .registration-container {
+          padding: 12px;
+        }
+
+        .section-card {
+          padding: 16px;
+        }
+
+        .choice-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="flex min-h-dvh flex-col antialiased">
+
+    <!-- =========================================
+         ACCESSIBILITY
+    ========================================== -->
+
+    <a
+      href="#mainContent"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:p-4 focus:text-white"
+    >
+      Skip to registration
+    </a>
+
+    <!-- =========================================
+         WEBSITE HEADER
+    ========================================== -->
+
+    <header
+      class="sticky top-0 z-40 border-b border-slate-200 bg-white"
+    >
+      <div
+        class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6"
+      >
+        <!-- Brand -->
+
+        <a
+          href="index.html"
+          class="flex min-w-0 items-center gap-3"
+          aria-label="DeafJobs.in home"
+        >
+          <img
+            src="img/logo.png"
+            alt=""
+            width="44"
+            height="44"
+            class="h-11 w-11 shrink-0 rounded-lg object-contain"
+          />
+
+          <div class="min-w-0">
+            <span
+              class="block text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
+            >
+              DeafJobs<span class="text-blue-700">.in</span>
+            </span>
+
+            <span
+              class="hidden text-xs text-slate-600 sm:block"
+            >
+              Equal Opportunity. Better Tomorrow.
+            </span>
+          </div>
+        </a>
+
+        <!-- Desktop navigation -->
+
+        <nav
+          aria-label="Main navigation"
+          class="hidden items-center gap-7 lg:flex"
+        >
+          <a
+            href="index.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Home
+          </a>
+
+          <a
+            href="jobs.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Jobs
+          </a>
+
+          <a
+            href="events.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Events
+          </a>
+
+          <a
+            href="about.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            About
+          </a>
+
+          <a
+            href="blog.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Blog
+          </a>
+
+          <a
+            href="contact.html"
+            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Contact
+          </a>
+
+          <a
+            href="register.html"
+            aria-current="page"
+            class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-bold text-white"
+          >
+            <i
+              data-lucide="user-round-plus"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></i>
+
+            Register
+          </a>
+        </nav>
+
+        <!-- Mobile menu button -->
+
+        <button
+          id="menuButton"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 lg:hidden"
+        >
+          <i
+            data-lucide="menu"
+            class="h-6 w-6"
+            aria-hidden="true"
+          ></i>
+        </button>
+      </div>
+
+      <!-- Mobile navigation -->
+
+      <nav
+        id="mobileMenu"
+        aria-label="Mobile navigation"
+        class="hidden border-t border-slate-200 bg-white px-4 py-4 lg:hidden"
+      >
+        <div class="grid gap-1">
+          <a href="index.html" class="rounded-lg p-3 hover:bg-slate-50">
+            Home
+          </a>
+
+          <a href="jobs.html" class="rounded-lg p-3 hover:bg-slate-50">
+            Jobs
+          </a>
+
+          <a href="events.html" class="rounded-lg p-3 hover:bg-slate-50">
+            Events
+          </a>
+
+          <a href="about.html" class="rounded-lg p-3 hover:bg-slate-50">
+            About
+          </a>
+
+          <a href="blog.html" class="rounded-lg p-3 hover:bg-slate-50">
+            Blog
+          </a>
+
+          <a href="contact.html" class="rounded-lg p-3 hover:bg-slate-50">
+            Contact
+          </a>
+
+          <a
+            href="register.html"
+            aria-current="page"
+            class="rounded-lg bg-blue-50 p-3 font-bold text-blue-700"
+          >
+            Candidate registration
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- =========================================
+         MAIN REGISTRATION
+    ========================================== -->
+
+    <main
+      id="mainContent"
+      tabindex="-1"
+      class="registration-container flex-1"
+    >
+
+      <!-- Desktop introduction -->
+
+      <section
+        id="registrationIntro"
+        class="desktop-only mb-6 rounded-2xl border border-blue-100 bg-blue-50 px-7 py-6"
+      >
+        <div
+          class="flex items-center justify-between gap-6"
+        >
+          <div>
+            <p
+              class="mb-2 text-xs font-bold uppercase tracking-wider text-blue-700"
+            >
+              Candidate registration
+            </p>
+
+            <h1
+              class="text-3xl font-extrabold tracking-tight text-slate-900"
+            >
+              Find your next opportunity.
+            </h1>
+
+            <p
+              class="mt-2 text-sm leading-relaxed text-slate-600"
+            >
+              Tell us about yourself. We will help you connect
+              with suitable job opportunities.
+            </p>
+          </div>
+
+          <a
+            href="contact.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+          >
+            <i
+              data-lucide="circle-help"
+              class="h-5 w-5"
+              aria-hidden="true"
+            ></i>
+
+            Registration help
+
+            <span class="sr-only">
+              (opens in new tab)
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Responsive workspace -->
+
+      <div
+        id="registrationLayout"
+        class="registration-layout"
+      >
+
+        <!-- =====================================
+             DESKTOP LEFT SIDEBAR
+        ====================================== -->
+
+        <aside
+          id="registrationSidebar"
+          class="registration-sidebar space-y-4"
+          aria-label="Registration navigation and help"
+        >
+
+          <!-- Progress and section navigation -->
+
+          <section class="surface-card p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h2 class="text-sm font-bold">
+                Your progress
+              </h2>
+
+              <span
+                id="desktopProgressText"
+                class="text-sm font-bold text-blue-700"
+              >
+                0%
+              </span>
+            </div>
+
+            <div
+              id="desktopProgressBar"
+              role="progressbar"
+              aria-label="Registration completion"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              class="mb-5 h-2 overflow-hidden rounded-full bg-slate-100"
+            >
+              <div
+                id="desktopProgressFill"
+                class="h-full rounded-full bg-blue-700"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <nav aria-label="Registration sections">
+              <ol
+                id="desktopSectionNav"
+                class="space-y-1"
+              >
+
+                <!-- About you -->
+
+                <li>
+                  <button
+                    type="button"
+                    data-section-target="sectionPersonal"
+                    aria-current="step"
+                    class="sidebar-link"
+                    disabled
+                  >
+                    <span class="sidebar-number">
+                      <i
+                        data-lucide="user-round"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold">
+                        About you
+                      </span>
+
+                      <span class="block text-xs text-slate-500">
+                        Name and contact
+                      </span>
+                    </span>
+
+                    <span
+                      data-section-status="personal"
+                      aria-label="Not completed"
+                    >
+                      <i
+                        data-lucide="circle"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Education -->
+
+                <li>
+                  <button
+                    type="button"
+                    data-section-target="sectionEducation"
+                    class="sidebar-link"
+                    disabled
+                  >
+                    <span class="sidebar-number">
+                      <i
+                        data-lucide="graduation-cap"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold">
+                        Education
+                      </span>
+
+                      <span class="block text-xs text-slate-500">
+                        Your qualification
+                      </span>
+                    </span>
+
+                    <span
+                      data-section-status="education"
+                      aria-label="Not completed"
+                    >
+                      <i
+                        data-lucide="circle"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Career -->
+
+                <li>
+                  <button
+                    type="button"
+                    data-section-target="sectionCareer"
+                    class="sidebar-link"
+                    disabled
+                  >
+                    <span class="sidebar-number">
+                      <i
+                        data-lucide="briefcase-business"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold">
+                        Career
+                      </span>
+
+                      <span class="block text-xs text-slate-500">
+                        Job and experience
+                      </span>
+                    </span>
+
+                    <span
+                      data-section-status="career"
+                      aria-label="Not completed"
+                    >
+                      <i
+                        data-lucide="circle"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Skills -->
+
+                <li>
+                  <button
+                    type="button"
+                    data-section-target="sectionSkills"
+                    class="sidebar-link"
+                    disabled
+                  >
+                    <span class="sidebar-number">
+                      <i
+                        data-lucide="sparkles"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold">
+                        Skills
+                      </span>
+
+                      <span class="block text-xs text-slate-500">
+                        Skills and communication
+                      </span>
+                    </span>
+
+                    <span
+                      data-section-status="skills"
+                      aria-label="Not completed"
+                    >
+                      <i
+                        data-lucide="circle"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                  </button>
+                </li>
+
+                <!-- Finish -->
+
+                <li>
+                  <button
+                    type="button"
+                    data-section-target="sectionFinish"
+                    class="sidebar-link"
+                    disabled
+                  >
+                    <span class="sidebar-number">
+                      <i
+                        data-lucide="clipboard-check"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm font-bold">
+                        Finish
+                      </span>
+
+                      <span class="block text-xs text-slate-500">
+                        Review and register
+                      </span>
+                    </span>
+
+                    <span
+                      data-section-status="finish"
+                      aria-label="Not completed"
+                    >
+                      <i
+                        data-lucide="circle"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                      ></i>
+                    </span>
+                  </button>
+                </li>
+              </ol>
+            </nav>
+
+            <!-- Legacy group renderer compatibility -->
+
+            <ol
+              id="desktopSteps"
+              aria-label="Registration groups"
+              hidden
+            ></ol>
+
+            <!-- Form mode selection -->
+
+            <div class="mt-5 border-t border-slate-200 pt-4">
+              <h3 class="mb-3 text-sm font-bold">
+                Choose your form style
+              </h3>
+
+              <div class="space-y-2">
+                <button
+                  id="fullFormMode"
+                  type="button"
+                  aria-pressed="true"
+                  class="mode-button"
+                  disabled
+                >
+                  <i
+                    data-lucide="layout-list"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+
+                  Full registration form
+                </button>
+
+                <button
+                  id="guidedFormMode"
+                  type="button"
+                  aria-pressed="false"
+                  class="mode-button"
+                  disabled
+                >
+                  <i
+                    data-lucide="list-checks"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+
+                  One question at a time
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Registration benefits -->
+
+          <section class="surface-card p-4">
+            <h2 class="mb-4 text-sm font-bold">
+              Good to know
+            </h2>
+
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="circle-check"
+                  class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
+
+                Registration is free.
+              </li>
+
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="circle-check"
+                  class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
+
+                No voice calls required.
+              </li>
+
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="circle-check"
+                  class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
+
+                No documents needed now.
+              </li>
+
+              <li class="flex items-start gap-2">
+                <i
+                  data-lucide="circle-check"
+                  class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
+
+                WhatsApp follow-up.
+              </li>
+            </ul>
+          </section>
+
+          <!-- Help and support -->
+
+          <section class="surface-card p-4">
+            <div
+              class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+            >
+              <i
+                data-lucide="message-circle"
+                class="h-5 w-5"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <h2 class="text-sm font-bold">
+              Need help?
+            </h2>
+
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Have a question about registration?
+              Our team can help through text messages.
+            </p>
+
+            <a
+              href="contact.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 text-sm font-bold text-blue-700 hover:bg-blue-100"
+            >
+              Contact support
+
+              <i
+                data-lucide="arrow-up-right"
+                class="h-4 w-4"
+                aria-hidden="true"
+              ></i>
+
+              <span class="sr-only">
+                (opens in new tab)
+              </span>
+            </a>
+          </section>
+        </aside>
+
+        <!-- =====================================
+             REGISTRATION WORKSPACE
+        ====================================== -->
+
+        <div
+          id="registrationWorkspace"
+          class="registration-workspace"
+        >
+
+          <!-- Mobile introduction -->
+
+          <section
+            id="mobileRegistrationIntro"
+            class="mobile-only mb-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wide text-blue-700">
+                  Free registration
+                </p>
+
+                <p class="mt-1 text-xl font-extrabold">
+                  Register for jobs
+                </p>
+
+                <p class="mt-1 text-sm text-slate-600">
+                  No documents needed now.
+                </p>
+              </div>
+
+              <a
+                href="contact.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Registration help (opens in new tab)"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-700"
+              >
+                <i
+                  data-lucide="circle-help"
+                  class="h-5 w-5"
+                  aria-hidden="true"
+                ></i>
+              </a>
+            </div>
+          </section>
+
+          <!-- Mobile and guided progress -->
+
+          <section
+            id="progressHeader"
+            class="surface-card mb-4 p-4 sm:p-5"
+            aria-label="Registration progress"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p
+                  id="stepCounter"
+                  aria-live="polite"
+                  class="text-sm font-bold text-blue-700"
+                >
+                  Step 1 of 9
+                </p>
+
+                <p
+                  id="groupName"
+                  class="mt-1 text-sm text-slate-600"
+                >
+                  Personal details
+                </p>
+              </div>
+
+              <span
+                id="progressText"
+                class="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700"
+              >
+                0% complete
+              </span>
+            </div>
+
+            <div
+              id="progressBar"
+              role="progressbar"
+              aria-label="Registration steps completed"
+              aria-valuemin="0"
+              aria-valuemax="9"
+              aria-valuenow="0"
+              class="mt-4 grid grid-cols-9 gap-1.5"
+            ></div>
+          </section>
+
+          <!-- ===================================
+               CANDIDATE FORM
+          ==================================== -->
+
+          <form
+            id="candidateForm"
+            method="post"
+            autocomplete="on"
+            novalidate
+            class="space-y-5"
+          >
+
+            <!-- Question and fields -->
+
+            <div id="stepContent">
+
+              <!-- Question heading -->
+
+              <div
+                id="questionHeader"
+                class="surface-card mb-5 p-5 sm:p-6"
+              >
+                <div class="flex items-start gap-4">
+                  <div
+                    id="stepIcon"
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+                  >
+                    <i
+                      data-lucide="user-round"
+                      class="h-6 w-6"
+                      aria-hidden="true"
+                    ></i>
+                  </div>
+
+                  <div class="min-w-0">
+                    <h2
+                      id="stepTitle"
+                      tabindex="-1"
+                      class="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl"
+                    >
+                      What is your full name?
+                    </h2>
+
+                    <p
+                      id="stepDescription"
+                      class="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base"
+                    >
+                      Enter your full name.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ================================
+                   GENERATED REGISTRATION FIELDS
+
+                   Desktop sections:
+                   sectionPersonal
+                   sectionEducation
+                   sectionCareer
+                   sectionSkills
+                   sectionFinish
+
+                   JavaScript creates the fields.
+                   One shared form and data model.
+              ================================= -->
+
+              <div
+                id="stepFields"
+                class="space-y-4"
+              >
+                <p
+                  class="surface-card p-5 text-sm text-slate-600"
+                >
+                  Loading registration form...
+                </p>
+              </div>
+
+              <!-- Error message -->
+
+              <div
+                id="formError"
+                role="alert"
+                tabindex="-1"
+                hidden
+                class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium leading-relaxed text-red-800"
+              ></div>
+
+              <!-- Service and submission status -->
+
+              <p
+                id="candidateStatus"
+                role="status"
+                aria-live="polite"
+                class="mt-3 text-sm leading-relaxed text-slate-600"
+              ></p>
+
+              <!-- JavaScript unavailable -->
+
+              <noscript>
+                <div
+                  class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                >
+                  JavaScript is required to complete registration.
+                  Please enable JavaScript in your browser.
+                </div>
+              </noscript>
+            </div>
+
+            <!-- =================================
+                 WHAT HAPPENS NEXT
+
+                 Visible in desktop full-form mode.
+                 JavaScript hides it during guided mode.
+            ================================== -->
+
+            <section
+              id="registrationNextInfo"
+              class="desktop-only surface-card p-5"
+            >
+              <div class="flex items-start gap-3">
+                <div
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+                >
+                  <i
+                    data-lucide="message-circle"
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                  ></i>
+                </div>
+
+                <div>
+                  <h2 class="font-bold text-slate-900">
+                    What happens after registration?
+                  </h2>
+
+                  <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    Our team will review your information.
+                    With your permission, we may contact you
+                    through WhatsApp about suitable jobs.
+                  </p>
+
+                  <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                    You do not need to upload your CV or certificates now.
+                    We will explain any document requirements later.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <!-- =================================
+                 SUBMISSION BUTTONS
+            ================================== -->
+
+            <div
+              id="submissionBar"
+              class="submission-bar"
+            >
+              <div
+                id="desktopSubmitInfo"
+                class="desktop-only min-w-0 flex-1"
+              >
+                <p class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                  <i
+                    data-lucide="shield-check"
+                    class="h-5 w-5 shrink-0 text-blue-700"
+                    aria-hidden="true"
+                  ></i>
+
+                  Review your information
+                </p>
+
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">
+                  Registration is free and does not guarantee employment.
+                </p>
+              </div>
+
+              <div
+                id="formActions"
+                class="flex items-center justify-end gap-3"
+              >
+                <button
+                  id="backBtn"
+                  type="button"
+                  disabled
+                  class="min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                >
+                  <i
+                    data-lucide="arrow-left"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+
+                  Back
+                </button>
+
+                <button
+                  id="submitBtn"
+                  type="submit"
+                  disabled
+                  class="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50"
+                >
+                  <span class="btn-text">
+                    Continue
+                  </span>
+
+                  <i
+                    id="nextIcon"
+                    data-lucide="arrow-right"
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              </div>
+
+              <div class="mobile-only mt-4 text-center">
+                <p class="text-xs leading-relaxed text-slate-600">
+                  Free registration. No voice calls required.
+                </p>
+              </div>
+            </div>
+          </form>
+
+          <!-- ===================================
+               SUCCESS SCREEN
+
+               Display only after confirmed API success.
+          ==================================== -->
+
+          <section
+            id="successCard"
+            class="hidden surface-card p-6 sm:p-10"
+            aria-labelledby="successTitle"
+          >
+            <div class="mx-auto max-w-xl">
+
+              <div class="text-center">
+                <div
+                  class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"
+                >
+                  <i
+                    data-lucide="circle-check"
+                    class="h-11 w-11"
+                    aria-hidden="true"
+                  ></i>
+                </div>
+
+                <h2
+                  id="successTitle"
+                  tabindex="-1"
+                  class="mt-5 text-2xl font-extrabold tracking-tight sm:text-3xl"
+                >
+                  Registration successful!
+                </h2>
+
+                <p
+                  id="successDescription"
+                  class="mt-3 leading-relaxed text-slate-600"
+                >
+                  Thank you for registering with DeafJobs.in.
+                  Your information has been received.
+                </p>
+              </div>
+
+              <!-- Registration ID -->
+
+              <div
+                id="registrationIdCard"
+                class="mt-6 hidden rounded-xl border border-blue-200 bg-blue-50 p-5 text-center"
+              >
+                <p class="text-sm font-semibold text-slate-600">
+                  Your registration ID
+                </p>
+
+                <p
+                  id="registrationId"
+                  class="mt-2 break-all font-mono text-xl font-bold text-blue-700"
+                ></p>
+
+                <button
+                  id="copyRegistrationId"
+                  type="button"
+                  class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-5 text-sm font-bold text-blue-700"
+                >
+                  <i
+                    data-lucide="copy"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+
+                  Copy ID
+                </button>
+
+                <p
+                  id="copyStatus"
+                  role="status"
+                  aria-live="polite"
+                  class="mt-2 text-sm text-slate-600"
+                ></p>
+              </div>
+
+              <!-- Next steps -->
+
+              <div class="mt-6 rounded-xl border border-slate-200 p-5">
+                <h3 class="mb-4 text-base font-bold">
+                  What happens next?
+                </h3>
+
+                <div class="space-y-5">
+
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"
+                    >
+                      <i
+                        data-lucide="clipboard-check"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+
+                    <div>
+                      <p class="text-sm font-bold">
+                        Profile review
+                      </p>
+
+                      <p class="mt-1 text-sm text-slate-600">
+                        Our team will review your registration.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"
+                    >
+                      <i
+                        data-lucide="message-circle"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+
+                    <div>
+                      <p class="text-sm font-bold">
+                        WhatsApp follow-up
+                      </p>
+
+                      <p
+                        id="successNext"
+                        class="mt-1 text-sm leading-relaxed text-slate-600"
+                      >
+                        With your permission, we may contact you
+                        about suitable job opportunities.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <div
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"
+                    >
+                      <i
+                        data-lucide="file-text"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                      ></i>
+                    </div>
+
+                    <div>
+                      <p class="text-sm font-bold">
+                        Documents later
+                      </p>
+
+                      <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                        No documents are required right now.
+                        We will guide you if documents are needed.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Privacy reminder -->
+
+              <div
+                class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600"
+              >
+                Never share your passwords, OTPs or payment details.
+                Do not send sensitive identity or disability documents
+                through ordinary messages.
+              </div>
+
+              <!-- Success navigation -->
+
+              <div class="mt-6 grid gap-3 sm:grid-cols-2">
+                <a
+                  href="index.html"
+                  class="flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Back to home
+                </a>
+
+                <a
+                  href="jobs.html"
+                  class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 font-bold text-white hover:bg-blue-800"
+                >
+                  Browse jobs
+
+                  <i
+                    data-lucide="arrow-right"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                  ></i>
+                </a>
+              </div>
+
+              <p
+                class="mt-5 text-center text-xs leading-relaxed text-slate-500"
+              >
+                Registration is free and does not guarantee employment.
+              </p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- =========================================
+         WEBSITE FOOTER
+    ========================================== -->
+
+    <footer class="mt-6 border-t border-slate-200 bg-white">
+      <div
+        class="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-6 py-5 lg:flex-row"
+      >
+        <p class="text-center text-xs text-slate-500">
+          &copy; <span id="year">2026</span>
+          DeafJobs.in. All rights reserved.
+        </p>
+
+        <nav
+          aria-label="Footer navigation"
+          class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-slate-600"
+        >
+          <a
+            href="privacy.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-blue-700"
+          >
+            Privacy Policy
+          </a>
+
+          <a
+            href="terms.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-blue-700"
+          >
+            Terms
+          </a>
+
+          <a
+            href="contact.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-blue-700"
+          >
+            Help & Support
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

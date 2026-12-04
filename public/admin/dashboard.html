@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Dashboard | DeafJobs Admin</title>
+
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script type="module" src="js/dashboard.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <!-- MOBILE OVERLAY -->
+
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <!-- SIDEBAR -->
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <!-- WORKSPACE -->
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <!-- MAIN CONTENT -->
+
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <!-- PAGE TITLE -->
+
+          <section class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Workspace / Overview</p>
+
+              <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Overview</h1>
+
+              <p class="mt-1 text-sm text-slate-500">
+                Welcome,
+                <span id="welcomeName"> Administrator </span>
+              </p>
+            </div>
+
+            <a
+              href="job-editor.html"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+            >
+              <i data-lucide="plus" class="h-4 w-4"></i>
+
+              Create new job
+            </a>
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
+            <!-- PUBLISHED -->
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+              >
+                <i data-lucide="briefcase-business" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Published jobs</p>
+
+                <p id="publishedCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <!-- DRAFTS -->
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"
+              >
+                <i data-lucide="file-pen-line" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Draft jobs</p>
+
+                <p id="draftCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <!-- GOVERNMENT -->
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
+              >
+                <i data-lucide="landmark" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Government jobs</p>
+
+                <p id="governmentCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <!-- PRIVATE -->
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"
+              >
+                <i data-lucide="building-2" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Private jobs</p>
+
+                <p id="privateCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ERROR -->
+
+          <div
+            id="dashboardError"
+            role="alert"
+            class="hidden shrink-0 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          ></div>
+
+          <!-- MAIN DASHBOARD -->
+
+          <section class="grid flex-1 gap-4 xl:min-h-[340px] xl:grid-cols-[minmax(0,1fr)_300px]">
+            <!-- RECENT JOBS -->
+
+            <article
+              class="flex min-h-72 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            >
+              <div
+                class="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"
+              >
+                <div>
+                  <h2 class="font-bold">Recent jobs</h2>
+
+                  <p class="mt-1 text-xs text-slate-500">Latest updated vacancies</p>
+                </div>
+
+                <a
+                  href="jobs.html"
+                  class="shrink-0 text-sm font-semibold text-blue-600 hover:underline"
+                >
+                  View all
+                </a>
+              </div>
+
+              <div id="recentJobs" class="min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto">
+                <div
+                  class="flex h-full min-h-48 items-center justify-center gap-2 text-sm text-slate-500"
+                >
+                  <i data-lucide="loader-circle" class="h-5 w-5 animate-spin"></i>
+
+                  Loading jobs...
+                </div>
+              </div>
+            </article>
+
+            <!-- RIGHT PANEL -->
+
+            <aside class="flex min-w-0 flex-col gap-4">
+              <!-- QUICK ACTIONS -->
+
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="mb-3 font-bold">Quick actions</h2>
+
+                <div class="space-y-2">
+                  <!-- GOVERNMENT -->
+
+                  <a
+                    href="job-editor.html?sector=government"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+                      <i data-lucide="landmark" class="h-5 w-5"></i>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Government job</p>
+
+                      <p class="text-xs text-slate-500">Add official vacancy</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+
+                  <!-- PRIVATE -->
+
+                  <a
+                    href="job-editor.html?sector=private"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <div class="rounded-lg bg-violet-50 p-2 text-violet-600">
+                      <i data-lucide="building-2" class="h-5 w-5"></i>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Private job</p>
+
+                      <p class="text-xs text-slate-500">Add company vacancy</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+
+                  <!-- INTERNSHIP -->
+
+                  <a
+                    href="job-editor.html?type=internship"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-2.5 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                      <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Internship</p>
+
+                      <p class="text-xs text-slate-500">Add opportunity</p>
+                    </div>
+
+                    <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+                </div>
+              </article>
+
+              <!-- SYSTEM STATUS -->
+
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="mb-3 text-sm font-bold">System status</h2>
+
+                <div class="flex items-center gap-3">
+                  <div class="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
+                    <i data-lucide="shield-check" class="h-5 w-5"></i>
+                  </div>
+
+                  <div>
+                    <p class="text-sm font-semibold">Admin verified</p>
+
+                    <p id="databaseStatus" role="status" class="mt-1 text-xs text-slate-500">
+                      Checking database...
+                    </p>
+                  </div>
+                </div>
+              </article>
+            </aside>
+          </section>
+        </main>
+
+        <!-- FIXED WORKSPACE FOOTER -->
+
+        <footer
+          class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500 lg:px-5"
+        >
+          <p>&copy; DeafJobs.in — Administration</p>
+
+          <span> Version 2.1 </span>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

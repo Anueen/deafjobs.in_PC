@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Manage Jobs | DeafJobs Admin</title>
+
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script type="module" src="js/jobs.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTH LOADING -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm text-slate-500">Opening your workspace...</p>
+    </div>
+
+    <!-- APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform lg:translate-x-0"
+      ></aside>
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <!-- PAGE HEADER -->
+
+          <section class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs text-slate-500">Workspace / Jobs</p>
+
+              <h1 id="pageTitle" class="mt-1 text-2xl font-extrabold tracking-tight">All Jobs</h1>
+
+              <p class="mt-1 text-sm text-slate-500">Manage your employment opportunities.</p>
+            </div>
+
+            <a
+              id="createJobLink"
+              href="job-editor.html"
+              class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              <i data-lucide="plus" class="h-4 w-4"></i>
+
+              Create new job
+            </a>
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div class="rounded-xl bg-blue-50 p-3 text-blue-600">
+                <i data-lucide="briefcase-business" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Total jobs</p>
+                <p id="totalCount" class="text-2xl font-extrabold">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div class="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                <i data-lucide="check-circle" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Published</p>
+                <p id="publishedCount" class="text-2xl font-extrabold">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
+                <i data-lucide="file-pen-line" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Drafts</p>
+                <p id="draftCount" class="text-2xl font-extrabold">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div class="rounded-xl bg-slate-100 p-3 text-slate-600">
+                <i data-lucide="archive" class="h-5 w-5"></i>
+              </div>
+
+              <div>
+                <p class="text-xs text-slate-500">Archived</p>
+                <p id="archivedCount" class="text-2xl font-extrabold">—</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- FEEDBACK -->
+
+          <div
+            id="pageMessage"
+            role="status"
+            aria-live="polite"
+            class="hidden shrink-0 rounded-xl border p-3 text-sm"
+          ></div>
+
+          <!-- JOB TABLE -->
+
+          <section
+            class="flex min-h-72 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          >
+            <!-- FILTER TOOLBAR -->
+
+            <div class="flex shrink-0 flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+              <div class="relative min-w-48 flex-1">
+                <i
+                  data-lucide="search"
+                  class="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400"
+                ></i>
+
+                <input
+                  id="jobSearch"
+                  type="search"
+                  aria-label="Search jobs"
+                  placeholder="Search title, company, location..."
+                  class="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+
+              <select
+                id="sectorFilter"
+                aria-label="Filter by sector"
+                class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+              >
+                <option value="all">All sectors</option>
+                <option value="government">Government</option>
+                <option value="private">Private</option>
+              </select>
+
+              <select
+                id="statusFilter"
+                aria-label="Filter by status"
+                class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+              >
+                <option value="all">All statuses</option>
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+                <option value="expired">Expired</option>
+              </select>
+
+              <select
+                id="typeFilter"
+                aria-label="Filter by employment type"
+                class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+              >
+                <option value="all">All types</option>
+                <option value="full-time">Full-time</option>
+                <option value="part-time">Part-time</option>
+                <option value="internship">Internship</option>
+                <option value="apprenticeship">Apprenticeship</option>
+                <option value="contract">Contract</option>
+              </select>
+
+              <button
+                id="refreshJobs"
+                type="button"
+                title="Refresh jobs"
+                aria-label="Refresh jobs"
+                class="rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+              </button>
+            </div>
+
+            <!-- TABLE CONTENT -->
+
+            <div class="min-h-0 flex-1 overflow-auto">
+              <table class="w-full min-w-[850px] text-left text-sm">
+                <thead
+                  class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs text-slate-500"
+                >
+                  <tr>
+                    <th scope="col" class="px-5 py-3 font-semibold">Job / Organization</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Sector</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Location</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Deadline</th>
+                    <th scope="col" class="px-4 py-3 font-semibold">Status</th>
+                    <th scope="col" class="px-4 py-3 text-right font-semibold">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody id="jobsTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+
+              <!-- LOADING -->
+
+              <div
+                id="jobsLoading"
+                role="status"
+                class="flex flex-col items-center justify-center gap-3 p-10 text-sm text-slate-500"
+              >
+                <i data-lucide="loader-circle" class="h-7 w-7 animate-spin text-blue-600"></i>
+
+                Loading jobs...
+              </div>
+
+              <!-- EMPTY -->
+
+              <div
+                id="jobsEmpty"
+                class="hidden flex-col items-center justify-center gap-3 p-10 text-center"
+              >
+                <div class="rounded-2xl bg-slate-100 p-4 text-slate-400">
+                  <i data-lucide="folder-open" class="h-8 w-8"></i>
+                </div>
+
+                <h2 class="font-bold">No jobs found</h2>
+
+                <p class="text-sm text-slate-500">Create a vacancy or change your filters.</p>
+
+                <button
+                  id="clearFilters"
+                  type="button"
+                  class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+                >
+                  Clear filters
+                </button>
+              </div>
+            </div>
+
+            <!-- PAGINATION -->
+
+            <div
+              class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3"
+            >
+              <p id="paginationInfo" class="text-xs text-slate-500">Loading...</p>
+
+              <div class="flex items-center gap-2">
+                <button
+                  id="previousPage"
+                  type="button"
+                  aria-label="Previous page"
+                  class="rounded-lg border border-slate-200 p-2 hover:bg-slate-50 disabled:opacity-30"
+                >
+                  <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                </button>
+
+                <span id="pageNumber" class="px-2 text-sm font-semibold"> 1 </span>
+
+                <button
+                  id="nextPage"
+                  type="button"
+                  aria-label="Next page"
+                  class="rounded-lg border border-slate-200 p-2 hover:bg-slate-50 disabled:opacity-30"
+                >
+                  <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer
+          class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-5 py-2.5 text-[11px] text-slate-500"
+        >
+          <span>&copy; DeafJobs.in — Administration</span>
+          <span>Version 2.2</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- CONFIRMATION DIALOG -->
+
+    <dialog
+      id="confirmDialog"
+      aria-labelledby="confirmTitle"
+      class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl backdrop:bg-slate-950/60"
+    >
+      <div class="mb-4 inline-flex rounded-xl bg-amber-50 p-3 text-amber-600">
+        <i data-lucide="alert-triangle" class="h-6 w-6"></i>
+      </div>
+
+      <h2 id="confirmTitle" class="text-lg font-bold">Confirm action</h2>
+
+      <p id="confirmMessage" class="mt-2 text-sm leading-6 text-slate-500"></p>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button
+          id="cancelAction"
+          type="button"
+          class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold"
+        >
+          Cancel
+        </button>
+
+        <button
+          id="confirmAction"
+          type="button"
+          class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+        >
+          Confirm
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>

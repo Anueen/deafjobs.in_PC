@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Contact Inbox | DeafJobs Admin</title>
+
+    <link rel="icon" href="../img/logo.png" />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+
+    <script type="module" src="js/contact-messages.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <!-- MOBILE OVERLAY -->
+
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <!-- SIDEBAR -->
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <!-- WORKSPACE -->
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <!-- MAIN CONTENT -->
+
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <section class="flex flex-wrap items-center justify-between gap-3">
+            <div><p class="text-xs font-medium text-slate-500">Management / Contact Inbox</p>
+              <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Contact Inbox</h1>
+              <p class="mt-1 text-sm text-slate-500">Manage website enquiries securely.</p></div>
+            <button id="refreshMessages" type="button" disabled class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold disabled:opacity-50">Refresh</button>
+          </section>
+          <section aria-label="Message statistics" class="grid grid-cols-2 gap-3 xl:grid-cols-5">
+            <article class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="rounded-xl bg-slate-50 p-3 text-slate-600"><i data-lucide="inbox" aria-hidden="true" class="h-5 w-5"></i></div>
+              <div><p class="text-xs font-medium text-slate-500">Total messages</p><p id="totalCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p></div>
+            </article>
+            <article class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="rounded-xl bg-blue-50 p-3 text-blue-600"><i data-lucide="mail" aria-hidden="true" class="h-5 w-5"></i></div>
+              <div><p class="text-xs font-medium text-slate-500">New</p><p id="newCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p></div>
+            </article>
+            <article class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="rounded-xl bg-amber-50 p-3 text-amber-600"><i data-lucide="mail-open" aria-hidden="true" class="h-5 w-5"></i></div>
+              <div><p class="text-xs font-medium text-slate-500">Read</p><p id="readCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p></div>
+            </article>
+            <article class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="rounded-xl bg-violet-50 p-3 text-violet-600"><i data-lucide="reply" aria-hidden="true" class="h-5 w-5"></i></div>
+              <div><p class="text-xs font-medium text-slate-500">Replied</p><p id="repliedCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p></div>
+            </article>
+            <article class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div class="rounded-xl bg-emerald-50 p-3 text-emerald-600"><i data-lucide="check-circle" aria-hidden="true" class="h-5 w-5"></i></div>
+              <div><p class="text-xs font-medium text-slate-500">Resolved</p><p id="resolvedCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p></div>
+            </article>
+          </section>
+          <p class="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">Private contact information. Use only for handling enquiries. Do not share or export unnecessarily.</p>
+          <div id="inboxError" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"></div>
+          <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <fieldset id="inboxFilters" disabled class="grid gap-3 border-b border-slate-200 p-4 md:grid-cols-3">
+              <legend class="sr-only">Filter messages</legend>
+              <label class="text-sm font-semibold">Search loaded messages<input id="messageSearch" type="search" maxlength="150" autocomplete="off" placeholder="Name, email or subject" class="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal" /></label>
+              <label class="text-sm font-semibold">Status<select id="statusFilter" class="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal"><option value="">All statuses</option><option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option><option value="resolved">Resolved</option></select></label>
+              <label class="text-sm font-semibold">Subject<select id="subjectFilter" class="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal"><option value="">All subjects</option>
+                <option>Registration Help</option>
+                <option>Document Upload Issue</option>
+                <option>Job Enquiry</option>
+                <option>Employer Hiring Enquiry</option>
+                <option>Share a Job Vacancy</option>
+                <option>Website Issue</option>
+                <option>Feedback</option>
+                <option>Other</option>
+              </select></label>
+            </fieldset>
+            <p id="inboxStatus" role="status" class="p-4 text-sm text-slate-500">Waiting for secure inbox initialization.</p>
+            <div class="overflow-x-auto"><table class="w-full text-left text-sm"><caption class="sr-only">Contact messages</caption><thead class="bg-slate-50 text-xs text-slate-600"><tr><th scope="col" class="p-3">Sender</th><th scope="col" class="p-3">Subject</th><th scope="col" class="p-3">Role</th><th scope="col" class="p-3">Status</th><th scope="col" class="p-3">Received</th><th scope="col" class="p-3">Action</th></tr></thead><tbody id="messageRows" class="divide-y divide-slate-100"></tbody></table></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4"><p id="pageInfo" class="text-sm text-slate-500">No page loaded</p><div class="flex gap-2"><button id="previousPage" disabled type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Previous</button><button id="nextPage" disabled type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Next</button></div></div>
+          </section>
+          <dialog id="messageDialog" aria-labelledby="messageDialogTitle" class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl backdrop:bg-slate-950/60">
+            <div class="flex items-center justify-between gap-3"><h2 id="messageDialogTitle" class="text-xl font-bold">Message details</h2><button id="closeMessageDialog" type="button" class="rounded-lg border px-3 py-2 text-sm">Close</button></div>
+            <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+              <div><dt class="font-semibold text-slate-500">Name</dt><dd id="detailName" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Email</dt><dd id="detailEmail" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">WhatsApp</dt><dd id="detailWhatsapp" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Role</dt><dd id="detailRole" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Subject</dt><dd id="detailSubject" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Status</dt><dd id="detailStatus" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Consent</dt><dd id="detailConsent" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Received</dt><dd id="detailCreatedAt" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Read at</dt><dd id="detailReadAt" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Replied at</dt><dd id="detailRepliedAt" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Resolved at</dt><dd id="detailResolvedAt" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Updated at</dt><dd id="detailUpdatedAt" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Updated by</dt><dd id="detailUpdatedBy" class="mt-1 break-all">—</dd></div>
+              <div><dt class="font-semibold text-slate-500">Message ID</dt><dd id="detailId" class="mt-1 break-all">—</dd></div>
+            </dl>
+            <h3 class="mt-5 font-bold">Message</h3><p id="detailMessage" class="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-sm"></p>
+            <p class="mt-4 text-xs text-slate-500">Marking a message as replied records its status only. It does not send a reply.</p>
+            <p id="actionStatus" role="status" class="mt-2 text-sm"></p>
+            <div class="mt-4 flex flex-wrap gap-2"><button id="replyEmail" disabled type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Open email</button><button id="replyWhatsapp" disabled type="button" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-50">Open WhatsApp</button><button id="markRead" disabled type="button" class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Mark read</button><button id="markReplied" disabled type="button" class="rounded-lg bg-violet-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Mark replied</button><button id="markResolved" disabled type="button" class="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Mark resolved</button></div>
+          </dialog>
+        </main>
+
+        <!-- FIXED WORKSPACE FOOTER -->
+
+        <footer
+          class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500 lg:px-5"
+        >
+          <p>&copy; DeafJobs.in — Administration</p>
+
+          <span> Version 2.1 </span>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>
