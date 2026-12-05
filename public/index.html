@@ -1,1121 +1,774 @@
 <!doctype html>
 <html lang="en-IN" class="motion-safe:scroll-smooth">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>DeafJobs.in</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <link rel="icon" type="image/png" href="img/logo.png" />
+  <title>DeafJobs.in</title>
 
-    <!-- Tailwind CSS v4 -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="icon" type="image/png" href="img/logo.png" />
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-  </head>
+  <!-- Tailwind CSS v4 -->
+  <link rel="stylesheet" href="/css/tailwind.min.css">
 
-  <body class="bg-white font-sans text-slate-900 antialiased selection:bg-blue-200">
-    <!-- Accessibility -->
-    <a
-      href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-4 focus:text-white"
-    >
-      Skip to main content
-    </a>
+  <!-- Lucide Icons -->
+  <script src="/js/vendor/lucide.min.js"></script>
+</head>
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-        <!-- Logo -->
-        <a href="index.html" class="flex items-center gap-3">
-          <img
-            src="img/logo.png"
-            alt=""
-            width="48"
-            height="48"
-            class="h-12 w-12 rounded-xl object-contain"
-          />
+<body class="bg-white font-sans text-slate-900 antialiased selection:bg-blue-200">
+  <!-- Accessibility -->
+  <a href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-4 focus:text-white">
+    Skip to main content
+  </a>
 
-          <div>
-            <span class="block text-2xl font-extrabold tracking-tight">
-              DeafJobs<span class="text-blue-600">.in</span>
-            </span>
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-4 lg:px-8">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="img/logo.webp" alt="" width="48" height="48" class="h-12 w-12 rounded-xl object-contain" />
 
-            <span class="hidden text-xs font-medium text-slate-600 sm:block">
-              Equal Opportunity. Better Tomorrow.
-            </span>
-          </div>
+        <div>
+          <span class="block text-2xl font-extrabold tracking-tight">
+            DeafJobs<span class="text-blue-600">.in</span>
+          </span>
+
+          <span class="hidden text-xs font-medium text-slate-600 sm:block">
+            Equal Opportunity. Better Tomorrow.
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Main navigation" class="hidden items-center gap-6 xl:flex">
+        <a href="index.html" aria-current="page" class="font-semibold text-blue-700"> Home </a>
+
+        <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          Jobs
+        </a>
+        <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+          Events
         </a>
 
-        <!-- Desktop Navigation -->
-        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
-          <a href="index.html" aria-current="page" class="font-semibold text-blue-700"> Home </a>
+        <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          About
+        </a>
+        <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
+        <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          Contact
+        </a>
 
-          <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-            Jobs
-          </a>
-          <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
-            Events
-          </a>
+        <a href="register.html"
+          class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5">
+          <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
+          Register
+        </a>
+      </nav>
 
-          <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-            About
-          </a>
-          <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
-          <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-            Contact
-          </a>
+      <!-- Mobile Menu Button -->
+      <button id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false"
+        aria-controls="mobileMenu" class="rounded-xl border border-slate-200 p-3 xl:hidden">
+        <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+      </button>
+    </div>
 
-          <a
-            href="register.html"
-            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
-          >
-            <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
-            Register
-          </a>
-        </nav>
+    <!-- Mobile Navigation -->
+    <nav id="mobileMenu" aria-label="Mobile navigation"
+      class="hidden border-t border-slate-200 bg-white px-5 py-5 xl:hidden">
+      <div class="flex flex-col gap-2">
+        <a href="index.html" aria-current="page" class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700">
+          Home
+        </a>
 
-        <!-- Mobile Menu Button -->
-        <button
-          id="menuButton"
-          type="button"
-          aria-label="Open navigation"
-          aria-expanded="false"
-          aria-controls="mobileMenu"
-          class="rounded-xl border border-slate-200 p-3 lg:hidden"
-        >
-          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
-        </button>
+        <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
+
+        <a href="events.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
+        <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+        <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+        <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
+
+        <a href="register.html" class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white">
+          Register Now
+        </a>
+      </div>
+    </nav>
+  </header>
+  <main id="main-content">
+    <!-- HERO SECTION -->
+    <section class="relative isolate overflow-hidden bg-slate-50">
+      <!-- Decorative Background -->
+      <div aria-hidden="true"
+        class="pointer-events-none absolute -left-40 -top-40 -z-10 h-96 w-96 rounded-full bg-blue-200/50 blur-3xl">
       </div>
 
-      <!-- Mobile Navigation -->
-      <nav
-        id="mobileMenu"
-        aria-label="Mobile navigation"
-        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
-      >
-        <div class="flex flex-col gap-2">
-          <a
-            href="index.html"
-            aria-current="page"
-            class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
-          >
-            Home
-          </a>
+      <div aria-hidden="true"
+        class="pointer-events-none absolute -bottom-40 right-0 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl">
+      </div>
 
-          <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
-
-          <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
-          <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
-          <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
-
-          <a
-            href="register.html"
-            class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
-          >
-            Register Now
-          </a>
-        </div>
-      </nav>
-    </header>
-    <main id="main-content">
-      <!-- HERO SECTION -->
-      <section class="relative isolate overflow-hidden bg-slate-50">
-        <!-- Decorative Background -->
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute -left-40 -top-40 -z-10 h-96 w-96 rounded-full bg-blue-200/50 blur-3xl"
-        ></div>
-
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute -bottom-40 right-0 -z-10 h-96 w-96 rounded-full bg-indigo-200/50 blur-3xl"
-        ></div>
-
-        <div
-          class="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 lg:grid-cols-2 lg:px-8 lg:py-28"
-        >
-          <!-- Hero Content -->
-          <div data-hero>
-            <div
-              class="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800"
-            >
-              <i data-lucide="heart-handshake" class="h-4 w-4" aria-hidden="true"></i>
-              Built for the Deaf Community
-            </div>
-
-            <h1
-              class="text-5xl font-extrabold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
-            >
-              Your skills.
-              <br />
-              Your future.
-
-              <span
-                class="block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent"
-              >
-                Your opportunity.
-              </span>
-            </h1>
-
-            <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-              Connecting Deaf and Hard-of-Hearing candidates with inclusive employers across
-              Chandigarh, Punjab, Haryana and North India.
-            </p>
-
-            <div class="mt-8 flex flex-col gap-4 sm:flex-row">
-              <a
-                href="register.html"
-                class="group inline-flex items-center justify-center gap-3 rounded-2xl bg-blue-600 px-7 py-4 font-semibold text-white shadow-xl shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-1"
-              >
-                Register for Free
-
-                <i
-                  data-lucide="arrow-right"
-                  aria-hidden="true"
-                  class="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1"
-                ></i>
-              </a>
-
-              <a
-                href="jobs.html"
-                class="inline-flex items-center justify-center gap-3 rounded-2xl border border-slate-300 bg-white px-7 py-4 font-semibold transition hover:border-blue-400 hover:text-blue-700 motion-safe:hover:-translate-y-1"
-              >
-                <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
-                Explore Jobs
-              </a>
-            </div>
-
-            <div class="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-slate-600">
-              <span class="flex items-center gap-2">
-                <i
-                  data-lucide="check-circle"
-                  class="h-4 w-4 text-emerald-700"
-                  aria-hidden="true"
-                ></i>
-                Free registration
-              </span>
-
-              <span class="flex items-center gap-2">
-                <i
-                  data-lucide="check-circle"
-                  class="h-4 w-4 text-emerald-700"
-                  aria-hidden="true"
-                ></i>
-                No login
-              </span>
-
-              <span class="flex items-center gap-2">
-                <i
-                  data-lucide="check-circle"
-                  class="h-4 w-4 text-emerald-700"
-                  aria-hidden="true"
-                ></i>
-                Text-based support
-              </span>
-            </div>
-          </div>
-
-          <!-- Hero Illustration -->
-          <div data-hero class="relative mx-auto w-full max-w-xl">
-            <div
-              aria-hidden="true"
-              class="absolute inset-8 -z-10 rounded-full bg-blue-300/40 blur-3xl"
-            ></div>
-
-            <div
-              id="heroIllustration"
-              class="overflow-hidden rounded-[2rem] border-4 border-white bg-white shadow-2xl shadow-blue-900/10"
-            >
-              <img
-                src="img/hero-illustration.jpg"
-                alt="Illustration representing inclusive employment opportunities for the Deaf community"
-                class="aspect-[5/4] w-full object-cover"
-                fetchpriority="high"
-              />
-            </div>
-
-            <!-- Floating Card -->
-            <div
-              class="absolute -bottom-5 left-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:-left-5"
-            >
-              <div class="rounded-xl bg-emerald-100 p-3 text-emerald-700">
-                <i data-lucide="heart-handshake" class="h-7 w-7" aria-hidden="true"></i>
-              </div>
-
-              <div>
-                <p class="font-bold">Equal Opportunity</p>
-                <p class="text-sm text-slate-600">Skills come first</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TRUST STRIP -->
-      <section aria-label="Our commitments" class="border-y border-slate-200 bg-white">
-        <div
-          class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 text-center lg:grid-cols-4 lg:px-8"
-        >
-          <div data-reveal>
-            <p class="text-3xl font-extrabold text-blue-700">100%</p>
-            <p class="mt-1 text-sm text-slate-600">Free registration</p>
-          </div>
-
-          <div data-reveal>
-            <p class="text-3xl font-extrabold text-blue-700">11+</p>
-            <p class="mt-1 text-sm text-slate-600">Cities covered</p>
-          </div>
-
-          <div data-reveal>
-            <p class="text-3xl font-extrabold text-blue-700">Zero</p>
-            <p class="mt-1 text-sm text-slate-600">Registration fees</p>
-          </div>
-
-          <div data-reveal>
-            <p class="text-3xl font-extrabold text-blue-700">Deaf-first</p>
-            <p class="mt-1 text-sm text-slate-600">Accessible experience</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- HOW IT WORKS -->
-      <section class="px-5 py-24 lg:px-8">
-        <div class="mx-auto max-w-7xl">
-          <div data-reveal class="mx-auto max-w-2xl text-center">
-            <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
-              Simple Process
-            </span>
-
-            <h2 class="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Your journey starts here
-            </h2>
-
-            <p class="mt-4 text-lg text-slate-600">
-              Three simple steps towards your next opportunity.
-            </p>
-          </div>
-
-          <div class="mt-14 grid gap-6 md:grid-cols-3">
-            <!-- Step 1 -->
-            <article
-              data-reveal
-              class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-blue-300 hover:shadow-xl motion-safe:hover:-translate-y-2"
-            >
-              <span
-                class="absolute right-6 top-6 text-5xl font-black text-slate-100"
-                aria-hidden="true"
-              >
-                01
-              </span>
-
-              <div class="inline-flex rounded-2xl bg-blue-100 p-4 text-blue-700">
-                <i data-lucide="clipboard-pen-line" class="h-8 w-8" aria-hidden="true"></i>
-              </div>
-
-              <h3 class="mt-6 text-xl font-bold">Fill your details</h3>
-
-              <p class="mt-3 leading-relaxed text-slate-600">
-                Tell us your name, city, skills and preferred job role.
-              </p>
-            </article>
-
-            <!-- Step 2 -->
-            <article
-              data-reveal
-              class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-indigo-300 hover:shadow-xl motion-safe:hover:-translate-y-2"
-            >
-              <span
-                class="absolute right-6 top-6 text-5xl font-black text-slate-100"
-                aria-hidden="true"
-              >
-                02
-              </span>
-
-              <div class="inline-flex rounded-2xl bg-indigo-100 p-4 text-indigo-700">
-                <i data-lucide="folder-up" class="h-8 w-8" aria-hidden="true"></i>
-              </div>
-
-              <h3 class="mt-6 text-xl font-bold">Upload documents</h3>
-
-              <p class="mt-3 leading-relaxed text-slate-600">
-                Add your education documents, certificates and resume.
-              </p>
-            </article>
-
-            <!-- Step 3 -->
-            <article
-              data-reveal
-              class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-emerald-300 hover:shadow-xl motion-safe:hover:-translate-y-2"
-            >
-              <span
-                class="absolute right-6 top-6 text-5xl font-black text-slate-100"
-                aria-hidden="true"
-              >
-                03
-              </span>
-
-              <div class="inline-flex rounded-2xl bg-emerald-100 p-4 text-emerald-700">
-                <i data-lucide="badge-check" class="h-8 w-8" aria-hidden="true"></i>
-              </div>
-
-              <h3 class="mt-6 text-xl font-bold">Get connected</h3>
-
-              <p class="mt-3 leading-relaxed text-slate-600">
-                We will contact you by WhatsApp or email when suitable jobs become available.
-              </p>
-            </article>
-          </div>
-
-          <div data-reveal class="mt-10 text-center">
-            <a
-              href="register.html"
-              class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-4 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Start Registration
-              <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- JOB CATEGORIES -->
-      <section class="bg-slate-50 px-5 py-24 lg:px-8">
-        <div class="mx-auto max-w-7xl">
-          <div data-reveal class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-            <div>
-              <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
-                Career Opportunities
-              </span>
-
-              <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Find your career path</h2>
-
-              <p class="mt-4 text-slate-600">Choose the type of work that matches your skills.</p>
-            </div>
-
-            <a
-              href="jobs.html"
-              class="inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline"
-            >
-              View Jobs
-              <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
-            </a>
-          </div>
-
-          <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="monitor" class="h-9 w-9 text-blue-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Back Office</h3>
-              <p class="mt-2 text-sm text-slate-600">Data entry and administration</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="code-xml" class="h-9 w-9 text-indigo-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">IT & Development</h3>
-              <p class="mt-2 text-sm text-slate-600">Web and software development</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="palette" class="h-9 w-9 text-purple-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Creative Design</h3>
-              <p class="mt-2 text-sm text-slate-600">Graphic design and video editing</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="shopping-bag" class="h-9 w-9 text-orange-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Retail</h3>
-              <p class="mt-2 text-sm text-slate-600">Store and retail operations</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="warehouse" class="h-9 w-9 text-emerald-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Logistics</h3>
-              <p class="mt-2 text-sm text-slate-600">Warehouse and inventory</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="hotel" class="h-9 w-9 text-cyan-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Hospitality</h3>
-              <p class="mt-2 text-sm text-slate-600">Hotel and housekeeping</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i data-lucide="calculator" class="h-9 w-9 text-rose-700" aria-hidden="true"></i>
-              <h3 class="mt-5 font-bold">Finance</h3>
-              <p class="mt-2 text-sm text-slate-600">Accounting and finance support</p>
-            </article>
-
-            <article
-              data-reveal
-              class="rounded-2xl border border-blue-200 bg-blue-50 p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1"
-            >
-              <i
-                data-lucide="briefcase-business"
-                class="h-9 w-9 text-blue-700"
-                aria-hidden="true"
-              ></i>
-              <h3 class="mt-5 font-bold">Other Roles</h3>
-              <p class="mt-2 text-sm text-slate-600">Discover more career options</p>
-            </article>
-          </div>
-
-          <p class="mt-6 text-sm text-slate-600">
-            These are job preferences, not confirmed vacancies. New job openings are coming soon.
-          </p>
-        </div>
-      </section>
-
-      <!-- WHY DEAFJOBS -->
-      <section class="px-5 py-24 lg:px-8">
-        <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+      <div
+        class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-2 lg:px-8 lg:py-24 xl:gap-14 xl:py-28">
+        <!-- Hero Content -->
+        <div data-hero>
           <div
-            data-reveal
-            class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 to-indigo-900 p-10 text-white sm:p-14"
-          >
-            <div
-              aria-hidden="true"
-              class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10"
-            ></div>
+            class="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-800">
+            <i data-lucide="heart-handshake" class="h-4 w-4" aria-hidden="true"></i>
+            Built for the Deaf Community
+          </div>
 
-            <i data-lucide="heart-handshake" class="h-16 w-16 text-blue-200" aria-hidden="true"></i>
+          <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-5xl xl:text-7xl">
+            Your skills.
+            <br />
+            Your future.
 
-            <h2 class="mt-8 text-4xl font-extrabold leading-tight sm:text-5xl">
-              Talent has
-              <br />
-              no barriers.
-            </h2>
+            <span class="block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Your opportunity.
+            </span>
+          </h1>
 
-            <p class="mt-5 text-lg leading-relaxed text-blue-100">
-              Everyone deserves an equal opportunity to work, grow and build an independent future.
-            </p>
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+            Connecting Deaf and Hard-of-Hearing candidates with inclusive employers across
+            Chandigarh, Punjab, Haryana and North India.
+          </p>
 
-            <a
-              href="about.html"
-              class="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-blue-800 transition hover:bg-blue-50"
-            >
-              About DeafJobs.in
-              <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+          <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a href="register.html"
+              class="group inline-flex items-center justify-center gap-3 rounded-2xl bg-blue-600 px-7 py-4 font-semibold text-white shadow-xl shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-1">
+              Register for Free
+
+              <i data-lucide="arrow-right" aria-hidden="true"
+                class="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1"></i>
+            </a>
+
+            <a href="jobs.html"
+              class="inline-flex items-center justify-center gap-3 rounded-2xl border border-slate-300 bg-white px-7 py-4 font-semibold transition hover:border-blue-400 hover:text-blue-700 motion-safe:hover:-translate-y-1">
+              <i data-lucide="search" class="h-5 w-5" aria-hidden="true"></i>
+              Explore Jobs
             </a>
           </div>
 
-          <div data-reveal>
-            <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
-              Why DeafJobs.in?
+          <div class="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-slate-600">
+            <span class="flex items-center gap-2">
+              <i data-lucide="check-circle" class="h-4 w-4 text-emerald-700" aria-hidden="true"></i>
+              Free registration
             </span>
 
-            <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Designed around you.</h2>
+            <span class="flex items-center gap-2">
+              <i data-lucide="check-circle" class="h-4 w-4 text-emerald-700" aria-hidden="true"></i>
+              No login
+            </span>
 
-            <div class="mt-8 space-y-7">
-              <div class="flex items-start gap-4">
-                <div class="shrink-0 rounded-xl bg-blue-100 p-3 text-blue-700">
-                  <i data-lucide="message-square-text" class="h-6 w-6" aria-hidden="true"></i>
-                </div>
+            <span class="flex items-center gap-2">
+              <i data-lucide="check-circle" class="h-4 w-4 text-emerald-700" aria-hidden="true"></i>
+              Text-based support
+            </span>
+          </div>
+        </div>
 
-                <div>
-                  <h3 class="text-lg font-bold">Accessible communication</h3>
-                  <p class="mt-1 leading-relaxed text-slate-600">
-                    Receive updates through WhatsApp or email instead of voice calls.
-                  </p>
-                </div>
-              </div>
+        <!-- Hero Illustration -->
+        <div data-hero class="relative mx-auto w-full max-w-xl">
+          <div aria-hidden="true" class="absolute inset-8 -z-10 rounded-full bg-blue-300/40 blur-3xl"></div>
 
-              <div class="flex items-start gap-4">
-                <div class="shrink-0 rounded-xl bg-indigo-100 p-3 text-indigo-700">
-                  <i data-lucide="users-round" class="h-6 w-6" aria-hidden="true"></i>
-                </div>
+          <div id="heroIllustration"
+            class="overflow-hidden rounded-[2rem] border-4 border-white bg-white shadow-2xl shadow-blue-900/10">
+            <img src="img/hero-illustration.jpg"
+              alt="Illustration representing inclusive employment opportunities for the Deaf community"
+              class="aspect-[5/4] w-full object-cover" fetchpriority="high" />
+          </div>
 
-                <div>
-                  <h3 class="text-lg font-bold">Inclusive employers</h3>
-                  <p class="mt-1 leading-relaxed text-slate-600">
-                    Connect with employers interested in hiring Deaf talent.
-                  </p>
-                </div>
-              </div>
+          <!-- Floating Card -->
+          <div
+            class="absolute -bottom-4 left-2 right-2 flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3 shadow-xl sm:-bottom-5 sm:-left-5 sm:right-auto sm:p-4">
+            <div class="rounded-xl bg-emerald-100 p-3 text-emerald-700">
+              <i data-lucide="heart-handshake" class="h-7 w-7" aria-hidden="true"></i>
+            </div>
 
-              <div class="flex items-start gap-4">
-                <div class="shrink-0 rounded-xl bg-emerald-100 p-3 text-emerald-700">
-                  <i data-lucide="clipboard-check" class="h-6 w-6" aria-hidden="true"></i>
-                </div>
-
-                <div>
-                  <h3 class="text-lg font-bold">Simple registration</h3>
-                  <p class="mt-1 leading-relaxed text-slate-600">
-                    Register once without creating an account or paying a fee.
-                  </p>
-                </div>
-              </div>
+            <div>
+              <p class="font-bold">Equal Opportunity</p>
+              <p class="text-sm text-slate-600">Skills come first</p>
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- LOCATIONS -->
-      <section class="border-y border-slate-200 bg-slate-50 px-5 py-20 lg:px-8">
-        <div data-reveal class="mx-auto max-w-5xl text-center">
-          <div class="mx-auto inline-flex rounded-2xl bg-blue-100 p-4 text-blue-700">
-            <i data-lucide="map-pin" class="h-8 w-8" aria-hidden="true"></i>
-          </div>
+    <!-- TRUST STRIP -->
+    <section aria-label="Our commitments" class="border-y border-slate-200 bg-white">
+      <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-8 text-center lg:grid-cols-4 lg:px-8">
+        <div data-reveal>
+          <p class="text-3xl font-extrabold text-blue-700">100%</p>
+          <p class="mt-1 text-sm text-slate-600">Free registration</p>
+        </div>
 
-          <h2 class="mt-6 text-4xl font-extrabold tracking-tight">
-            Opportunities across North India
+        <div data-reveal>
+          <p class="text-3xl font-extrabold text-blue-700">11+</p>
+          <p class="mt-1 text-sm text-slate-600">Cities covered</p>
+        </div>
+
+        <div data-reveal>
+          <p class="text-3xl font-extrabold text-blue-700">Zero</p>
+          <p class="mt-1 text-sm text-slate-600">Registration fees</p>
+        </div>
+
+        <div data-reveal>
+          <p class="text-3xl font-extrabold text-blue-700">Deaf-first</p>
+          <p class="mt-1 text-sm text-slate-600">Accessible experience</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="px-5 py-24 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div data-reveal class="mx-auto max-w-2xl text-center">
+          <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
+            Simple Process
+          </span>
+
+          <h2 class="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl">
+            Your journey starts here
           </h2>
 
           <p class="mt-4 text-lg text-slate-600">
-            Starting locally. Building a more inclusive future.
+            Three simple steps towards your next opportunity.
           </p>
-
-          <ul class="mt-8 flex flex-wrap justify-center gap-3">
-            <li
-              class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800"
-            >
-              Chandigarh
-            </li>
-            <li
-              class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800"
-            >
-              Mohali
-            </li>
-            <li
-              class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800"
-            >
-              Panchkula
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Patiala
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Ludhiana
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Amritsar
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Jalandhar
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Ambala
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Gurugram
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Faridabad
-            </li>
-            <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
-              Delhi NCR
-            </li>
-          </ul>
         </div>
-      </section>
 
-      <!-- FAQ -->
-      <section class="px-5 py-24 lg:px-8">
-        <div class="mx-auto max-w-3xl">
-          <div data-reveal class="text-center">
-            <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
-              Need Help?
+        <div class="mt-14 grid gap-6 md:grid-cols-3">
+          <!-- Step 1 -->
+          <article data-reveal
+            class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-blue-300 hover:shadow-xl motion-safe:hover:-translate-y-2">
+            <span class="absolute right-6 top-6 text-5xl font-black text-slate-100" aria-hidden="true">
+              01
             </span>
 
-            <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Frequently asked questions</h2>
-
-            <p class="mt-4 text-slate-600">Simple answers to common questions.</p>
-          </div>
-
-          <div class="mt-10 space-y-4">
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                What is DeafJobs.in?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                DeafJobs.in connects Deaf and Hard-of-Hearing candidates with inclusive employers
-                across North India.
-              </p>
-            </details>
-
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                Is registration free?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                Yes. Registration is completely free. You do not need to create an account.
-              </p>
-            </details>
-
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                Are jobs available now?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                Job openings are coming soon. We are connecting with inclusive employers. Visit our
-                <a href="jobs.html" class="font-semibold text-blue-700 underline">Jobs page</a>
-                for updates.
-              </p>
-            </details>
-
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                Can freshers register?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                Yes. Both freshers and experienced candidates are welcome to register.
-              </p>
-            </details>
-
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                What documents do I need?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                Prepare your education documents, UDID or disability certificate, Aadhaar and
-                resume. Read our
-                <a href="privacy.html" class="font-semibold text-blue-700 underline"
-                  >Privacy Policy</a
-                >
-                before uploading personal documents.
-              </p>
-            </details>
-
-            <details
-              data-reveal
-              class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50"
-            >
-              <summary
-                class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden"
-              >
-                How will you contact me?
-                <i
-                  data-lucide="chevron-down"
-                  class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
-                  aria-hidden="true"
-                ></i>
-              </summary>
-
-              <p class="px-5 pb-5 leading-relaxed text-slate-600">
-                Our team will contact you through WhatsApp or email when suitable job opportunities
-                become available.
-              </p>
-            </details>
-          </div>
-
-          <p class="mt-8 text-center text-slate-600">
-            Still have questions?
-            <a href="contact.html" class="font-semibold text-blue-700 underline"> Contact us </a>
-          </p>
-        </div>
-      </section>
-
-      <!-- EMPLOYER SECTION -->
-      <section class="px-5 pb-24 lg:px-8">
-        <div
-          data-reveal
-          class="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-slate-900 px-8 py-14 text-white sm:px-14"
-        >
-          <div
-            aria-hidden="true"
-            class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-600/30 blur-3xl"
-          ></div>
-
-          <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-            <div>
-              <span
-                class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-blue-100"
-              >
-                <i data-lucide="building-2" class="h-4 w-4" aria-hidden="true"></i>
-                For Employers
-              </span>
-
-              <h2 class="mt-5 text-4xl font-extrabold tracking-tight">
-                Great talent. Greater inclusion.
-              </h2>
-
-              <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">
-                Are you looking to hire Deaf and Hard-of-Hearing professionals? Partner with
-                DeafJobs.in and help build an inclusive workforce.
-              </p>
+            <div class="inline-flex rounded-2xl bg-blue-100 p-4 text-blue-700">
+              <i data-lucide="clipboard-pen-line" class="h-8 w-8" aria-hidden="true"></i>
             </div>
 
-            <a
-              href="contact.html"
-              class="inline-flex items-center justify-center gap-3 rounded-xl bg-white px-7 py-4 font-bold text-slate-900 transition hover:bg-blue-50 motion-safe:hover:-translate-y-1"
-            >
-              Hire Deaf Talent
-              <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
-            </a>
-          </div>
+            <h3 class="mt-6 text-xl font-bold">Fill your details</h3>
+
+            <p class="mt-3 leading-relaxed text-slate-600">
+              Tell us your name, city, skills and preferred job role.
+            </p>
+          </article>
+
+          <!-- Step 2 -->
+          <article data-reveal
+            class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-indigo-300 hover:shadow-xl motion-safe:hover:-translate-y-2">
+            <span class="absolute right-6 top-6 text-5xl font-black text-slate-100" aria-hidden="true">
+              02
+            </span>
+
+            <div class="inline-flex rounded-2xl bg-indigo-100 p-4 text-indigo-700">
+              <i data-lucide="folder-up" class="h-8 w-8" aria-hidden="true"></i>
+            </div>
+
+            <h3 class="mt-6 text-xl font-bold">Upload documents</h3>
+
+            <p class="mt-3 leading-relaxed text-slate-600">
+              Add your education documents, certificates and resume.
+            </p>
+          </article>
+
+          <!-- Step 3 -->
+          <article data-reveal
+            class="group relative rounded-3xl border border-slate-200 bg-white p-8 transition duration-300 hover:border-emerald-300 hover:shadow-xl motion-safe:hover:-translate-y-2">
+            <span class="absolute right-6 top-6 text-5xl font-black text-slate-100" aria-hidden="true">
+              03
+            </span>
+
+            <div class="inline-flex rounded-2xl bg-emerald-100 p-4 text-emerald-700">
+              <i data-lucide="badge-check" class="h-8 w-8" aria-hidden="true"></i>
+            </div>
+
+            <h3 class="mt-6 text-xl font-bold">Get connected</h3>
+
+            <p class="mt-3 leading-relaxed text-slate-600">
+              We will contact you by WhatsApp or email when suitable jobs become available.
+            </p>
+          </article>
         </div>
-      </section>
 
-      <!-- FINAL CTA -->
-      <section
-        class="bg-gradient-to-r from-blue-700 to-indigo-700 px-5 py-20 text-center text-white"
-      >
-        <div data-reveal class="mx-auto max-w-3xl">
-          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
-            Your future starts today.
-          </h2>
-
-          <p class="mt-5 text-lg text-blue-100">
-            Take the first step towards your next career opportunity. Registration is free.
-          </p>
-
-          <a
-            href="register.html"
-            class="mt-8 inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 font-bold text-blue-800 shadow-xl transition hover:bg-blue-50 motion-safe:hover:-translate-y-1"
-          >
-            Register Now
+        <div data-reveal class="mt-10 text-center">
+          <a href="register.html"
+            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-4 font-semibold text-white transition hover:bg-blue-700">
+            Start Registration
             <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
           </a>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-slate-950 px-5 pb-8 pt-16 text-slate-300 lg:px-8">
+    <!-- JOB CATEGORIES -->
+    <section class="bg-slate-50 px-5 py-24 lg:px-8">
       <div class="mx-auto max-w-7xl">
-        <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <!-- Brand -->
+        <div data-reveal class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <a href="index.html" class="flex items-center gap-3">
-              <img
-                src="img/logo.png"
-                alt=""
-                width="44"
-                height="44"
-                class="h-11 w-11 rounded-xl bg-white object-contain"
-                loading="lazy"
-              />
+            <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
+              Career Opportunities
+            </span>
 
-              <span class="text-2xl font-extrabold text-white">
-                DeafJobs<span class="text-blue-400">.in</span>
-              </span>
-            </a>
+            <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Find your career path</h2>
 
-            <p class="mt-5 text-sm leading-relaxed text-slate-400">
-              Equal opportunities for Deaf and Hard-of-Hearing professionals across North India.
-            </p>
+            <p class="mt-4 text-slate-600">Choose the type of work that matches your skills.</p>
           </div>
 
-          <!-- Candidates -->
-          <div>
-            <h2 class="font-bold text-white">Candidates</h2>
+          <a href="jobs.html" class="inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline">
+            View Jobs
+            <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+          </a>
+        </div>
 
-            <nav aria-label="Candidate links" class="mt-5 flex flex-col gap-3 text-sm">
-              <a href="index.html" class="hover:text-white">Home</a>
-              <a href="jobs.html" class="hover:text-white">Explore Jobs</a>
-              <a href="register.html" class="hover:text-white">Register</a>
-            </nav>
-          </div>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="monitor" class="h-9 w-9 text-blue-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Back Office</h3>
+            <p class="mt-2 text-sm text-slate-600">Data entry and administration</p>
+          </article>
 
-          <!-- Company -->
-          <div>
-            <h2 class="font-bold text-white">Company</h2>
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="code-xml" class="h-9 w-9 text-indigo-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">IT & Development</h3>
+            <p class="mt-2 text-sm text-slate-600">Web and software development</p>
+          </article>
 
-            <nav aria-label="Company links" class="mt-5 flex flex-col gap-3 text-sm">
-              <a href="about.html" class="hover:text-white">About Us</a>
-              <a href="contact.html" class="hover:text-white">Contact</a>
-              <a href="privacy.html" class="hover:text-white">Privacy Policy</a>
-              <a href="terms.html" class="hover:text-white">Terms & Conditions</a>
-            </nav>
-          </div>
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="palette" class="h-9 w-9 text-purple-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Creative Design</h3>
+            <p class="mt-2 text-sm text-slate-600">Graphic design and video editing</p>
+          </article>
 
-          <!-- Contact -->
-          <div>
-            <h2 class="font-bold text-white">Get in touch</h2>
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="shopping-bag" class="h-9 w-9 text-orange-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Retail</h3>
+            <p class="mt-2 text-sm text-slate-600">Store and retail operations</p>
+          </article>
 
-            <div class="mt-5 space-y-4 text-sm">
-              <a
-                href="mailto:contact@deafjobs.in"
-                class="flex items-center gap-2 break-all hover:text-white"
-              >
-                <i data-lucide="mail" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
-                contact@deafjobs.in
-              </a>
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="warehouse" class="h-9 w-9 text-emerald-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Logistics</h3>
+            <p class="mt-2 text-sm text-slate-600">Warehouse and inventory</p>
+          </article>
 
-              <a
-                href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800"
-              >
-                <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
-                WhatsApp Channel
-              </a>
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="hotel" class="h-9 w-9 text-cyan-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Hospitality</h3>
+            <p class="mt-2 text-sm text-slate-600">Hotel and housekeeping</p>
+          </article>
+
+          <article data-reveal
+            class="rounded-2xl border border-slate-200 bg-white p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="calculator" class="h-9 w-9 text-rose-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Finance</h3>
+            <p class="mt-2 text-sm text-slate-600">Accounting and finance support</p>
+          </article>
+
+          <article data-reveal
+            class="rounded-2xl border border-blue-200 bg-blue-50 p-6 transition hover:shadow-lg motion-safe:hover:-translate-y-1">
+            <i data-lucide="briefcase-business" class="h-9 w-9 text-blue-700" aria-hidden="true"></i>
+            <h3 class="mt-5 font-bold">Other Roles</h3>
+            <p class="mt-2 text-sm text-slate-600">Discover more career options</p>
+          </article>
+        </div>
+
+        <p class="mt-6 text-sm text-slate-600">
+          These are job preferences, not confirmed vacancies. New job openings are coming soon.
+        </p>
+      </div>
+    </section>
+
+    <!-- WHY DEAFJOBS -->
+    <section class="px-5 py-24 lg:px-8">
+      <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+        <div data-reveal
+          class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-blue-700 to-indigo-900 p-10 text-white sm:p-14">
+          <div aria-hidden="true" class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10"></div>
+
+          <i data-lucide="heart-handshake" class="h-16 w-16 text-blue-200" aria-hidden="true"></i>
+
+          <h2 class="mt-8 text-4xl font-extrabold leading-tight sm:text-5xl">
+            Talent has
+            <br />
+            no barriers.
+          </h2>
+
+          <p class="mt-5 text-lg leading-relaxed text-blue-100">
+            Everyone deserves an equal opportunity to work, grow and build an independent future.
+          </p>
+
+          <a href="about.html"
+            class="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-semibold text-blue-800 transition hover:bg-blue-50">
+            About DeafJobs.in
+            <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+          </a>
+        </div>
+
+        <div data-reveal>
+          <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
+            Why DeafJobs.in?
+          </span>
+
+          <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Designed around you.</h2>
+
+          <div class="mt-8 space-y-7">
+            <div class="flex items-start gap-4">
+              <div class="shrink-0 rounded-xl bg-blue-100 p-3 text-blue-700">
+                <i data-lucide="message-square-text" class="h-6 w-6" aria-hidden="true"></i>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold">Accessible communication</h3>
+                <p class="mt-1 leading-relaxed text-slate-600">
+                  Receive updates through WhatsApp or email instead of voice calls.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="shrink-0 rounded-xl bg-indigo-100 p-3 text-indigo-700">
+                <i data-lucide="users-round" class="h-6 w-6" aria-hidden="true"></i>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold">Inclusive employers</h3>
+                <p class="mt-1 leading-relaxed text-slate-600">
+                  Connect with employers interested in hiring Deaf talent.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="shrink-0 rounded-xl bg-emerald-100 p-3 text-emerald-700">
+                <i data-lucide="clipboard-check" class="h-6 w-6" aria-hidden="true"></i>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-bold">Simple registration</h3>
+                <p class="mt-1 leading-relaxed text-slate-600">
+                  Register once without creating an account or paying a fee.
+                </p>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div
-          class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-sm text-slate-400 sm:flex-row"
-        >
-          <p>&copy; <span id="year">2026</span> DeafJobs.in. All rights reserved.</p>
+    <!-- LOCATIONS -->
+    <section class="border-y border-slate-200 bg-slate-50 px-5 py-20 lg:px-8">
+      <div data-reveal class="mx-auto max-w-5xl text-center">
+        <div class="mx-auto inline-flex rounded-2xl bg-blue-100 p-4 text-blue-700">
+          <i data-lucide="map-pin" class="h-8 w-8" aria-hidden="true"></i>
+        </div>
 
-          <p class="flex items-center gap-2">
-            Made with
-            <i data-lucide="heart" class="h-4 w-4 text-rose-400" aria-label="love"></i>
-            for the Deaf community
-          </p>
+        <h2 class="mt-6 text-4xl font-extrabold tracking-tight">
+          Opportunities across North India
+        </h2>
+
+        <p class="mt-4 text-lg text-slate-600">
+          Starting locally. Building a more inclusive future.
+        </p>
+
+        <ul class="mt-8 flex flex-wrap justify-center gap-3">
+          <li class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800">
+            Chandigarh
+          </li>
+          <li class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800">
+            Mohali
+          </li>
+          <li class="rounded-full border border-blue-200 bg-blue-50 px-5 py-3 font-semibold text-blue-800">
+            Panchkula
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Patiala
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Ludhiana
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Amritsar
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Jalandhar
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Ambala
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Gurugram
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Faridabad
+          </li>
+          <li class="rounded-full border border-slate-200 bg-white px-5 py-3 text-slate-700">
+            Delhi NCR
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="px-5 py-24 lg:px-8">
+      <div class="mx-auto max-w-3xl">
+        <div data-reveal class="text-center">
+          <span class="text-sm font-bold uppercase tracking-widest text-blue-700">
+            Need Help?
+          </span>
+
+          <h2 class="mt-4 text-4xl font-extrabold tracking-tight">Frequently asked questions</h2>
+
+          <p class="mt-4 text-slate-600">Simple answers to common questions.</p>
+        </div>
+
+        <div class="mt-10 space-y-4">
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              What is DeafJobs.in?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              DeafJobs.in connects Deaf and Hard-of-Hearing candidates with inclusive employers
+              across North India.
+            </p>
+          </details>
+
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              Is registration free?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              Yes. Registration is completely free. You do not need to create an account.
+            </p>
+          </details>
+
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              Are jobs available now?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              Job openings are coming soon. We are connecting with inclusive employers. Visit our
+              <a href="jobs.html" class="font-semibold text-blue-700 underline">Jobs page</a>
+              for updates.
+            </p>
+          </details>
+
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              Can freshers register?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              Yes. Both freshers and experienced candidates are welcome to register.
+            </p>
+          </details>
+
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              What documents do I need?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              Prepare your education documents, UDID or disability certificate, Aadhaar and
+              resume. Read our
+              <a href="privacy.html" class="font-semibold text-blue-700 underline">Privacy Policy</a>
+              before uploading personal documents.
+            </p>
+          </details>
+
+          <details data-reveal
+            class="group rounded-2xl border border-slate-200 bg-white open:border-blue-200 open:bg-blue-50/50">
+            <summary
+              class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold [&::-webkit-details-marker]:hidden">
+              How will you contact me?
+              <i data-lucide="chevron-down"
+                class="h-5 w-5 shrink-0 text-blue-700 transition-transform group-open:rotate-180"
+                aria-hidden="true"></i>
+            </summary>
+
+            <p class="px-5 pb-5 leading-relaxed text-slate-600">
+              Our team will contact you through WhatsApp or email when suitable job opportunities
+              become available.
+            </p>
+          </details>
+        </div>
+
+        <p class="mt-8 text-center text-slate-600">
+          Still have questions?
+          <a href="contact.html" class="font-semibold text-blue-700 underline"> Contact us </a>
+        </p>
+      </div>
+    </section>
+
+    <!-- EMPLOYER SECTION -->
+    <section class="px-5 pb-24 lg:px-8">
+      <div data-reveal
+        class="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-slate-900 px-8 py-14 text-white sm:px-14">
+        <div aria-hidden="true" class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-600/30 blur-3xl"></div>
+
+        <div class="relative grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+          <div>
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-medium text-blue-100">
+              <i data-lucide="building-2" class="h-4 w-4" aria-hidden="true"></i>
+              For Employers
+            </span>
+
+            <h2 class="mt-5 text-4xl font-extrabold tracking-tight">
+              Great talent. Greater inclusion.
+            </h2>
+
+            <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-300">
+              Are you looking to hire Deaf and Hard-of-Hearing professionals? Partner with
+              DeafJobs.in and help build an inclusive workforce.
+            </p>
+          </div>
+
+          <a href="contact.html"
+            class="inline-flex items-center justify-center gap-3 rounded-xl bg-white px-7 py-4 font-bold text-slate-900 transition hover:bg-blue-50 motion-safe:hover:-translate-y-1">
+            Hire Deaf Talent
+            <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+          </a>
         </div>
       </div>
-    </footer>
+    </section>
 
-    <!-- BACK TO TOP -->
-    <button
-      id="backToTop"
-      type="button"
-      aria-label="Back to top"
-      class="fixed bottom-6 right-6 z-30 hidden rounded-2xl bg-blue-600 p-4 text-white shadow-xl transition hover:bg-blue-700"
-    >
-      <i data-lucide="arrow-up" class="h-6 w-6" aria-hidden="true"></i>
-    </button>
+    <!-- FINAL CTA -->
+    <section class="bg-gradient-to-r from-blue-700 to-indigo-700 px-5 py-20 text-center text-white">
+      <div data-reveal class="mx-auto max-w-3xl">
+        <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Your future starts today.
+        </h2>
 
-    <!-- ANIMATIONS & INTERACTIONS -->
-    <script>
-      // Initialize icons
-      if (window.lucide) {
-        lucide.createIcons();
-      }
+        <p class="mt-5 text-lg text-blue-100">
+          Take the first step towards your next career opportunity. Registration is free.
+        </p>
 
-      // Dynamic copyright year
-      document.getElementById("year").textContent = new Date().getFullYear();
+        <a href="register.html"
+          class="mt-8 inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 font-bold text-blue-800 shadow-xl transition hover:bg-blue-50 motion-safe:hover:-translate-y-1">
+          Register Now
+          <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+  </main>
 
-      // Mobile navigation
-      const menuButton = document.getElementById("menuButton");
-      const mobileMenu = document.getElementById("mobileMenu");
+  <!-- FOOTER -->
+  <footer class="bg-slate-950 px-5 pb-8 pt-16 text-slate-300 lg:px-8">
+    <div class="mx-auto max-w-7xl">
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Brand -->
+        <div>
+          <a href="index.html" class="flex items-center gap-3">
+            <img src="img/logo.webp" alt="" width="44" height="44" class="h-11 w-11 rounded-xl bg-white object-contain"
+              loading="lazy" />
 
-      function closeMenu() {
-        mobileMenu.classList.add("hidden");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "Open navigation");
+            <span class="text-2xl font-extrabold text-white">
+              DeafJobs<span class="text-blue-400">.in</span>
+            </span>
+          </a>
 
-        menuButton.innerHTML = '<i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>';
+          <p class="mt-5 text-sm leading-relaxed text-slate-400">
+            Equal opportunities for Deaf and Hard-of-Hearing professionals across North India.
+          </p>
+        </div>
 
-        if (window.lucide) lucide.createIcons();
-      }
+        <!-- Candidates -->
+        <div>
+          <h2 class="font-bold text-white">Candidates</h2>
 
-      menuButton.addEventListener("click", () => {
-        const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+          <nav aria-label="Candidate links" class="mt-5 flex flex-col gap-3 text-sm">
+            <a href="index.html" class="hover:text-white">Home</a>
+            <a href="jobs.html" class="hover:text-white">Explore Jobs</a>
+            <a href="register.html" class="hover:text-white">Register</a>
+          </nav>
+        </div>
 
-        if (isOpen) {
-          closeMenu();
-          return;
-        }
+        <!-- Company -->
+        <div>
+          <h2 class="font-bold text-white">Company</h2>
 
-        mobileMenu.classList.remove("hidden");
-        menuButton.setAttribute("aria-expanded", "true");
-        menuButton.setAttribute("aria-label", "Close navigation");
+          <nav aria-label="Company links" class="mt-5 flex flex-col gap-3 text-sm">
+            <a href="about.html" class="hover:text-white">About Us</a>
+            <a href="contact.html" class="hover:text-white">Contact</a>
+            <a href="privacy.html" class="hover:text-white">Privacy Policy</a>
+            <a href="terms.html" class="hover:text-white">Terms & Conditions</a>
+          </nav>
+        </div>
 
-        menuButton.innerHTML = '<i data-lucide="x" class="h-6 w-6" aria-hidden="true"></i>';
+        <!-- Contact -->
+        <div>
+          <h2 class="font-bold text-white">Get in touch</h2>
 
-        if (window.lucide) lucide.createIcons();
-      });
+          <div class="mt-5 space-y-4 text-sm">
+            <a href="mailto:contact@deafjobs.in" class="flex items-center gap-2 break-all hover:text-white">
+              <i data-lucide="mail" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+              contact@deafjobs.in
+            </a>
 
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {
-          closeMenu();
-          menuButton.focus();
-        }
-      });
+            <a href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 font-semibold text-white transition hover:bg-emerald-800">
+              <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
+              WhatsApp Channel
+            </a>
+          </div>
+        </div>
+      </div>
 
-      mobileMenu.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", closeMenu);
-      });
+      <div
+        class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-8 text-sm text-slate-400 sm:flex-row">
+        <p>&copy; <span id="year">2026</span> DeafJobs.in. All rights reserved.</p>
 
-      // Respect accessibility motion preferences
-      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        <p class="flex items-center gap-2">
+          Made with
+          <i data-lucide="heart" class="h-4 w-4 text-rose-400" aria-label="love"></i>
+          for the Deaf community
+        </p>
+      </div>
+    </div>
+  </footer>
 
-      const runningAnimations = new Set();
+  <!-- BACK TO TOP -->
+  <button id="backToTop" type="button" aria-label="Back to top"
+    class="fixed bottom-6 right-6 z-30 hidden rounded-2xl bg-blue-600 p-4 text-white shadow-xl transition hover:bg-blue-700">
+    <i data-lucide="arrow-up" class="h-6 w-6" aria-hidden="true"></i>
+  </button>
 
-      function playAnimation(element, keyframes, options) {
-        if (motionPreference.matches || !element.animate) return;
+  <script src="/js/home.js"></script>
+</body>
 
-        const animation = element.animate(keyframes, options);
-
-        runningAnimations.add(animation);
-
-        animation.addEventListener("finish", () => {
-          runningAnimations.delete(animation);
-        });
-
-        animation.addEventListener("cancel", () => {
-          runningAnimations.delete(animation);
-        });
-
-        return animation;
-      }
-
-      // Hero entrance animation
-      document.querySelectorAll("[data-hero]").forEach((element, index) => {
-        playAnimation(
-          element,
-          [
-            { opacity: 0, transform: "translateY(24px)" },
-            { opacity: 1, transform: "translateY(0)" },
-          ],
-          {
-            duration: 850,
-            delay: index * 180,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "backwards",
-          },
-        );
-      });
-
-      // Gentle illustration animation
-      const heroIllustration = document.getElementById("heroIllustration");
-
-      playAnimation(
-        heroIllustration,
-        [
-          { transform: "translateY(0)" },
-          { transform: "translateY(-10px)" },
-          { transform: "translateY(0)" },
-        ],
-        {
-          duration: 2400,
-          iterations: 1,
-          easing: "ease-in-out",
-        },
-      );
-
-      // Scroll reveal animations
-      if ("IntersectionObserver" in window && !motionPreference.matches) {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (!entry.isIntersecting) return;
-
-              playAnimation(
-                entry.target,
-                [
-                  {
-                    opacity: 0.3,
-                    transform: "translateY(20px)",
-                  },
-                  {
-                    opacity: 1,
-                    transform: "translateY(0)",
-                  },
-                ],
-                {
-                  duration: 650,
-                  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                },
-              );
-
-              observer.unobserve(entry.target);
-            });
-          },
-          { threshold: 0.12 },
-        );
-
-        document.querySelectorAll("[data-reveal]").forEach((element) => {
-          observer.observe(element);
-        });
-      }
-
-      // Stop animations if reduced motion is enabled
-      motionPreference.addEventListener("change", (event) => {
-        if (event.matches) {
-          runningAnimations.forEach((animation) => animation.cancel());
-        }
-      });
-
-      // Back to top
-      const backToTop = document.getElementById("backToTop");
-
-      function updateBackToTop() {
-        backToTop.classList.toggle("hidden", window.scrollY < 500);
-      }
-
-      window.addEventListener("scroll", updateBackToTop, {
-        passive: true,
-      });
-
-      updateBackToTop();
-
-      backToTop.addEventListener("click", () => {
-        window.scrollTo({
-          top: 0,
-          behavior: motionPreference.matches ? "instant" : "smooth",
-        });
-      });
-    </script>
-  </body>
 </html>

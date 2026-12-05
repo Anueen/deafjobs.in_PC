@@ -83,7 +83,7 @@ export function initializeLayout(user, admin) {
 
       <div class="flex h-16 shrink-0 items-center gap-3 border-b border-slate-800 px-4">
 
-        <img src="../img/logo.png"
+        <img src="../img/logo.webp"
              alt=""
              class="h-9 w-9 rounded-lg bg-white p-1 object-contain">
 

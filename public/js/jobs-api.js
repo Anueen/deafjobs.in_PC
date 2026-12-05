@@ -158,6 +158,12 @@ function normalizeJob(snapshot) {
     city: text(data.location),
     state: "",
 
+    // Structured location for automatic SEO
+    locationCity: String(data.locationCity || "").trim(),
+    locationState: String(data.locationState || "").trim(),
+    locationCountry: String(data.locationCountry || "").trim(),
+    remoteApplicantCountry: String(data.remoteApplicantCountry || "").trim(),
+
     experience,
     experienceCategory,
 
@@ -169,6 +175,11 @@ function normalizeJob(snapshot) {
 
     description: text(data.description),
 
+    // Optional custom SEO
+    seoTitle: text(data.seoTitle),
+    seoDescription: text(data.seoDescription),
+
+    
     skills: stringList(data.skills),
     responsibilities: stringList(data.responsibilities),
     requirements: stringList(data.requirements),

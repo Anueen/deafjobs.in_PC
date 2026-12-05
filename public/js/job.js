@@ -269,10 +269,9 @@ window.DeafJobsPortal = (() => {
 
     const link = element(
       "a",
-      `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold ${
-        primary
-          ? "bg-blue-700 text-white hover:bg-blue-800"
-          : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+      `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold ${primary
+        ? "bg-blue-700 text-white hover:bg-blue-800"
+        : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
       }`,
       label,
     );
@@ -381,8 +380,7 @@ window.DeafJobsPortal = (() => {
   function createJobCard(job, selected, onSelect, onSave) {
     const card = element(
       "article",
-      `rounded-2xl border bg-white p-4 transition ${
-        selected ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200 hover:border-blue-300"
+      `rounded-2xl border bg-white p-4 transition ${selected ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200 hover:border-blue-300"
       }`,
     );
 
@@ -615,10 +613,10 @@ window.DeafJobsPortal = (() => {
 
     const apply = applicationAllowed
       ? externalButton(
-          job.applyUrl,
-          job.sector === "Government" ? "Apply on Official Website" : "Apply Now",
-          true,
-        )
+        job.applyUrl,
+        job.sector === "Government" ? "Apply on Official Website" : "Apply Now",
+        true,
+      )
       : null;
 
     if (apply) {
@@ -907,13 +905,22 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    document.title = `${job.title} | ${job.company} | DeafJobs.in`;
-
+    document.title = portal.safeText(
+      job.seoTitle,
+      `${job.title} | ${job.company} | DeafJobs.in`
+    );
+    
     const canonical = new URL(portal.jobUrl(job), "https://deafjobs.in/").href;
 
     document.getElementById("jobCanonical").href = canonical;
 
-    const description = portal.safeText(job.description, `${job.title} at ${job.company}`);
+    const description = portal.safeText(
+      job.seoDescription,
+      portal.safeText(
+        job.description,
+        `${job.title} at ${job.company}`
+      )
+    ).replace(/\s+/g, " ").trim();
 
     document
       .querySelector('meta[name="description"]')
@@ -926,11 +933,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       ?.setAttribute("content", description.slice(0, 160));
 
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
+
     if (job.thumbnailUrl || job.logoUrl) {
       document
         .querySelector('meta[property="og:image"]')
         ?.setAttribute("content", job.thumbnailUrl || job.logoUrl);
     }
+
     if (job.demo === true || portal.isExpired(job)) {
       document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
     }
@@ -942,6 +951,92 @@ document.addEventListener("DOMContentLoaded", async () => {
     portal.show(loading, false);
     portal.show(details, true);
 
+    // AUTOMATIC JOB SEO
+    document.getElementById("jobPostingSchema")?.remove();
+
+    const isRemote = job.workMode === "Remote";
+
+    const validLocation = isRemote
+      ? job.remoteApplicantCountry === "IN"
+      : ["On-site", "Hybrid"].includes(job.workMode) &&
+      Boolean(job.locationCity) &&
+      Boolean(job.locationState) &&
+      job.locationCountry === "IN";
+    if (
+      job.verified === true &&
+      job.demo !== true &&
+      !portal.isExpired(job) &&
+      job.description &&
+      job.postedDate &&
+      validLocation &&
+      portal.safeUrl(job.applyUrl)
+    ) {
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        title: job.title,
+        description: job.description
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>"),
+
+        datePosted: job.postedDate,
+        url: canonical,
+
+        hiringOrganization: {
+          "@type": "Organization",
+          name: job.company,
+        },
+      };
+
+      if (isRemote) {
+        schema.jobLocationType = "TELECOMMUTE";
+
+        schema.applicantLocationRequirements = {
+          "@type": "Country",
+          name: "India",
+        };
+      } else {
+        schema.jobLocation = {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: job.locationCity,
+            addressRegion: job.locationState,
+            addressCountry: job.locationCountry,
+          },
+        };
+      }
+
+      if (job.logoUrl) {
+        schema.hiringOrganization.logo = job.logoUrl;
+      }
+
+      if (job.deadline) {
+        schema.validThrough =
+          `${job.deadline}T23:59:59+05:30`;
+      }
+
+      const employmentTypes = {
+        "Full-time": "FULL_TIME",
+        "Part-time": "PART_TIME",
+        Internship: "INTERN",
+        Contract: "CONTRACTOR",
+      };
+
+      if (employmentTypes[job.employmentType]) {
+        schema.employmentType =
+          employmentTypes[job.employmentType];
+      }
+
+      const script = document.createElement("script");
+      script.id = "jobPostingSchema";
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(schema);
+
+      document.head.append(script);
+    }
     const related = jobs
       .filter((item) => item.slug !== job.slug && !portal.isExpired(item) && item.demo === job.demo)
       .sort((a, b) => {

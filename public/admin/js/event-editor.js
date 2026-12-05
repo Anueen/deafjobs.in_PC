@@ -88,16 +88,24 @@ const initialData = {
 
   mode: "offline",
   location: "",
+  venueName: "",
+  streetAddress: "",
+  venueCity: "",
+  venueState: "",
+  venuePostalCode: "",
+  venueCountry: "",
 
   islSupport: false,
   liveCaptions: false,
   textSupport: false,
   accessibilityNotes: "",
-
   description: "",
   eligibility: "",
   fee: "",
   certificate: false,
+
+  seoTitle: "",
+  seoDescription: "",
 
   registrationUrl: "",
   sourceUrl: "",
@@ -154,10 +162,9 @@ function showMessage(text, error = false) {
 
   node.className = `
     max-h-24 shrink-0 overflow-y-auto border-t p-3 text-sm
-    ${
-      error
-        ? "border-red-200 bg-red-50 text-red-700"
-        : "border-emerald-200 bg-emerald-50 text-emerald-700"
+    ${error
+      ? "border-red-200 bg-red-50 text-red-700"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700"
     }
   `;
 
@@ -498,8 +505,38 @@ function renderLocation() {
       help: "A physical location is required for offline and hybrid events.",
     }),
 
+    createField("venueName", "Venue name", {
+      full: true,
+      maxLength: 150,
+    }),
+
+    createField("streetAddress", "Street address", {
+      full: true,
+      maxLength: 250,
+    }),
+
+    createField("venueCity", "City", {
+      maxLength: 100,
+    }),
+
+    createField("venueState", "State", {
+      maxLength: 100,
+    }),
+
+    createField("venuePostalCode", "PIN code", {
+      maxLength: 6,
+    }),
+
+    createField("venueCountry", "Country", {
+      type: "select",
+      items: [
+        { value: "", label: "Select country" },
+        { value: "IN", label: "India" },
+      ],
+    }),
+
     notice(
-      "Do not publish private meeting passwords or restricted joining links. Use the official registration page instead.",
+      "Enter verified venue details for in-person events. Leave these fields empty for online-only events. Never publish private meeting passwords or restricted joining links.",
     ),
   );
 }
@@ -574,6 +611,30 @@ function renderDetails() {
       "certificate",
       "Certificate available",
       "The organizer has confirmed a participation or completion certificate.",
+    ),
+
+    element(
+      "h3",
+      "mt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Search Engine Optimization (SEO)"
+    ),
+
+    createField("seoTitle", "SEO title (optional)", {
+      full: true,
+      maxLength: 70,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    createField("seoDescription", "SEO description (optional)", {
+      type: "textarea",
+      full: true,
+      rows: 3,
+      maxLength: 160,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    notice(
+      "SEO is automatic. Enter custom SEO text only when needed."
     ),
   );
 }
@@ -954,8 +1015,55 @@ function renderReview() {
     element("p", "mt-2 text-sm text-slate-600", data.organizer || "Organizer not specified"),
   );
 
+  const seoPreview = element(
+    "div",
+    "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2"
+  );
+
+  const seoTitle =
+    data.seoTitle.trim() ||
+    `${data.title} | DeafJobs.in`;
+
+  const seoDescription = (
+    data.seoDescription.trim() ||
+    data.description.trim()
+  ).replace(/\s+/g, " ").slice(0, 160);
+
+  seoPreview.append(
+    element(
+      "p",
+      "mb-3 text-xs font-bold text-slate-500",
+      "GOOGLE SEARCH PREVIEW"
+    ),
+
+    element(
+      "p",
+      "text-xs text-slate-600",
+      "https://deafjobs.in › event"
+    ),
+
+    element(
+      "h3",
+      "mt-1 break-words text-lg font-medium text-blue-800",
+      seoTitle
+    ),
+
+    element(
+      "p",
+      "mt-1 break-words text-sm leading-6 text-slate-600",
+      seoDescription || "Event description not entered."
+    ),
+
+    element(
+      "p",
+      "mt-3 text-xs text-slate-400",
+      "Preview only. Google may display different text."
+    )
+  );
+
   fields.append(
     summary,
+    seoPreview,
 
     reviewSection(
       "Basic information",
@@ -1036,8 +1144,7 @@ function renderReview() {
 
   const checklist = element(
     "div",
-    `rounded-xl border p-4 sm:col-span-2 ${
-      errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
+    `rounded-xl border p-4 sm:col-span-2 ${errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
     }`,
   );
 
@@ -1221,8 +1328,7 @@ function renderNavigation() {
 
     const segment = element(
       "button",
-      `h-1.5 rounded-full transition ${
-        active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
+      `h-1.5 rounded-full transition ${active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
       }`,
     );
 
@@ -1239,8 +1345,7 @@ function renderNavigation() {
 
     const button = element(
       "button",
-      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${
-        active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
+      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
       }`,
     );
 
@@ -1253,12 +1358,11 @@ function renderNavigation() {
 
     const symbol = element(
       "div",
-      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-        complete
-          ? "bg-emerald-100 text-emerald-600"
-          : active
-            ? "bg-white text-blue-600"
-            : "bg-slate-200 text-slate-500"
+      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${complete
+        ? "bg-emerald-100 text-emerald-600"
+        : active
+          ? "bg-white text-blue-600"
+          : "bg-slate-200 text-slate-500"
       }`,
     );
 

@@ -51,10 +51,14 @@ function capitalize(value) {
 // ==========================================
 
 function updateSEO(event) {
-  const title = `${event.title} | DeafJobs.in`;
+  const title =
+    event.seoTitle?.trim() ||
+    `${event.title} | DeafJobs.in`;
 
-  const description = event.description.replace(/\s+/g, " ").slice(0, 160);
-
+  const description = (
+    event.seoDescription?.trim() ||
+    event.description
+  ).replace(/\s+/g, " ").trim().slice(0, 160);
   const canonical = `https://deafjobs.in/event.html?id=${encodeURIComponent(event.id)}`;
 
   document.title = title;
@@ -67,8 +71,78 @@ function updateSEO(event) {
   setMeta('meta[property="og:url"]', canonical);
 
   setMeta('meta[property="og:image"]', event.image || "https://deafjobs.in/img/logo.png");
-}
 
+  // AUTOMATIC EVENT SEO
+  document.getElementById("eventSchema")?.remove();
+
+  const validVenue =
+    Boolean(event.venueName) &&
+    Boolean(event.streetAddress) &&
+    Boolean(event.venueCity) &&
+    Boolean(event.venueState) &&
+    event.venueCountry === "IN";
+
+  if (
+    event.status !== "published" ||
+    !event.sourceVerified ||
+    getEventStatus(event) === "completed" ||
+    event.mode !== "offline" ||
+    !validVenue
+  ) {
+    return;
+  }
+
+  const startDate = formatTime(event.startTime)
+    ? `${event.startDate}T${event.startTime}:00+05:30`
+    : event.startDate;
+
+  const endDate = formatTime(event.endTime)
+    ? `${event.endDate}T${event.endTime}:00+05:30`
+    : event.endDate;
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: event.title,
+    description: event.description,
+    url: canonical,
+    startDate,
+    endDate,
+
+    eventAttendanceMode:
+      "https://schema.org/OfflineEventAttendanceMode",
+
+    location: {
+      "@type": "Place",
+      name: event.venueName,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: event.streetAddress,
+        addressLocality: event.venueCity,
+        addressRegion: event.venueState,
+        addressCountry: event.venueCountry,
+
+        ...(/^[1-9]\d{5}$/.test(event.venuePostalCode)
+          ? { postalCode: event.venuePostalCode }
+          : {}),
+      },
+    },
+
+    organizer: {
+      "@type": "Organization",
+      name: event.organizer,
+    },
+
+    ...(event.image ? { image: [event.image] } : {}),
+  };
+
+  const script = document.createElement("script");
+  script.id = "eventSchema";
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(schema);
+
+  document.head.append(script);
+}
 // ==========================================
 // EVENT COVER
 // ==========================================
@@ -179,8 +253,18 @@ function renderFacts(event) {
     fact(
       "map-pin",
       "Location",
-      event.location || (event.mode === "online" ? "Online" : "Contact organizer"),
-    ),
+      event.mode === "online"
+        ? event.location || "Online"
+        : [
+          event.venueName,
+          event.streetAddress,
+          event.venueCity,
+          event.venueState,
+          event.venuePostalCode,
+          event.venueCountry === "IN" ? "India" : "",
+        ].filter(Boolean).join(", ") ||
+        event.location ||
+        "Contact organizer",),
 
     fact("wallet", "Registration fee", event.fee || "Not specified"),
   );
@@ -209,8 +293,7 @@ function accessibilityItem(enabled, label) {
 
   const status = element(
     "span",
-    `rounded-md px-2 py-1 text-xs font-semibold ${
-      enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+    `rounded-md px-2 py-1 text-xs font-semibold ${enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
     }`,
     enabled ? "Confirmed" : "Not confirmed",
   );

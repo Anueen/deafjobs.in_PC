@@ -1,5 +1,4 @@
-import { db } from "../../js/firebase-config.js";
-
+import { auth, db } from "../../js/firebase-config.js";
 import {
   renderJobMedia,
   renderJobMediaReview,
@@ -52,6 +51,10 @@ const initialData = {
 
   employmentType: "full-time",
   location: "",
+  locationCity: "",
+  locationState: "",
+  locationCountry: "",
+  remoteApplicantCountry: "",
   workMode: "on-site",
 
   qualification: "",
@@ -69,6 +72,9 @@ const initialData = {
   description: "",
   responsibilities: "",
   skills: "",
+
+  seoTitle: "",
+  seoDescription: "",
 
   salary: "",
   vacancies: "",
@@ -293,6 +299,12 @@ function field(config) {
 
   wrapper.append(label, control);
 
+  if (
+    ["description", "responsibilities", "skills"].includes(config.key)
+  ) {
+    wrapper.append(createAiAssistant(config, control));
+  }
+
   if (config.help) {
     wrapper.append(
       element(
@@ -306,6 +318,312 @@ function field(config) {
   }
 
   return wrapper;
+}
+
+// ==========================================
+// VISUAL RADIO CARDS
+// ==========================================
+
+// ==========================================
+// AI WRITING ASSISTANT
+// ==========================================
+
+const AI_ENDPOINT =
+  "https://deafjobs-ai-dev.deafinjobs.workers.dev/generate";
+
+let aiRequestRunning = false;
+
+function createAiAssistant(config, control) {
+  const panel = element("div", "mt-2 space-y-2");
+
+  // Development only.
+  if (!["localhost", "127.0.0.1"].includes(location.hostname)) {
+    return panel;
+  }
+
+  const generate = element(
+    "button",
+    "inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 disabled:opacity-50",
+  );
+
+  generate.type = "button";
+
+  generate.append(
+    icon("sparkles", "h-4 w-4"),
+    document.createTextNode("Fix grammar"),
+  );
+
+  const status = element(
+    "p",
+    "hidden text-xs leading-5 text-slate-600",
+  );
+
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+
+  const preview = element(
+    "div",
+    "hidden space-y-3 rounded-xl border border-violet-200 bg-violet-50 p-3",
+  );
+
+  const heading = element(
+    "p",
+    "text-xs font-bold text-violet-700",
+    "AI suggestion",
+  );
+
+  const output = element(
+    "p",
+    "max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg bg-white p-3 text-sm leading-6 text-slate-800",
+  );
+
+  const notice = element(
+    "p",
+    "text-[11px] leading-5 text-slate-500",
+    "Review carefully. AI may make mistakes. Confirm all recruitment information before accepting.",
+  );
+
+  const actions = element(
+    "div",
+    "flex flex-wrap justify-end gap-2",
+  );
+
+  const discard = element(
+    "button",
+    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700",
+    "Discard",
+  );
+
+  discard.type = "button";
+
+  const accept = element(
+    "button",
+    "rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white hover:bg-violet-700",
+    "Accept changes",
+  );
+
+  accept.type = "button";
+
+  let suggestion = "";
+  let originalText = "";
+  let requestUid = "";
+
+  function showStatus(message, error = false) {
+    status.className = error
+      ? "text-xs leading-5 text-red-600"
+      : "text-xs leading-5 text-slate-600";
+
+    status.textContent = message;
+  }
+
+  function clearPreview() {
+    suggestion = "";
+    originalText = "";
+    requestUid = "";
+
+    output.textContent = "";
+    preview.classList.add("hidden");
+  }
+
+  function validSession(uid) {
+    return Boolean(
+      ready &&
+      uid &&
+      auth.currentUser?.uid === uid &&
+      currentUser?.uid === uid &&
+      !$("adminApp").classList.contains("hidden") &&
+      control.isConnected
+    );
+  }
+
+  generate.addEventListener("click", async () => {
+    if (busy || !ready || aiRequestRunning) return;
+
+    clearPreview();
+
+    const user = auth.currentUser;
+
+    if (!validSession(user?.uid)) {
+      showStatus("Administrator session unavailable.", true);
+      return;
+    }
+
+    const source = control.value;
+
+    if (!source.trim()) {
+      showStatus("Enter some text first.", true);
+      control.focus();
+      return;
+    }
+
+    if (source.length > 3000) {
+      showStatus(
+        "Please use a shorter section of up to 3,000 characters.",
+        true,
+      );
+      return;
+    }
+
+    aiRequestRunning = true;
+    generate.disabled = true;
+
+    generate.textContent = "Improving grammar...";
+
+    showStatus("Generating suggestion. Please wait...");
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 30000);
+
+    try {
+      const token = await user.getIdToken();
+
+      if (!validSession(user.uid)) return;
+
+      const response = await fetch(AI_ENDPOINT, {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+
+        body: JSON.stringify({
+          action: "grammar",
+          context: "job",
+          text: source,
+        }),
+
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+        signal: controller.signal,
+      });
+
+      const result = await response.json();
+
+      if (!validSession(user.uid)) return;
+
+      if (
+        !response.ok ||
+        result.success !== true ||
+        result.action !== "grammar" ||
+        result.context !== "job" ||
+        result.requiresReview !== true ||
+        typeof result.text !== "string" ||
+        !result.text.trim()
+      ) {
+        showStatus(
+          "AI assistant unavailable. Please try again later.",
+          true,
+        );
+
+        return;
+      }
+
+      if (control.value !== source) {
+        showStatus(
+          "Your text changed. Generate a new suggestion.",
+          true,
+        );
+
+        return;
+      }
+
+      if (
+        config.maxLength &&
+        result.text.trim().length > config.maxLength
+      ) {
+        showStatus(
+          "AI suggestion exceeds the field character limit.",
+          true,
+        );
+
+        return;
+      }
+
+      originalText = source;
+      requestUid = user.uid;
+      suggestion = result.text.trim();
+
+      output.textContent = suggestion;
+
+      preview.classList.remove("hidden");
+
+      showStatus("Suggestion ready for your review.");
+    } catch {
+      showStatus(
+        "Unable to generate a suggestion. Please try again.",
+        true,
+      );
+    } finally {
+      clearTimeout(timeout);
+
+      aiRequestRunning = false;
+      generate.disabled = busy;
+
+      generate.replaceChildren(
+        icon("sparkles", "h-4 w-4"),
+        document.createTextNode("Fix grammar"),
+      );
+
+      renderIcons();
+    }
+  });
+
+  discard.addEventListener("click", () => {
+    clearPreview();
+
+    showStatus("Suggestion discarded.");
+  });
+
+  accept.addEventListener("click", () => {
+    if (busy || !suggestion) return;
+
+    if (!validSession(requestUid)) {
+      clearPreview();
+      return;
+    }
+
+    if (control.value !== originalText) {
+      clearPreview();
+
+      showStatus(
+        "Your text changed. Generate a new suggestion.",
+        true,
+      );
+
+      return;
+    }
+
+    control.value = suggestion;
+
+    control.dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
+
+    clearPreview();
+
+    showStatus("Changes accepted. Not saved yet.");
+  });
+
+  control.addEventListener("input", () => {
+    if (suggestion) {
+      clearPreview();
+
+      showStatus("Text changed. Generate a new suggestion.");
+    }
+  });
+
+  actions.append(discard, accept);
+
+  preview.append(heading, output, notice, actions);
+
+  panel.append(generate, status, preview);
+
+  return panel;
 }
 
 // ==========================================
@@ -479,16 +797,15 @@ function renderBasic(container) {
 // ==========================================
 // STEP 2: WORK INFORMATION
 // ==========================================
-
 function renderWork(container) {
   container.append(
     field({
       key: "location",
-      label: "Job location",
+      label: "Display location",
       required: true,
       maxLength: 200,
       full: true,
-      placeholder: "e.g. Chandigarh, India",
+      placeholder: "e.g. Chandigarh, India / Remote",
     }),
 
     field({
@@ -496,7 +813,6 @@ function renderWork(container) {
       label: "Employment type",
       type: "select",
       full: true,
-
       options: [
         ["full-time", "Full-time"],
         ["part-time", "Part-time"],
@@ -512,19 +828,66 @@ function renderWork(container) {
         label: "On-site",
         icon: "building",
       },
-
       {
         value: "remote",
         label: "Remote",
         icon: "laptop",
       },
-
       {
         value: "hybrid",
         label: "Hybrid",
         icon: "monitor-smartphone",
       },
     ]),
+
+    element(
+      "h3",
+      "mt-3 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Structured location for Google Jobs"
+    ),
+
+    field({
+      key: "locationCity",
+      label: "Workplace city",
+      maxLength: 100,
+      placeholder: "e.g. Chandigarh",
+    }),
+
+    field({
+      key: "locationState",
+      label: "State / Region",
+      maxLength: 100,
+      placeholder: "e.g. Chandigarh",
+    }),
+
+    field({
+      key: "locationCountry",
+      label: "Workplace country",
+      type: "select",
+      full: true,
+      options: [
+        ["", "Select country / Not applicable"],
+        ["IN", "India"],
+      ],
+    }),
+
+    field({
+      key: "remoteApplicantCountry",
+      label: "Remote applicant country",
+      type: "select",
+      full: true,
+      options: [
+        ["", "Not applicable"],
+        ["IN", "India"],
+      ],
+      help: "Select India only if remote applicants can work from anywhere in India.",
+    }),
+
+    element(
+      "p",
+      "rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-800 sm:col-span-2",
+      "SEO is generated automatically. For on-site and hybrid jobs, enter the actual workplace location. For fully remote jobs, select the confirmed eligible applicant country."
+    ),
   );
 }
 
@@ -680,6 +1043,36 @@ function renderDescription(container) {
       maxLength: 3000,
       placeholder: "Computer skills, MS Office...",
     }),
+
+    element(
+      "h3",
+      "mt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Search Engine Optimization (SEO)"
+    ),
+
+    field({
+      key: "seoTitle",
+      label: "SEO title (optional)",
+      maxLength: 70,
+      full: true,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    field({
+      key: "seoDescription",
+      label: "SEO description (optional)",
+      type: "textarea",
+      rows: 3,
+      maxLength: 160,
+      full: true,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    element(
+      "p",
+      "rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-800 sm:col-span-2",
+      "SEO is automatic. Only enter custom SEO text when needed. Keep all information accurate."
+    ),
   );
 }
 
@@ -872,6 +1265,57 @@ function renderReview(container) {
   );
 
   container.append(header);
+
+  // GOOGLE SEARCH PREVIEW
+  const seoPreview = element(
+    "div",
+    "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2"
+  );
+
+  const seoTitle =
+    data.seoTitle.trim() ||
+    `${data.title} | ${data.organization} | DeafJobs.in`;
+
+  const seoDescription = (
+    data.seoDescription.trim() ||
+    data.description.trim() ||
+    `${data.title} at ${data.organization}`
+  ).replace(/\s+/g, " ").slice(0, 160);
+
+  seoPreview.append(
+    element(
+      "p",
+      "mb-3 text-xs font-bold text-slate-500",
+      "GOOGLE SEARCH PREVIEW"
+    ),
+
+    element(
+      "p",
+      "text-xs text-slate-600",
+      "https://deafjobs.in › job"
+    ),
+
+    element(
+      "h3",
+      "mt-1 break-words text-lg font-medium text-blue-800",
+      seoTitle
+    ),
+
+    element(
+      "p",
+      "mt-1 break-words text-sm leading-6 text-slate-600",
+      seoDescription
+    ),
+
+    element(
+      "p",
+      "mt-3 text-xs text-slate-400",
+      "Preview only. Google may display different text."
+    )
+  );
+
+  container.append(seoPreview);
+
   renderJobMediaReview(container);
   const accessibilityCount = [
     data.deafEligible,
@@ -1041,6 +1485,26 @@ function validateStep(index, publishing = false) {
         return "Select a valid work mode.";
       }
 
+      if (publishing) {
+        if (data.workMode === "remote") {
+          if (data.remoteApplicantCountry !== "IN") {
+            return "Confirm the eligible remote applicant country.";
+          }
+        } else {
+          if (!data.locationCity.trim()) {
+            return "Enter the actual workplace city.";
+          }
+
+          if (!data.locationState.trim()) {
+            return "Enter the workplace state or region.";
+          }
+
+          if (data.locationCountry !== "IN") {
+            return "Select the workplace country.";
+          }
+        }
+      }
+
       break;
 
     case 3:
@@ -1127,11 +1591,11 @@ function renderProgress() {
       "button",
 
       "h-2 rounded-full transition focus-visible:outline-2 focus-visible:outline-blue-600 " +
-        (index === currentStep
-          ? "bg-blue-600"
-          : completedSteps.has(index)
-            ? "bg-emerald-500"
-            : "bg-slate-200 hover:bg-slate-300"),
+      (index === currentStep
+        ? "bg-blue-600"
+        : completedSteps.has(index)
+          ? "bg-emerald-500"
+          : "bg-slate-200 hover:bg-slate-300"),
     );
 
     button.type = "button";
@@ -1186,7 +1650,7 @@ function renderNavigation() {
       "button",
 
       "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition " +
-        (active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"),
+      (active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"),
     );
 
     button.type = "button";
@@ -1199,11 +1663,11 @@ function renderNavigation() {
       "span",
 
       "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold " +
-        (active
-          ? "bg-blue-600 text-white"
-          : complete
-            ? "bg-emerald-100 text-emerald-700"
-            : "bg-slate-200 text-slate-600"),
+      (active
+        ? "bg-blue-600 text-white"
+        : complete
+          ? "bg-emerald-100 text-emerald-700"
+          : "bg-slate-200 text-slate-600"),
     );
 
     if (complete && !active) {
@@ -1341,11 +1805,11 @@ function setBusy(value) {
   document
     .querySelectorAll(
       "#jobForm input, " +
-        "#jobForm textarea, " +
-        "#jobForm select, " +
-        "#jobForm button, " +
-        "#stepNavigation button, " +
-        "#progressBar button",
+      "#jobForm textarea, " +
+      "#jobForm select, " +
+      "#jobForm button, " +
+      "#stepNavigation button, " +
+      "#progressBar button",
     )
     .forEach((control) => {
       control.disabled = value;
@@ -1465,8 +1929,10 @@ async function saveJob(status) {
 
   const button = status === "published" ? $("publishJob") : $("saveDraft");
 
-  const originalButton = button.innerHTML;
-
+  const originalButton = Array.from(
+    button.childNodes,
+    (node) => node.cloneNode(true),
+  );
   button.textContent = "Saving...";
 
   updateSaveIndicator("Preparing job...");
@@ -1570,12 +2036,12 @@ async function saveJob(status) {
     } else {
       showMessage(
         "Unable to save job details. " +
-          "Check your connection and Firestore permissions. " +
-          "You can retry without reselecting uploaded images.",
+        "Check your connection and Firestore permissions. " +
+        "You can retry without reselecting uploaded images.",
       );
     }
   } finally {
-    button.innerHTML = originalButton;
+    button.replaceChildren(...originalButton);
 
     setBusy(false);
 

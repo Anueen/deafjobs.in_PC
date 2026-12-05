@@ -176,7 +176,18 @@ function normalizeEvent(snapshot) {
     mode: text("mode"),
     location: text("location"),
 
+    venueName: text("venueName"),
+    streetAddress: text("streetAddress"),
+    venueCity: text("venueCity"),
+    venueState: text("venueState"),
+    venuePostalCode: text("venuePostalCode"),
+    venueCountry: text("venueCountry"),
+
     description: text("description"),
+
+    seoTitle: text("seoTitle"),
+    seoDescription: text("seoDescription"),
+
     eligibility: text("eligibility"),
     fee: text("fee"),
 
