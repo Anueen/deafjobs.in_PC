@@ -15,11 +15,18 @@ const CONFIG = Object.freeze({
 const MARKER = "<!-- DEAFJOBS GENERATED JOB PAGE -->";
 
 async function fetchText(url) {
+  const token = process.env.SEO_BUILD_TOKEN;
+
+  if (process.env.GITHUB_ACTIONS === "true" && !token) {
+    throw new Error("Missing SEO_BUILD_TOKEN");
+  }
+
   const response = await fetch(url, {
     redirect: "error",
     signal: AbortSignal.timeout(CONFIG.TIMEOUT),
     headers: {
       "Cache-Control": "no-cache",
+      ...(token ? { "X-SEO-Build-Token": token } : {}),
     },
   });
 
@@ -27,6 +34,9 @@ async function fetchText(url) {
     throw new Error(`HTTP ${response.status}: ${url}`);
   }
 
+  if (token && response.headers.get("X-SEO-Cache") !== "BYPASS") {
+    throw new Error(`Fresh SEO response required: ${url}`);
+  }
   const content = await response.text();
 
   if (Buffer.byteLength(content) > 10 * 1024 * 1024) {

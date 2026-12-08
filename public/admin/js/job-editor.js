@@ -30,6 +30,42 @@ import {
 
 const $ = (id) => document.getElementById(id);
 
+const SEO_AUTOMATION_URL = "https://deafjobs-seo-automation.deafinjobs.workers.dev/publish";
+
+async function requestSeoDeployment() {
+  if (location.origin !== "https://deafjobs.in") {
+    return "SEO automation runs on the live website only.";
+  }
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) throw new Error("Session unavailable");
+
+    const token = await user.getIdToken();
+
+    const response = await fetch(SEO_AUTOMATION_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(30000),
+    });
+
+    const result = await response.json();
+
+    if (response.status !== 202 || result.success !== true || result.status !== "accepted") {
+      throw new Error("SEO request rejected");
+    }
+
+    return "Automatic SEO deployment requested.";
+  } catch {
+    return "SEO request failed. Scheduled refresh will attempt recovery.";
+  }
+}
 const params = new URLSearchParams(location.search);
 
 const TOTAL_STEPS = 9;
@@ -2294,8 +2330,9 @@ async function saveJob(status) {
     // CREATE OR UPDATE JOB
     // ======================================
 
-    await saveJobWithSlug(payload);
+    const requiresSeo = status === "published" || originalStatus === "published";
 
+    await saveJobWithSlug(payload);
     // ======================================
     // SUCCESS
     // ======================================
@@ -2325,12 +2362,20 @@ async function saveJob(status) {
 
     updateSaveIndicator("Saved to Firebase");
 
-    showMessage(
-      status === "published"
-        ? "Job published in Firebase successfully."
-        : "Draft saved successfully.",
-      false,
-    );
+    const savedMessage =
+      status === "published" ? "Job published successfully." : "Draft saved successfully.";
+
+    showMessage(savedMessage, false);
+
+    if (requiresSeo) {
+      updateSaveIndicator("Requesting SEO deployment...");
+
+      const seoMessage = await requestSeoDeployment();
+
+      updateSaveIndicator("Saved to Firebase");
+
+      showMessage(`${savedMessage} ${seoMessage}`, false);
+    }
   } catch (error) {
     console.error("Save job error:", error);
 

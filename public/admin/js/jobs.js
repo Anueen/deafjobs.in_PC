@@ -1,4 +1,4 @@
-import { db } from "../../js/firebase-config.js";
+import { auth, db } from "../../js/firebase-config.js";
 
 import { protectPage } from "./guard.js";
 
@@ -40,6 +40,42 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+const SEO_AUTOMATION_URL = "https://deafjobs-seo-automation.deafinjobs.workers.dev/publish";
+
+async function requestSeoDeployment() {
+  if (location.origin !== "https://deafjobs.in") {
+    return "SEO automation runs on the live website only.";
+  }
+
+  try {
+    const user = auth.currentUser;
+
+    if (!user) throw new Error("Session unavailable");
+
+    const token = await user.getIdToken();
+
+    const response = await fetch(SEO_AUTOMATION_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(30000),
+    });
+
+    const result = await response.json();
+
+    if (response.status !== 202 || result.success !== true || result.status !== "accepted") {
+      throw new Error("SEO request rejected");
+    }
+
+    return "Automatic SEO deployment requested.";
+  } catch {
+    return "SEO request failed. Scheduled refresh will attempt recovery.";
+  }
+}
 // ==========================================
 // HELPERS
 // ==========================================
@@ -74,10 +110,7 @@ function publicJobUrl(job) {
 }
 
 function whatsappJobUrl(job) {
-  const url = new URL(
-    publicJobUrl(job),
-    "https://deafjobs.in/",
-  ).href;
+  const url = new URL(publicJobUrl(job), "https://deafjobs.in/").href;
 
   const lines = [
     `*${job.title || "Job Opportunity"}*`,
@@ -123,7 +156,7 @@ function whatsappJobUrl(job) {
 }
 
 function todayIndia() {
-    const parts = new Intl.DateTimeFormat("en-GB", {
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
@@ -333,7 +366,7 @@ function createStatus(job) {
     "span",
 
     "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold " +
-    (colors[status] || colors.draft),
+      (colors[status] || colors.draft),
 
     capitalize(status),
   );
@@ -437,11 +470,7 @@ function createJobRow(job) {
   if (job.status === "published") {
     actions.append(
       actionButton("external-link", "View public job", () => {
-        window.open(
-          publicJobUrl(job),
-          "_blank",
-          "noopener,noreferrer",
-        );
+        window.open(publicJobUrl(job), "_blank", "noopener,noreferrer");
       }),
     );
   }
@@ -449,24 +478,16 @@ function createJobRow(job) {
   // Share published active jobs on WhatsApp
 
   if (job.status === "published" && !isExpired(job)) {
-    const whatsapp = actionButton(
-      "message-circle",
-      "Share on WhatsApp",
-      () => {
-        if (state.busy || state.loading) return;
+    const whatsapp = actionButton("message-circle", "Share on WhatsApp", () => {
+      if (state.busy || state.loading) return;
 
-        if (isExpired(job)) {
-          showMessage("Applications for this job have closed.", true);
-          return;
-        }
+      if (isExpired(job)) {
+        showMessage("Applications for this job have closed.", true);
+        return;
+      }
 
-        window.open(
-          whatsappJobUrl(job),
-          "_blank",
-          "noopener,noreferrer",
-        );
-      },
-    );
+      window.open(whatsappJobUrl(job), "_blank", "noopener,noreferrer");
+    });
 
     whatsapp.className =
       "rounded-lg p-2 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800";
@@ -475,7 +496,7 @@ function createJobRow(job) {
   }
 
   // Unpublish or return to draft
-    if (job.status !== "draft") {
+  if (job.status !== "draft") {
     actions.append(
       actionButton("eye-off", "Return to draft", () => {
         openConfirmation(job, "draft");
@@ -605,7 +626,8 @@ function openConfirmation(job, action) {
 
   $("confirmMessage").textContent =
     action === "delete"
-      ? `"${job.title || "Untitled job"}" will be permanently deleted. Its reserved public URL will not be reused for another job. This cannot be undone.` : `"${job.title || "Untitled job"}" will no longer be marked as published.`;
+      ? `"${job.title || "Untitled job"}" will be permanently deleted. Its reserved public URL will not be reused for another job. This cannot be undone.`
+      : `"${job.title || "Untitled job"}" will no longer be marked as published.`;
 
   $("confirmAction").textContent = action === "delete" ? "Delete job" : "Confirm";
 
@@ -629,6 +651,9 @@ async function executeAction() {
 
   const { id, action } = state.pendingAction;
 
+  const previousJob = state.jobs.find((job) => job.id === id);
+
+  const requiresSeo = !previousJob || previousJob.status === "published";
   try {
     const reference = doc(db, "jobs", id);
 
@@ -647,9 +672,16 @@ async function executeAction() {
 
     await loadJobs();
 
-    showMessage(
-      action === "delete" ? "Job deleted successfully." : "Job status updated successfully.",
-    );
+    const savedMessage =
+      action === "delete" ? "Job deleted successfully." : "Job status updated successfully.";
+
+    showMessage(savedMessage);
+
+    if (requiresSeo) {
+      const seoMessage = await requestSeoDeployment();
+
+      showMessage(`${savedMessage} ${seoMessage}`);
+    }
   } catch (error) {
     console.error(error);
 
