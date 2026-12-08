@@ -154,6 +154,15 @@ export function registrationClosed(event) {
 // NORMALIZE FIRESTORE DOCUMENT
 // ==========================================
 
+export function validEventSlug(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 3 &&
+    value.length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  );
+}
+
 function normalizeEvent(snapshot) {
   const data = snapshot.data();
 
@@ -161,6 +170,8 @@ function normalizeEvent(snapshot) {
 
   const event = {
     id: snapshot.id,
+
+    slug: validEventSlug(data.slug) ? data.slug : "",
 
     title: text("title"),
     organizer: text("organizer"),
@@ -176,7 +187,18 @@ function normalizeEvent(snapshot) {
     mode: text("mode"),
     location: text("location"),
 
+    venueName: text("venueName"),
+    streetAddress: text("streetAddress"),
+    venueCity: text("venueCity"),
+    venueState: text("venueState"),
+    venuePostalCode: text("venuePostalCode"),
+    venueCountry: text("venueCountry"),
+
     description: text("description"),
+
+    seoTitle: text("seoTitle"),
+    seoDescription: text("seoDescription"),
+
     eligibility: text("eligibility"),
     fee: text("fee"),
 
@@ -266,6 +288,32 @@ export async function loadEventById(id) {
   }
 }
 
+export async function loadEventBySlug(slug) {
+  if (!validEventSlug(slug)) {
+    return null;
+  }
+
+  const reference = collection(db, "events");
+
+  const publishedQuery = query(
+    reference,
+    where("status", "==", "published"),
+    where("slug", "==", slug),
+  );
+
+  const snapshot = await getDocsFromServer(publishedQuery);
+
+  if (snapshot.size !== 1) {
+    return null;
+  }
+
+  return normalizeEvent(snapshot.docs[0]);
+}
+
 export function eventUrl(event) {
-  return `event.html?id=${encodeURIComponent(event.id)}`;
+  if (validEventSlug(event.slug)) {
+    return `/events/${encodeURIComponent(event.slug)}`;
+  }
+
+  return `/event.html?id=${encodeURIComponent(event.id)}`;
 }

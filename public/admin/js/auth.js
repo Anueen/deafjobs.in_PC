@@ -141,7 +141,7 @@ onAuthStateChanged(auth, async (user) => {
     const allowed = await isAuthorizedAdmin(user);
 
     if (allowed) {
-      window.location.replace("dashboard.html");
+      window.location.replace("/admin/dashboard.html");
       return;
     }
 
@@ -198,7 +198,7 @@ form.addEventListener("submit", async (event) => {
 
     showStatus("Login successful. Opening dashboard...");
 
-    window.location.replace("dashboard.html");
+    window.location.replace("/admin/dashboard.html");
   } catch (error) {
     if (auth.currentUser) {
       try {

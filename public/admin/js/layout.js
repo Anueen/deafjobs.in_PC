@@ -24,6 +24,7 @@ const navigation = [
       ["Articles", "newspaper", "articles.html"],
       ["Events", "calendar-days", "events.html"],
       ["Media Library", "image", "media.html"],
+      ["SEO & Indexing", "search", "seo.html"],
     ],
   },
 
@@ -33,17 +34,16 @@ const navigation = [
     items: [
       ["Candidates", "users", "candidates.html"],
 
-      ["Deleted Documents", "trash-2", "deleted-documents.html"],
+      ["Deleted Documents", "trash-2", null],
 
-      ["Security & Privacy", "shield-check", "security.html"],
+      ["Security & Privacy", "shield-check", null],
 
-      ["Messages", "mail", "contact-messages.html"],
+      ["Contact Inbox", "mail", "contact-messages.html"],
 
       ["Settings", "settings", null],
     ],
   },
 ];
-
 // ==========================================
 // ICONS
 // ==========================================
@@ -69,8 +69,12 @@ export function initializeLayout(user, admin) {
     return;
   }
 
-  const currentPage = location.pathname.split("/").pop() + location.search;
+  const pageName = location.pathname.split("/").filter(Boolean).pop() || "";
 
+  const currentPage =
+    (pageName.endsWith(".html") ? pageName : `${pageName}.html`) + location.search;
+
+    
   // ========================================
   // SIDEBAR
   // ========================================
@@ -136,8 +140,9 @@ export function initializeLayout(user, admin) {
 
               ${group.items
                 .map(([name, icon, href]) => {
-                  const active = href === currentPage;
-
+                  const active =
+                    href === currentPage ||
+                    (href === "candidates.html" && location.pathname.endsWith("/candidate.html"));
                   const content = `
 
                   <i data-lucide="${icon}"

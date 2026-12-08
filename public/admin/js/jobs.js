@@ -58,8 +58,72 @@ function createElement(tag, classes, text) {
   return element;
 }
 
+function hasValidJobSlug(job) {
+  return (
+    typeof job.slug === "string" &&
+    job.slug.length >= 3 &&
+    job.slug.length <= 120 &&
+    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(job.slug)
+  );
+}
+
+function publicJobUrl(job) {
+  return hasValidJobSlug(job)
+    ? `/jobs/${encodeURIComponent(job.slug)}`
+    : `/job?id=${encodeURIComponent(job.id)}`;
+}
+
+function whatsappJobUrl(job) {
+  const url = new URL(
+    publicJobUrl(job),
+    "https://deafjobs.in/",
+  ).href;
+
+  const lines = [
+    `*${job.title || "Job Opportunity"}*`,
+    "",
+    `Organization: ${job.organization || "Not specified"}`,
+    `Sector: ${capitalize(job.sector)}`,
+    `Location: ${job.location || "Not specified"}`,
+    `Job type: ${capitalize(job.employmentType)}`,
+    `Salary: ${job.salary || "Not disclosed"}`,
+    `Qualification: ${job.qualification || "Check requirements"}`,
+    "",
+  ];
+
+  if (job.deafEligible === true && job.hhEligible === true) {
+    lines.push("Deaf & Hard-of-Hearing candidates eligible");
+  } else if (job.deafEligible === true) {
+    lines.push("Deaf candidates eligible");
+  } else if (job.hhEligible === true) {
+    lines.push("Hard-of-Hearing candidates eligible");
+  } else {
+    lines.push("Eligibility not confirmed");
+  }
+
+  if (job.pwbdReservation === true) {
+    lines.push("PwBD reservation available");
+  }
+
+  if (job.deadline) {
+    lines.push(`Last date: ${formatDate(job.deadline)}`);
+  }
+
+  lines.push(
+    "",
+    "View full job details:",
+    url,
+    "",
+    "Always check the original notification before applying.",
+    "",
+    "Shared via DeafJobs.in",
+  );
+
+  return `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 function todayIndia() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
+    const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
@@ -222,6 +286,7 @@ function applyFilters(resetPage = true) {
   state.filtered = state.jobs.filter((job) => {
     const text = [
       job.title,
+      job.slug,
       job.organization,
       job.location,
       job.qualification,
@@ -268,7 +333,7 @@ function createStatus(job) {
     "span",
 
     "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold " +
-      (colors[status] || colors.draft),
+    (colors[status] || colors.draft),
 
     capitalize(status),
   );
@@ -367,9 +432,50 @@ function createJobRow(job) {
     }),
   );
 
-  // Unpublish or return to draft
+  // View public job
 
-  if (job.status !== "draft") {
+  if (job.status === "published") {
+    actions.append(
+      actionButton("external-link", "View public job", () => {
+        window.open(
+          publicJobUrl(job),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      }),
+    );
+  }
+
+  // Share published active jobs on WhatsApp
+
+  if (job.status === "published" && !isExpired(job)) {
+    const whatsapp = actionButton(
+      "message-circle",
+      "Share on WhatsApp",
+      () => {
+        if (state.busy || state.loading) return;
+
+        if (isExpired(job)) {
+          showMessage("Applications for this job have closed.", true);
+          return;
+        }
+
+        window.open(
+          whatsappJobUrl(job),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      },
+    );
+
+    whatsapp.className =
+      "rounded-lg p-2 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800";
+
+    actions.append(whatsapp);
+  }
+
+  // Unpublish or return to draft
+    if (job.status !== "draft") {
     actions.append(
       actionButton("eye-off", "Return to draft", () => {
         openConfirmation(job, "draft");
@@ -475,6 +581,15 @@ function updatePagination() {
 function openConfirmation(job, action) {
   if (state.busy || state.loading) return;
 
+  if (action !== "delete" && !hasValidJobSlug(job)) {
+    showMessage(
+      "This older job needs a permanent URL. Open the job editor and save it before changing its status.",
+      true,
+    );
+
+    return;
+  }
+
   state.pendingAction = {
     id: job.id,
     action,
@@ -490,8 +605,7 @@ function openConfirmation(job, action) {
 
   $("confirmMessage").textContent =
     action === "delete"
-      ? `"${job.title || "Untitled job"}" will be permanently deleted. This cannot be undone.`
-      : `"${job.title || "Untitled job"}" will no longer be marked as published.`;
+      ? `"${job.title || "Untitled job"}" will be permanently deleted. Its reserved public URL will not be reused for another job. This cannot be undone.` : `"${job.title || "Untitled job"}" will no longer be marked as published.`;
 
   $("confirmAction").textContent = action === "delete" ? "Delete job" : "Confirm";
 

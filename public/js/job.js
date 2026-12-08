@@ -112,8 +112,7 @@ window.DeafJobsPortal = (() => {
     return (
       job &&
       typeof job.id === "string" &&
-      typeof job.slug === "string" &&
-      /^[a-zA-Z0-9_-]{1,128}$/.test(job.slug) &&
+      /^[a-zA-Z0-9_-]{1,128}$/.test(job.id) &&
       typeof job.title === "string" &&
       job.title.trim() &&
       typeof job.company === "string" &&
@@ -121,7 +120,7 @@ window.DeafJobsPortal = (() => {
       job.status === "published" &&
       validDate(job.postedDate) &&
       job.postedDate <= todayIndia() &&
-      (!job.deadline || validDate(job.deadline))
+      (!job.deadline || (validDate(job.deadline) && job.deadline >= job.postedDate))
     );
   }
 
@@ -170,7 +169,11 @@ window.DeafJobsPortal = (() => {
   }
 
   function jobUrl(job) {
-    return `job.html?id=${encodeURIComponent(job.id)}`;
+    if (job.slug) {
+      return `/jobs/${encodeURIComponent(job.slug)}`;
+    }
+
+    return `/job?id=${encodeURIComponent(job.id)}`;
   }
   function location(job) {
     const city = safeText(job.city);
@@ -191,9 +194,9 @@ window.DeafJobsPortal = (() => {
     const node = element(
       "div",
       `${large ? "h-16 w-16" : "h-12 w-12"}
-    flex shrink-0 items-center justify-center
-    overflow-hidden rounded-xl border border-slate-100
-    ${job.sector === "Government" ? "bg-violet-50 text-violet-700" : "bg-blue-50 text-blue-700"}`,
+      flex shrink-0 items-center justify-center
+      overflow-hidden rounded-xl border border-slate-100
+      ${job.sector === "Government" ? "bg-violet-50 text-violet-700" : "bg-blue-50 text-blue-700"}`,
     );
 
     function fallback() {
@@ -295,7 +298,7 @@ window.DeafJobsPortal = (() => {
     button.type = "button";
 
     function update() {
-      const saved = isSaved(job.slug);
+      const saved = isSaved(job.id);
 
       button.replaceChildren(
         icon(saved ? "bookmark-check" : "bookmark", "h-5 w-5"),
@@ -315,7 +318,7 @@ window.DeafJobsPortal = (() => {
     }
 
     button.addEventListener("click", () => {
-      toggleSaved(job.slug);
+      toggleSaved(job.id);
 
       update();
 
@@ -409,7 +412,7 @@ window.DeafJobsPortal = (() => {
       ) {
         event.preventDefault();
 
-        onSelect(job.slug);
+        onSelect(job.id);
       }
     });
 
@@ -428,7 +431,7 @@ window.DeafJobsPortal = (() => {
 
     bookmark.type = "button";
 
-    const saved = isSaved(job.slug);
+    const saved = isSaved(job.id);
 
     bookmark.append(
       icon(
@@ -441,7 +444,7 @@ window.DeafJobsPortal = (() => {
     bookmark.setAttribute("aria-label", `Save or remove ${job.title}`);
 
     bookmark.addEventListener("click", () => {
-      toggleSaved(job.slug);
+      toggleSaved(job.id);
 
       if (typeof onSave === "function") {
         onSave();
@@ -495,8 +498,8 @@ window.DeafJobsPortal = (() => {
 
     const view = element(
       "a",
-      "inline-flex min-h-10 items-center gap-1 text-sm font-bold text-blue-700 hover:underline",
-      "View Details",
+      "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700",
+      "View Job Details",
     );
 
     view.href = jobUrl(job);
@@ -512,7 +515,7 @@ window.DeafJobsPortal = (() => {
       ) {
         event.preventDefault();
 
-        onSelect(job.slug);
+        onSelect(job.id);
       }
     });
 
@@ -525,8 +528,75 @@ window.DeafJobsPortal = (() => {
     return card;
   }
 
+  // ==========================================
+  // JOB SHARING
+  // ==========================================
+
+  function publicShareUrl(job) {
+    return new URL(jobUrl(job), "https://deafjobs.in/").href;
+  }
+
+  function jobShareMessage(job) {
+    const lines = [
+      `*${job.title}*`,
+      "",
+      `Organization: ${job.company}`,
+      `Sector: ${job.sector}`,
+      `Location: ${location(job)}`,
+      `Job type: ${safeText(job.employmentType, "Not specified")}`,
+      `Salary: ${safeText(job.salary, "Not disclosed")}`,
+      `Qualification: ${safeText(job.qualification, "Check requirements")}`,
+      "",
+      safeText(job.deafEligibility, "Eligibility not confirmed"),
+    ];
+
+    if (job.deadline) {
+      lines.push(`Last date: ${formatDate(job.deadline)}`);
+    }
+
+    if (isExpired(job)) {
+      lines.push("Applications closed");
+    }
+
+    lines.push(
+      "",
+      "View full job details:",
+      publicShareUrl(job),
+      "",
+      "Always check the original notification before applying.",
+      "",
+      "Shared via DeafJobs.in",
+    );
+
+    return lines.join("\n");
+  }
+
+  function whatsappShareUrl(job) {
+    return `https://wa.me/?text=${encodeURIComponent(jobShareMessage(job))}`;
+  }
+
+  async function copyJobLink(job, status) {
+    const url = publicShareUrl(job);
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+
+        status.textContent = "Job link copied successfully!";
+
+        return;
+      }
+    } catch {
+      // Manual copy fallback.
+    }
+
+    status.textContent = `Copy this link: ${url}`;
+  }
+
   async function shareJob(job, status) {
-    const url = new URL(jobUrl(job), window.location.href).href;
+    const url = publicShareUrl(job);
+
+    status.textContent = "";
 
     try {
       if (typeof navigator.share === "function") {
@@ -538,19 +608,11 @@ window.DeafJobsPortal = (() => {
 
         return;
       }
-
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
-
-        status.textContent = "Job link copied!";
-
-        return;
-      }
     } catch (error) {
       if (error.name === "AbortError") return;
     }
 
-    status.textContent = `Copy this link: ${url}`;
+    await copyJobLink(job, status);
   }
 
   function renderJobDetails(container, job, options = {}) {
@@ -660,9 +722,61 @@ window.DeafJobsPortal = (() => {
       shareJob(job, shareStatus);
     });
 
-    actions.append(share);
+    wrapper.append(actions);
 
-    wrapper.append(actions, shareStatus);
+    if (job.demo !== true && job.status === "published") {
+      const sharing = element(
+        "div",
+        "space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4",
+      );
+
+      sharing.append(
+        element("h3", "text-sm font-bold text-slate-800", "Share this job opportunity"),
+      );
+
+      const sharingButtons = element("div", "grid grid-cols-2 gap-2 sm:grid-cols-3");
+
+      // WHATSAPP
+
+      const whatsapp = element(
+        "a",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-bold text-white hover:bg-emerald-800",
+        "WhatsApp",
+      );
+
+      whatsapp.href = whatsappShareUrl(job);
+      whatsapp.target = "_blank";
+      whatsapp.rel = "noopener noreferrer";
+
+      whatsapp.prepend(icon("message-circle", "h-4 w-4 shrink-0"));
+
+      // COPY LINK
+
+      const copy = element(
+        "button",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:bg-blue-50",
+        "Copy Link",
+      );
+
+      copy.type = "button";
+
+      copy.prepend(icon("link", "h-4 w-4 shrink-0"));
+
+      copy.addEventListener("click", () => {
+        copyJobLink(job, shareStatus);
+      });
+
+      // MORE SHARING
+
+      share.className =
+        "col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:bg-blue-50 sm:col-span-1";
+
+      sharingButtons.append(whatsapp, copy, share);
+
+      sharing.append(sharingButtons, shareStatus);
+
+      wrapper.append(sharing);
+    }
 
     if (job.demo !== true) {
       const sourceLinks = element("div", "flex flex-wrap gap-2");
@@ -822,7 +936,7 @@ window.DeafJobsPortal = (() => {
       "Report incorrect or suspicious job",
     );
 
-    report.href = `contact.html?job=${encodeURIComponent(job.id)}`;
+    report.href = `/contact?job=${encodeURIComponent(job.id)}`;
 
     report.prepend(icon("flag", "h-4 w-4"));
 
@@ -881,6 +995,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.title = `${title} | DeafJobs.in`;
 
+    document.getElementById("jobPostingSchema")?.remove();
+
     document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
 
     portal.refreshIcons();
@@ -888,7 +1004,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const params = new URLSearchParams(window.location.search);
 
-  const slug = params.get("id") || params.get("slug");
+  const pathMatch = window.location.pathname.match(/^\/jobs\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/);
+
+  const legacyId = params.get("id");
+  const legacySlug = params.get("slug");
+
+  const slug = pathMatch?.[1] || legacyId || legacySlug;
 
   if (!slug || !/^[a-zA-Z0-9_-]{1,128}$/.test(slug)) {
     showError("Job not found", "Please select a job from our job portal.");
@@ -899,7 +1020,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   try {
     const jobs = await portal.loadJobs();
 
-    const job = jobs.find((item) => item.slug === slug);
+    const job = pathMatch
+      ? jobs.find((item) => item.slug === slug)
+      : legacyId
+        ? jobs.find((item) => item.id === legacyId)
+        : jobs.find((item) => item.slug === slug) || jobs.find((item) => item.id === slug);
 
     if (!job) {
       showError("Job unavailable", "This vacancy may have been removed or is no longer published.");
@@ -907,13 +1032,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    document.title = `${job.title} | ${job.company} | DeafJobs.in`;
+    document.title = portal.safeText(job.seoTitle, `${job.title} | ${job.company} | DeafJobs.in`);
 
     const canonical = new URL(portal.jobUrl(job), "https://deafjobs.in/").href;
 
     document.getElementById("jobCanonical").href = canonical;
 
-    const description = portal.safeText(job.description, `${job.title} at ${job.company}`);
+    const description = portal
+      .safeText(
+        job.seoDescription,
+        portal.safeText(job.description, `${job.title} at ${job.company}`),
+      )
+      .replace(/\s+/g, " ")
+      .trim();
 
     document
       .querySelector('meta[name="description"]')
@@ -926,11 +1057,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       ?.setAttribute("content", description.slice(0, 160));
 
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
+
     if (job.thumbnailUrl || job.logoUrl) {
       document
         .querySelector('meta[property="og:image"]')
         ?.setAttribute("content", job.thumbnailUrl || job.logoUrl);
     }
+
     if (job.demo === true || portal.isExpired(job)) {
       document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
     }
@@ -942,8 +1075,109 @@ document.addEventListener("DOMContentLoaded", async () => {
     portal.show(loading, false);
     portal.show(details, true);
 
+    // AUTOMATIC JOB SEO
+    document.getElementById("jobPostingSchema")?.remove();
+
+    const isRemote = job.workMode === "Remote";
+
+    const validLocation = isRemote
+      ? job.remoteApplicantCountry === "IN"
+      : ["On-site", "Hybrid"].includes(job.workMode) &&
+        Boolean(job.locationCity) &&
+        Boolean(job.locationState) &&
+        job.locationCountry === "IN";
+    if (
+      job.verified === true &&
+      job.demo !== true &&
+      !portal.isExpired(job) &&
+      job.description &&
+      job.postedDate &&
+      validLocation &&
+      portal.safeUrl(job.sourceUrl) &&
+      portal.safeUrl(job.applyUrl)
+    ) {
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        title: job.title,
+        description: [
+          job.description,
+
+          job.qualification ? `Qualifications:\n${job.qualification}` : "",
+
+          job.experience ? `Experience:\n${job.experience}` : "",
+
+          job.responsibilities?.length
+            ? `Responsibilities:\n${job.responsibilities.join("\n")}`
+            : "",
+
+          job.skills?.length ? `Required skills:\n${job.skills.join("\n")}` : "",
+
+          job.requirements?.length ? `Requirements:\n${job.requirements.join("\n")}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n\n")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\n/g, "<br>"),
+        datePosted: job.postedDate,
+        url: canonical,
+
+        hiringOrganization: {
+          "@type": "Organization",
+          name: job.company,
+        },
+      };
+
+      if (isRemote) {
+        schema.jobLocationType = "TELECOMMUTE";
+
+        schema.applicantLocationRequirements = {
+          "@type": "Country",
+          name: "India",
+        };
+      } else {
+        schema.jobLocation = {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: job.locationCity,
+            addressRegion: job.locationState,
+            addressCountry: job.locationCountry,
+          },
+        };
+      }
+
+      if (job.logoUrl) {
+        schema.hiringOrganization.logo = job.logoUrl;
+      }
+
+      if (job.deadline) {
+        schema.validThrough = `${job.deadline}T23:59:59+05:30`;
+      }
+
+      const employmentTypes = {
+        "Full-time": "FULL_TIME",
+        "Part-time": "PART_TIME",
+        Internship: "INTERN",
+        Apprenticeship: "OTHER",
+        Contract: "CONTRACTOR",
+      };
+
+      if (employmentTypes[job.employmentType]) {
+        schema.employmentType = employmentTypes[job.employmentType];
+      }
+
+      const script = document.createElement("script");
+      script.id = "jobPostingSchema";
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(schema);
+
+      document.head.append(script);
+    }
     const related = jobs
-      .filter((item) => item.slug !== job.slug && !portal.isExpired(item) && item.demo === job.demo)
+      .filter((item) => item.id !== job.id && !portal.isExpired(item) && item.demo === job.demo)
       .sort((a, b) => {
         return Number(b.sector === job.sector) - Number(a.sector === job.sector);
       })

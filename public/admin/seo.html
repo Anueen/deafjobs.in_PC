@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>SEO & Indexing | DeafJobs Admin</title>
+
+    <link rel="icon" href="/img/logo.png" />
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
+
+    <script src="/js/vendor/lucide.min.js" defer></script>
+    <script type="module" src="/admin/js/seo.js"></script>
+  </head>
+
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+
+    <div
+      id="authLoading"
+      role="status"
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+
+    <div id="adminApp" class="hidden h-full overflow-hidden">
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/60"></div>
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+      ></aside>
+
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
+
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <!-- PAGE HEADER -->
+
+          <section class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Workspace / SEO & Indexing</p>
+
+              <h1 class="mt-1 text-2xl font-extrabold tracking-tight">SEO & Indexing</h1>
+
+              <p class="mt-1 text-sm text-slate-500">
+                Monitor website discovery, sitemaps and search visibility.
+              </p>
+            </div>
+
+            <button
+              id="refreshSeo"
+              type="button"
+              disabled
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            >
+              <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+
+              Refresh status
+            </button>
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600"
+              >
+                <i data-lucide="globe" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Public page URLs</p>
+
+                <p id="publicPageCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"
+              >
+                <i data-lucide="briefcase-business" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Job sitemap URLs</p>
+
+                <p id="seoJobCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"
+              >
+                <i data-lucide="newspaper" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Article sitemap URLs</p>
+
+                <p id="seoArticleCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+
+            <article
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <div
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600"
+              >
+                <i data-lucide="calendar-days" class="h-5 w-5"></i>
+              </div>
+
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-500">Event sitemap URLs</p>
+
+                <p id="seoEventCount" class="mt-1 text-2xl font-extrabold tabular-nums">—</p>
+              </div>
+            </article>
+          </section>
+
+          <!-- ERROR MESSAGE -->
+
+          <div
+            id="seoError"
+            role="alert"
+            class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          ></div>
+
+          <!-- MAIN CONTENT -->
+
+          <section class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div class="min-w-0 space-y-4">
+              <!-- SITEMAP MONITORING -->
+
+              <article
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+              >
+                <div
+                  class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4"
+                >
+                  <div>
+                    <h2 class="font-bold">Sitemap monitoring</h2>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                      Production XML availability and URL counts
+                    </p>
+                  </div>
+
+                  <i data-lucide="network" class="h-5 w-5 text-blue-600"></i>
+                </div>
+
+                <div id="sitemapList" class="divide-y divide-slate-100">
+                  <p class="p-5 text-sm text-slate-500">Sitemap monitoring is not initialized.</p>
+                </div>
+
+                <div class="border-t border-slate-100 px-5 py-3">
+                  <p id="seoLastChecked" role="status" class="text-xs text-slate-500">
+                    Not checked yet
+                  </p>
+                </div>
+              </article>
+
+              <!-- SEARCH DISCOVERY -->
+
+              <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 class="font-bold">Search discovery</h2>
+
+                <div class="mt-4 space-y-3">
+                  <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                    <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+                      <i data-lucide="file-text" class="h-5 w-5"></i>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Robots.txt</p>
+
+                      <p class="mt-1 text-xs text-slate-500">Search engine crawling instructions</p>
+                    </div>
+
+                    <a
+                      href="https://deafjobs.in/robots.txt"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      Open
+                    </a>
+                  </div>
+
+                  <div class="flex items-center gap-3 rounded-lg border border-slate-200 p-3">
+                    <div class="rounded-lg bg-violet-50 p-2 text-violet-600">
+                      <i data-lucide="server" class="h-5 w-5"></i>
+                    </div>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Sitemap Worker</p>
+
+                      <p class="mt-1 text-xs text-slate-500">
+                        Automatic sitemap generation service
+                      </p>
+                    </div>
+
+                    <a
+                      href="https://deafjobs-sitemap.deafinjobs.workers.dev/health"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      Open
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- RIGHT PANEL -->
+
+            <aside class="min-w-0 space-y-4">
+              <!-- GOOGLE TOOLS -->
+
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="mb-3 font-bold">Google SEO tools</h2>
+
+                <div class="space-y-2">
+                  <a
+                    href="https://search.google.com/search-console/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <i
+                      data-lucide="chart-no-axes-combined"
+                      class="h-5 w-5 shrink-0 text-blue-600"
+                    ></i>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Search Console</p>
+
+                      <p class="text-xs text-slate-500">Indexing and performance</p>
+                    </div>
+
+                    <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+
+                  <a
+                    href="https://search.google.com/test/rich-results"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <i data-lucide="code-xml" class="h-5 w-5 shrink-0 text-emerald-600"></i>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">Rich Results Test</p>
+
+                      <p class="text-xs text-slate-500">Structured data validation</p>
+                    </div>
+
+                    <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+
+                  <a
+                    href="https://pagespeed.web.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition hover:border-blue-300 hover:bg-blue-50"
+                  >
+                    <i data-lucide="gauge" class="h-5 w-5 shrink-0 text-violet-600"></i>
+
+                    <div class="min-w-0 flex-1">
+                      <p class="text-sm font-semibold">PageSpeed Insights</p>
+
+                      <p class="text-xs text-slate-500">Website performance</p>
+                    </div>
+
+                    <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                  </a>
+                </div>
+              </article>
+
+              <!-- SEO INFORMATION -->
+
+              <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="info" class="h-5 w-5 text-blue-600"></i>
+
+                  <h2 class="text-sm font-bold">About SEO monitoring</h2>
+                </div>
+
+                <p class="mt-3 text-xs leading-6 text-slate-600">
+                  Sitemap URL counts show content submitted for discovery. They do not represent
+                  pages indexed by Google.
+                </p>
+
+                <p class="mt-2 text-xs leading-6 text-slate-600">
+                  Use Google Search Console for actual indexing, search clicks, impressions and
+                  ranking information.
+                </p>
+              </article>
+            </aside>
+          </section>
+        </main>
+
+        <!-- FOOTER -->
+
+        <footer
+          class="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500 lg:px-5"
+        >
+          <p>&copy; DeafJobs.in — Administration</p>
+
+          <span>Version 2.1</span>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

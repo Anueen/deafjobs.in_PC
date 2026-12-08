@@ -1,5 +1,5 @@
 import { db } from "../../js/firebase-config.js";
-
+import { eventUrl } from "../../js/events-api.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
@@ -432,9 +432,18 @@ function createEventRow(event) {
   actions.append(edit);
 
   if (event.status === "published") {
+    actions.append(
+      actionButton("View Event", "external-link", () => {
+        window.open(
+          eventUrl(event),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      }),
+    );
+
     actions.append(actionButton("Archive", "archive", () => changeStatus(event, "archived")));
   }
-
   if (event.status === "archived") {
     actions.append(actionButton("Restore", "archive-restore", () => changeStatus(event, "draft")));
   }

@@ -12,8 +12,7 @@ import {
   collection,
   doc,
   getDocFromServer,
-  setDoc,
-  updateDoc,
+  runTransaction,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -88,16 +87,24 @@ const initialData = {
 
   mode: "offline",
   location: "",
+  venueName: "",
+  streetAddress: "",
+  venueCity: "",
+  venueState: "",
+  venuePostalCode: "",
+  venueCountry: "",
 
   islSupport: false,
   liveCaptions: false,
   textSupport: false,
   accessibilityNotes: "",
-
   description: "",
   eligibility: "",
   fee: "",
   certificate: false,
+
+  seoTitle: "",
+  seoDescription: "",
 
   registrationUrl: "",
   sourceUrl: "",
@@ -113,6 +120,7 @@ const data = { ...initialData };
 const params = new URLSearchParams(location.search);
 
 let eventId = params.get("id") || "";
+let savedEventSlug = "";
 let currentStep = 0;
 let currentUser = null;
 let originalStatus = "draft";
@@ -154,10 +162,9 @@ function showMessage(text, error = false) {
 
   node.className = `
     max-h-24 shrink-0 overflow-y-auto border-t p-3 text-sm
-    ${
-      error
-        ? "border-red-200 bg-red-50 text-red-700"
-        : "border-emerald-200 bg-emerald-50 text-emerald-700"
+    ${error
+      ? "border-red-200 bg-red-50 text-red-700"
+      : "border-emerald-200 bg-emerald-50 text-emerald-700"
     }
   `;
 
@@ -231,6 +238,116 @@ function renderStatus() {
 // ==========================================
 // DATE & URL HELPERS
 // ==========================================
+
+function validEventSlug(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 3 &&
+    value.length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  );
+}
+
+function generateEventSlug(title) {
+  const slug = String(title || "")
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 100)
+    .replace(/-+$/g, "");
+
+  return slug.length >= 3 ? slug : "event";
+}
+
+async function saveEventWithSlug(payload) {
+  const reference = eventId
+    ? doc(db, "events", eventId)
+    : doc(collection(db, "events"));
+
+  savedEventSlug = await runTransaction(db, async (transaction) => {
+    const existing = await transaction.get(reference);
+
+    if (eventId && !existing.exists()) {
+      throw new Error("Event not found.");
+    }
+
+    if (!eventId && existing.exists()) {
+      throw new Error("Event ID already exists. Please retry.");
+    }
+
+    const previousSlug = existing.exists()
+      ? existing.data().slug
+      : undefined;
+
+    let slug = "";
+
+    if (previousSlug !== undefined) {
+      if (!validEventSlug(previousSlug)) {
+        throw new Error("Existing event slug is invalid.");
+      }
+
+      slug = previousSlug;
+
+      const reservation = await transaction.get(
+        doc(db, "event_slugs", slug),
+      );
+
+      if (
+        !reservation.exists() ||
+        reservation.data().eventId !== reference.id
+      ) {
+        throw new Error("Event slug reservation is invalid.");
+      }
+    } else {
+      const base = generateEventSlug(payload.title);
+
+      for (let index = 1; index <= 20; index++) {
+        const candidate =
+          index === 1 ? base : `${base}-${index}`;
+
+        const slugReference = doc(
+          db,
+          "event_slugs",
+          candidate,
+        );
+
+        const reservation = await transaction.get(slugReference);
+
+        if (!reservation.exists()) {
+          slug = candidate;
+
+          transaction.set(slugReference, {
+            eventId: reference.id,
+            createdAt: serverTimestamp(),
+          });
+
+          break;
+        }
+      }
+    }
+
+    if (!slug) {
+      throw new Error("Unable to reserve a unique event URL.");
+    }
+
+    const eventPayload = {
+      ...payload,
+      slug,
+    };
+
+    if (existing.exists()) {
+      transaction.update(reference, eventPayload);
+    } else {
+      transaction.set(reference, eventPayload);
+    }
+
+    return slug;
+  });
+
+  eventId = reference.id;
+}
 
 function todayIndia() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -358,6 +475,10 @@ function createField(key, label, options = {}) {
   input.addEventListener("input", () => {
     data[key] = input.value;
 
+    if (key === "title") {
+      updateEventUrlPreview();
+    }
+
     markDirty();
   });
 
@@ -414,6 +535,80 @@ function notice(text) {
 // ==========================================
 // STEP 1 — BASIC INFORMATION
 // ==========================================
+function updateEventUrlPreview() {
+  const input = $("eventUrlPreview");
+
+  if (!input) return;
+
+  const slug = savedEventSlug || generateEventSlug(data.title);
+
+  input.value = `https://deafjobs.in/events/${slug}`;
+}
+
+function createEventUrlPreview() {
+  const wrapper = element("div", "sm:col-span-2");
+
+  const label = element(
+    "label",
+    "mb-1.5 block text-sm font-semibold",
+    "Permanent event URL",
+  );
+
+  label.htmlFor = "eventUrlPreview";
+
+  const row = element("div", "flex items-center gap-2");
+
+  const input = element(
+    "input",
+    `${inputClass} min-w-0 flex-1 bg-slate-50 text-slate-600`,
+  );
+
+  input.id = "eventUrlPreview";
+  input.type = "text";
+  input.readOnly = true;
+
+  const copy = element(
+    "button",
+    "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-slate-200 px-3 text-sm font-semibold hover:bg-slate-100",
+  );
+
+  copy.type = "button";
+
+  copy.append(
+    icon("copy", "h-4 w-4"),
+    element("span", "", "Copy"),
+  );
+
+  copy.classList.toggle("hidden", !savedEventSlug);
+
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      showMessage("Event URL copied successfully.");
+    } catch {
+      input.focus();
+      input.select();
+      showMessage("Press Ctrl+C to copy the event URL.");
+    }
+  });
+
+  const help = element(
+    "p",
+    "mt-1.5 text-xs leading-relaxed text-slate-500",
+    savedEventSlug
+      ? "This permanent URL is locked."
+      : "Suggested URL. It becomes permanent after the first successful save.",
+  );
+
+  row.append(input, copy);
+
+  wrapper.append(label, row, help);
+
+  input.value = `https://deafjobs.in/events/${savedEventSlug || generateEventSlug(data.title)
+    }`;
+
+  return wrapper;
+}
 
 function renderBasic() {
   $("stepFields").append(
@@ -423,6 +618,8 @@ function renderBasic() {
       maxLength: 150,
       placeholder: "e.g. Accessible Career Development Workshop",
     }),
+
+    createEventUrlPreview(),
 
     createField("organizer", "Organizer", {
       required: true,
@@ -498,8 +695,38 @@ function renderLocation() {
       help: "A physical location is required for offline and hybrid events.",
     }),
 
+    createField("venueName", "Venue name", {
+      full: true,
+      maxLength: 150,
+    }),
+
+    createField("streetAddress", "Street address", {
+      full: true,
+      maxLength: 250,
+    }),
+
+    createField("venueCity", "City", {
+      maxLength: 100,
+    }),
+
+    createField("venueState", "State", {
+      maxLength: 100,
+    }),
+
+    createField("venuePostalCode", "PIN code", {
+      maxLength: 6,
+    }),
+
+    createField("venueCountry", "Country", {
+      type: "select",
+      items: [
+        { value: "", label: "Select country" },
+        { value: "IN", label: "India" },
+      ],
+    }),
+
     notice(
-      "Do not publish private meeting passwords or restricted joining links. Use the official registration page instead.",
+      "Enter verified venue details for in-person events. Leave these fields empty for online-only events. Never publish private meeting passwords or restricted joining links.",
     ),
   );
 }
@@ -574,6 +801,30 @@ function renderDetails() {
       "certificate",
       "Certificate available",
       "The organizer has confirmed a participation or completion certificate.",
+    ),
+
+    element(
+      "h3",
+      "mt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Search Engine Optimization (SEO)"
+    ),
+
+    createField("seoTitle", "SEO title (optional)", {
+      full: true,
+      maxLength: 70,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    createField("seoDescription", "SEO description (optional)", {
+      type: "textarea",
+      full: true,
+      rows: 3,
+      maxLength: 160,
+      placeholder: "Automatically generated if empty",
+    }),
+
+    notice(
+      "SEO is automatic. Enter custom SEO text only when needed."
     ),
   );
 }
@@ -954,8 +1205,55 @@ function renderReview() {
     element("p", "mt-2 text-sm text-slate-600", data.organizer || "Organizer not specified"),
   );
 
+  const seoPreview = element(
+    "div",
+    "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2"
+  );
+
+  const seoTitle =
+    data.seoTitle.trim() ||
+    `${data.title} | DeafJobs.in`;
+
+  const seoDescription = (
+    data.seoDescription.trim() ||
+    data.description.trim()
+  ).replace(/\s+/g, " ").slice(0, 160);
+
+  seoPreview.append(
+    element(
+      "p",
+      "mb-3 text-xs font-bold text-slate-500",
+      "GOOGLE SEARCH PREVIEW"
+    ),
+
+    element(
+      "p",
+      "text-xs text-slate-600",
+      "https://deafjobs.in › event"
+    ),
+
+    element(
+      "h3",
+      "mt-1 break-words text-lg font-medium text-blue-800",
+      seoTitle
+    ),
+
+    element(
+      "p",
+      "mt-1 break-words text-sm leading-6 text-slate-600",
+      seoDescription || "Event description not entered."
+    ),
+
+    element(
+      "p",
+      "mt-3 text-xs text-slate-400",
+      "Preview only. Google may display different text."
+    )
+  );
+
   fields.append(
     summary,
+    seoPreview,
 
     reviewSection(
       "Basic information",
@@ -1036,8 +1334,7 @@ function renderReview() {
 
   const checklist = element(
     "div",
-    `rounded-xl border p-4 sm:col-span-2 ${
-      errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
+    `rounded-xl border p-4 sm:col-span-2 ${errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
     }`,
   );
 
@@ -1221,8 +1518,7 @@ function renderNavigation() {
 
     const segment = element(
       "button",
-      `h-1.5 rounded-full transition ${
-        active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
+      `h-1.5 rounded-full transition ${active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
       }`,
     );
 
@@ -1239,8 +1535,7 @@ function renderNavigation() {
 
     const button = element(
       "button",
-      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${
-        active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
+      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
       }`,
     );
 
@@ -1253,12 +1548,11 @@ function renderNavigation() {
 
     const symbol = element(
       "div",
-      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-        complete
-          ? "bg-emerald-100 text-emerald-600"
-          : active
-            ? "bg-white text-blue-600"
-            : "bg-slate-200 text-slate-500"
+      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${complete
+        ? "bg-emerald-100 text-emerald-600"
+        : active
+          ? "bg-white text-blue-600"
+          : "bg-slate-200 text-slate-500"
       }`,
     );
 
@@ -1470,15 +1764,7 @@ async function saveEvent(status) {
 
     const payload = buildPayload(status);
 
-    if (eventId) {
-      await updateDoc(doc(db, "events", eventId), payload);
-    } else {
-      const reference = doc(collection(db, "events"));
-
-      await setDoc(reference, payload);
-
-      eventId = reference.id;
-    }
+    await saveEventWithSlug(payload);
 
     originalStatus = status;
     dirty = false;
@@ -1534,8 +1820,11 @@ async function loadEvent() {
   if (!snapshot.exists()) {
     throw new Error("Event not found.");
   }
-
   const event = snapshot.data();
+
+  savedEventSlug = validEventSlug(event.slug)
+    ? event.slug
+    : "";
 
   Object.keys(initialData).forEach((key) => {
     const value = event[key];

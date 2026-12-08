@@ -37,6 +37,8 @@ function stringList(value) {
 // ==========================================
 
 function indiaDate(value) {
+  if (!value) return "";
+
   try {
     const date = value?.toDate ? value.toDate() : new Date(value);
 
@@ -146,7 +148,14 @@ function normalizeJob(snapshot) {
 
   return {
     id: snapshot.id,
-    slug: snapshot.id,
+
+    slug:
+      typeof data.slug === "string" &&
+      data.slug.length >= 3 &&
+      data.slug.length <= 120 &&
+      /^[a-z0-9]+(-[a-z0-9]+)*$/.test(data.slug)
+        ? data.slug
+        : "",
 
     title: text(data.title),
     company: text(data.organization),
@@ -158,6 +167,12 @@ function normalizeJob(snapshot) {
     city: text(data.location),
     state: "",
 
+    // Structured location for automatic SEO
+    locationCity: String(data.locationCity || "").trim(),
+    locationState: String(data.locationState || "").trim(),
+    locationCountry: String(data.locationCountry || "").trim(),
+    remoteApplicantCountry: String(data.remoteApplicantCountry || "").trim(),
+
     experience,
     experienceCategory,
 
@@ -168,6 +183,10 @@ function normalizeJob(snapshot) {
     vacancies: data.vacancies ?? null,
 
     description: text(data.description),
+
+    // Optional custom SEO
+    seoTitle: text(data.seoTitle),
+    seoDescription: text(data.seoDescription),
 
     skills: stringList(data.skills),
     responsibilities: stringList(data.responsibilities),

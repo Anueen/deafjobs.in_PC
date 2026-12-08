@@ -62,24 +62,74 @@ async function countJobs(...constraints) {
   return snapshot.data().count;
 }
 
+async function countCollection(name, ...constraints) {
+  const reference = query(
+    collection(db, name),
+    ...constraints,
+  );
+
+  const snapshot = await getCountFromServer(reference);
+
+  return snapshot.data().count;
+}
+
 async function loadStatistics() {
-  const [published, drafts, government, privateJobs] = await Promise.all([
-    countJobs(where("status", "==", "published")),
+  const counters = [
+    [
+      "publishedCount",
+      countJobs(where("status", "==", "published")),
+    ],
+    [
+      "draftCount",
+      countJobs(where("status", "==", "draft")),
+    ],
+    [
+      "governmentCount",
+      countJobs(where("sector", "==", "government")),
+    ],
+    [
+      "privateCount",
+      countJobs(where("sector", "==", "private")),
+    ],
+    [
+      "internshipCount",
+      countJobs(where("employmentType", "==", "internship")),
+    ],
+    [
+      "expiredCount",
+      countJobs(where("status", "==", "expired")),
+    ],
+    [
+      "candidateCount",
+      countCollection(
+        "candidates",
+        where("source", "==", "website"),
+      ),
+    ],
+    [
+      "messageCount",
+      countCollection("contact_messages"),
+    ],
+  ];
 
-    countJobs(where("status", "==", "draft")),
+  const results = await Promise.allSettled(
+    counters.map(([, request]) => request),
+  );
 
-    countJobs(where("sector", "==", "government")),
+  results.forEach((result, index) => {
+    const [id] = counters[index];
 
-    countJobs(where("sector", "==", "private")),
-  ]);
+    setText(
+      id,
+      result.status === "fulfilled"
+        ? formatNumber(result.value)
+        : "—",
+    );
+  });
 
-  setText("publishedCount", formatNumber(published));
-
-  setText("draftCount", formatNumber(drafts));
-
-  setText("governmentCount", formatNumber(government));
-
-  setText("privateCount", formatNumber(privateJobs));
+  if (results.some((result) => result.status === "rejected")) {
+    throw new Error("Some dashboard statistics could not be loaded.");
+  }
 }
 
 // ==========================================
@@ -89,7 +139,7 @@ async function loadStatistics() {
 function showEmptyJobs(container) {
   container.innerHTML = `
 
-    <div class="flex h-full min-h-52 flex-col items-center justify-center px-5 py-5 text-center">
+    <div class="flex min-h-52 flex-col items-center justify-center px-5 py-8 text-center">
 
       <div class="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
 
@@ -291,6 +341,65 @@ async function loadRecentJobs() {
 // ERROR HANDLING
 // ==========================================
 
+// ==========================================
+// DEADLINE MONITORING
+// ==========================================
+
+async function loadDeadlineStatistics() {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  const nextWeek = new Date(`${today}T00:00:00Z`);
+
+  nextWeek.setUTCDate(nextWeek.getUTCDate() + 7);
+
+  const endDate = nextWeek.toISOString().slice(0, 10);
+
+  const snapshot = await getDocsFromServer(
+    query(
+      jobsCollection,
+      where("status", "==", "published"),
+    ),
+  );
+
+  let closingSoon = 0;
+  let deadlinePassed = 0;
+
+  snapshot.forEach((document) => {
+    const deadline = document.data().deadline;
+
+    if (
+      typeof deadline !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(deadline)
+    ) {
+      return;
+    }
+
+    const date = new Date(`${deadline}T00:00:00Z`);
+
+    if (
+      Number.isNaN(date.getTime()) ||
+      date.toISOString().slice(0, 10) !== deadline
+    ) {
+      return;
+    }
+
+    if (deadline < today) {
+      deadlinePassed++;
+    } else if (deadline <= endDate) {
+      closingSoon++;
+    }
+  });
+
+  setText("closingSoonCount", formatNumber(closingSoon));
+
+  setText("deadlinePassedCount", formatNumber(deadlinePassed));
+}
+
 function showDashboardError(error) {
   console.error("Dashboard error:", error);
 
@@ -319,8 +428,12 @@ protectPage(async (user, admin) => {
     admin.name || "Administrator",
   );
 
-  const results = await Promise.allSettled([loadStatistics(), loadRecentJobs()]);
-
+  const results = await Promise.allSettled([
+    loadStatistics(),
+    loadRecentJobs(),
+    loadDeadlineStatistics(),
+  ]);
+  
   const failed = results.find((result) => {
     return result.status === "rejected";
   });

@@ -152,7 +152,25 @@ document.addEventListener("DOMContentLoaded", () => {
       headline: article.title,
       description: article.description,
       datePublished: article.date,
-      mainEntityOfPage: canonical,
+      url: canonical,
+      inLanguage: "en-IN",
+      articleSection: article.category,
+
+      ...(article.image
+        ? { image: [article.image] }
+        : {}),
+
+      ...(article.updatedAt?.toDate
+        ? {
+          dateModified:
+            article.updatedAt.toDate().toISOString(),
+        }
+        : {}),
+
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": canonical,
+      },
       author: {
         "@type": "Organization",
         name: article.author || "DeafJobs Team",

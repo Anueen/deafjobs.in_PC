@@ -94,6 +94,18 @@ export function protectPage(onReady) {
 
       return;
     }
+
+    const restrictedBackendUids = [
+      "ePGaYzl1hTNrcxtbNthjY4JXyl2",
+      "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
+      "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
+      "4KuGpJ0NJic82a3pwxQJkzbM9al2",
+    ];
+
+    if (restrictedBackendUids.includes(user.uid)) {
+      await denyAccess(current);
+      return;
+    }
     if (initializedUid !== null) {
       location.reload();
       return;
@@ -151,8 +163,7 @@ export function protectPage(onReady) {
     } catch (error) {
       if (current !== version) return;
 
-      console.error("Administrator workspace unavailable:", error.stack);
-      stopMonitoring();
+      console.error("Administrator workspace unavailable.");
 
       showBlockedMessage("Unable to verify or load your workspace. Please refresh.");
     }

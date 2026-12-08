@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return job.workMode === "Remote";
 
       case "internship":
-        return job.employmentType === "Internship";
+        return job.employmentType === "Internship"; 
 
       case "apprenticeship":
         return job.employmentType === "Apprenticeship";
@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return job.employmentType === "Part-time";
 
       case "saved":
-        return portal.isSaved(job.slug);
+        return portal.isSaved(job.id);
 
       default:
         return true;
@@ -301,19 +301,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const visibleJobs = filtered.slice(0, state.visible);
 
-    if (!visibleJobs.some((job) => job.slug === state.selected)) {
-      state.selected = visibleJobs[0].slug;
-    }
+    if (!visibleJobs.some((job) => job.id === state.selected)) {
+      state.selected = visibleJobs[0].id;    }
 
     visibleJobs.forEach((job) => {
-      const card = portal.createJobCard(job, job.slug === state.selected, selectJob, handleSave);
+      const card = portal.createJobCard(job, job.id === state.selected, selectJob, handleSave);
 
       elements.list.append(card);
     });
 
     portal.show(elements.more, filtered.length > state.visible);
 
-    const selected = filtered.find((job) => job.slug === state.selected);
+    const selected = filtered.find((job) => job.id === state.selected);
 
     if (selected) {
       portal.renderJobDetails(elements.preview, selected, {
