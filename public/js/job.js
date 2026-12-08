@@ -332,16 +332,106 @@ window.DeafJobsPortal = (() => {
     return button;
   }
 
+  function appendFormattedText(parent, text) {
+    const parts = text.split(/(\*\*[^*\n]+\*\*)/g);
+
+    parts.forEach((part) => {
+      if (!part) return;
+
+      if (part.startsWith("**") && part.endsWith("**")) {
+        parent.append(element("strong", "font-bold text-slate-900", part.slice(2, -2)));
+      } else {
+        parent.append(document.createTextNode(part));
+      }
+    });
+  }
+
+  function renderFormattedText(parent, text) {
+    const lines = text.replace(/\r\n?/g, "\n").split("\n");
+
+    let activeList = null;
+    let activeParagraph = null;
+
+    lines.forEach((rawLine) => {
+      const line = rawLine.trim();
+
+      if (!line) {
+        activeList = null;
+        activeParagraph = null;
+        return;
+      }
+
+      const heading = line.match(/^#{1,3}\s+(.+)$/);
+
+      if (heading) {
+        activeList = null;
+        activeParagraph = null;
+
+        const node = element("h3", "mt-4 break-words text-base font-bold text-slate-900");
+
+        appendFormattedText(node, heading[1]);
+        parent.append(node);
+        return;
+      }
+
+      const bullet = line.match(/^[-*•]\s+(.+)$/);
+      const numbered = line.match(/^(\d+)[.)]\s+(.+)$/);
+
+      if (bullet || numbered) {
+        activeParagraph = null;
+
+        const tag = numbered ? "ol" : "ul";
+
+        if (!activeList || activeList.tagName.toLowerCase() !== tag) {
+          activeList = element(
+            tag,
+            `${numbered ? "list-decimal" : "list-disc"} space-y-2 pl-6 text-sm leading-7 text-slate-600 marker:font-semibold marker:text-blue-600`,
+          );
+
+          if (numbered) {
+            activeList.start = Number(numbered[1]);
+          }
+
+          parent.append(activeList);
+        }
+
+        const item = element("li", "break-words");
+
+        appendFormattedText(item, numbered ? numbered[2] : bullet[1]);
+
+        activeList.append(item);
+        return;
+      }
+
+      activeList = null;
+
+      if (!activeParagraph) {
+        activeParagraph = element(
+          "p",
+          "whitespace-pre-line break-words text-sm leading-7 text-slate-600",
+        );
+
+        parent.append(activeParagraph);
+      } else {
+        activeParagraph.append(document.createTextNode("\n"));
+      }
+
+      appendFormattedText(activeParagraph, line);
+    });
+  }
+
   function addSection(parent, title, text) {
     if (!safeText(text)) return;
 
     const section = element("section", "space-y-3");
 
-    section.append(
-      element("h2", "text-lg font-extrabold text-slate-900", title),
-      element("p", "whitespace-pre-line break-words text-sm leading-7 text-slate-600", text),
-    );
+    section.append(element("h2", "text-lg font-extrabold text-slate-900", title));
 
+    const content = element("div", "space-y-3");
+
+    renderFormattedText(content, text);
+
+    section.append(content);
     parent.append(section);
   }
 
@@ -366,17 +456,39 @@ window.DeafJobsPortal = (() => {
     parent.append(section);
   }
 
-  function addFact(parent, label, value) {
+  function addFact(parent, label, value, iconName, fullWidth = false) {
     if (value === null || value === undefined || String(value).trim() === "") {
       return;
     }
 
-    const node = element("div", "rounded-xl border border-slate-100 bg-slate-50 p-3");
-
-    node.append(
-      element("dt", "text-xs font-medium text-slate-500", label),
-      element("dd", "mt-1 break-words text-sm font-bold text-slate-800", value),
+    const node = element(
+      "div",
+      fullWidth
+        ? "col-span-full min-w-0 rounded-xl border border-slate-200 bg-white p-4"
+        : "min-w-0 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4",
     );
+
+    const heading = element("dt", "flex items-center gap-2 text-sm font-medium text-slate-600");
+
+    heading.append(
+      icon(iconName, "h-4 w-4 shrink-0 text-blue-600"),
+      document.createTextNode(label),
+    );
+
+    const content = element(
+      "dd",
+      fullWidth
+        ? "mt-3 min-w-0 space-y-2 break-words text-sm font-normal leading-7 text-slate-700"
+        : "mt-2 break-words text-sm font-semibold leading-6 text-slate-900",
+    );
+
+    if (fullWidth) {
+      renderFormattedText(content, String(value));
+    } else {
+      content.textContent = String(value);
+    }
+
+    node.append(heading, content);
 
     parent.append(node);
   }
@@ -809,24 +921,62 @@ window.DeafJobsPortal = (() => {
 
     // JOB OVERVIEW
 
-    const overview = element("section", "space-y-4 border-t border-slate-100 pt-6");
+    // JOB OVERVIEW
 
-    overview.append(element("h2", "text-lg font-extrabold", "Job Overview"));
+    const overview = element("section", "space-y-5 border-t border-slate-200 pt-6");
 
-    const facts = element("dl", "grid grid-cols-2 gap-3");
+    overview.append(
+      element("h2", "text-xl font-extrabold tracking-tight text-slate-900", "Job Overview"),
+    );
 
-    addFact(facts, "Location", location(job));
-    addFact(facts, "Experience", safeText(job.experience, "Not specified"));
-    addFact(facts, "Qualification", safeText(job.qualification, "Check requirements"));
-    addFact(facts, "Employment", job.employmentType);
-    addFact(facts, "Work mode", job.workMode);
-    addFact(facts, "Vacancies", job.vacancies);
-    addFact(facts, "Posted on", formatDate(job.postedDate));
-    addFact(facts, "Last date", job.deadline ? formatDate(job.deadline) : "Not specified");
-    addFact(facts, "Age limit", job.ageLimit);
-    addFact(facts, "Application fee", job.applicationFee);
+    // QUICK INFORMATION
+
+    const facts = element("dl", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+    addFact(facts, "Location", location(job), "map-pin");
+
+    addFact(facts, "Employment", job.employmentType, "briefcase-business");
+
+    addFact(facts, "Work mode", job.workMode, "building-2");
+
+    addFact(facts, "Vacancies", job.vacancies, "users");
+
+    addFact(facts, "Posted on", formatDate(job.postedDate), "calendar-days");
+
+    addFact(
+      facts,
+      "Last date",
+      job.deadline ? formatDate(job.deadline) : "Not specified",
+      "calendar-clock",
+    );
 
     overview.append(facts);
+
+    // DETAILED INFORMATION
+
+    const detailedFacts = element("dl", "grid grid-cols-1 gap-3");
+
+    addFact(
+      detailedFacts,
+      "Educational qualification",
+      safeText(job.qualification, "Check requirements"),
+      "graduation-cap",
+      true,
+    );
+
+    addFact(
+      detailedFacts,
+      "Experience",
+      safeText(job.experience, "Not specified"),
+      "briefcase-business",
+      true,
+    );
+
+    addFact(detailedFacts, "Age limit", job.ageLimit, "user-round", true);
+
+    addFact(detailedFacts, "Application fee", job.applicationFee, "wallet", true);
+
+    overview.append(detailedFacts);
 
     wrapper.append(overview);
 
@@ -976,6 +1126,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!details) return;
 
+  const serverRendered = details.dataset.ssr === "true";
+
   const portal = window.DeafJobsPortal;
 
   const loading = document.getElementById("singleJobLoading");
@@ -1068,9 +1220,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
     }
 
-    portal.renderJobDetails(details, job, {
+    const renderedDetails = document.createElement("div");
+
+    portal.renderJobDetails(renderedDetails, job, {
       standalone: true,
     });
+
+    details.replaceChildren(...renderedDetails.childNodes);
+
+    portal.refreshIcons();
 
     portal.show(loading, false);
     portal.show(details, true);
@@ -1080,12 +1238,20 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const isRemote = job.workMode === "Remote";
 
+    const isNationwide =
+      job.workMode === "On-site" &&
+      portal.location(job).trim().toLowerCase() === "across india" &&
+      job.locationCountry === "IN" &&
+      !portal.safeText(job.locationCity) &&
+      !portal.safeText(job.locationState);
+
     const validLocation = isRemote
       ? job.remoteApplicantCountry === "IN"
-      : ["On-site", "Hybrid"].includes(job.workMode) &&
-        Boolean(job.locationCity) &&
-        Boolean(job.locationState) &&
-        job.locationCountry === "IN";
+      : isNationwide ||
+        (["On-site", "Hybrid"].includes(job.workMode) &&
+          Boolean(portal.safeText(job.locationCity)) &&
+          Boolean(portal.safeText(job.locationState)) &&
+          job.locationCountry === "IN");
     if (
       job.verified === true &&
       job.demo !== true &&
@@ -1117,6 +1283,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         ]
           .filter(Boolean)
           .join("\n\n")
+          .replace(/^#{1,3}\s+/gm, "")
+          .replace(/\*\*([^*\n]+)\*\*/g, "$1")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -1142,9 +1310,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           "@type": "Place",
           address: {
             "@type": "PostalAddress",
-            addressLocality: job.locationCity,
-            addressRegion: job.locationState,
             addressCountry: job.locationCountry,
+
+            ...(!isNationwide
+              ? {
+                  addressLocality: job.locationCity,
+                  addressRegion: job.locationState,
+                }
+              : {}),
           },
         };
       }
@@ -1200,6 +1373,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   } catch (error) {
     console.error("Job loading failed:", error);
+
+    if (serverRendered) {
+      portal.show(loading, false);
+      portal.show(details, true);
+
+      const notice = portal.element(
+        "p",
+        "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900",
+        "Unable to refresh job information. Please reload the page or check the official source before applying.",
+      );
+
+      notice.setAttribute("role", "status");
+
+      details.prepend(notice);
+
+      portal.refreshIcons();
+
+      return;
+    }
 
     showError("Unable to load job", "Please check your connection and try again.");
   }

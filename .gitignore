@@ -62,3 +62,12 @@ backups/
 
 # Dependencies
 node_modules/
+
+# Generated SEO pages
+/public/jobs/
+
+# Local editor settings
+/public/.vscode/
+
+# Local notes
+/public/not.text
