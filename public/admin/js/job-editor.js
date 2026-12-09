@@ -925,84 +925,130 @@ function createSmartPaste() {
       };
 
       const nextData = { ...data };
+      const errors = [];
 
       let count = 0;
 
+      for (const key of Object.keys(imported)) {
+        if (!Object.hasOwn(initialData, key)) {
+          errors.push(`Unsupported field: ${key}.`);
+        }
+      }
+
       for (const key of Object.keys(initialData)) {
         if (key === "sourceVerified") continue;
-
         if (!Object.hasOwn(imported, key)) continue;
 
         const value = imported[key];
 
-        if (typeof initialData[key] === "boolean") {
-          if (typeof value !== "boolean") {
-            throw new Error(`${key} must be true or false.`);
+        try {
+          // Boolean fields
+          if (typeof initialData[key] === "boolean") {
+            const normalized = typeof value === "string" ? value.trim().toLowerCase() : value;
+
+            if (normalized === true || normalized === "true") {
+              nextData[key] = true;
+            } else if (normalized === false || normalized === "false") {
+              nextData[key] = false;
+            } else {
+              throw new Error(`${key} must be true or false.`);
+            }
           }
 
-          nextData[key] = value;
-        } else if (key === "vacancies") {
-          if (value === null || value === "") {
-            nextData[key] = "";
-          } else {
-            const number = Number(value);
+          // Vacancy count
+          else if (key === "vacancies") {
+            if (value === null || (typeof value === "string" && !value.trim())) {
+              nextData[key] = "";
+            } else {
+              const number = Number(value);
 
-            if (
-              !["number", "string"].includes(typeof value) ||
-              !Number.isInteger(number) ||
-              number < 1 ||
-              number > 1000000
-            ) {
-              throw new Error("Invalid vacancy count.");
+              if (
+                !["number", "string"].includes(typeof value) ||
+                !Number.isInteger(number) ||
+                number < 1 ||
+                number > 1000000
+              ) {
+                throw new Error("Vacancies must be an integer from 1 to 1000000.");
+              }
+
+              nextData[key] = String(number);
+            }
+          }
+
+          // Text and option fields
+          else {
+            if (typeof value !== "string") {
+              throw new Error(`${key} must be text.`);
             }
 
-            nextData[key] = String(number);
-          }
-        } else {
-          if (typeof value !== "string") {
-            throw new Error(`${key} must be text.`);
+            let text = value.trim();
+
+            // Normalize dropdown values only.
+            if (["sector", "employmentType", "workMode"].includes(key)) {
+              text = text.toLowerCase();
+            }
+
+            // Country codes must remain uppercase.
+            if (["locationCountry", "remoteApplicantCountry"].includes(key)) {
+              text = text.toUpperCase();
+            }
+
+            if (limits[key] && text.length > limits[key]) {
+              throw new Error(`${key} exceeds ${limits[key]} characters.`);
+            }
+
+            if (allowedOptions[key] && !allowedOptions[key].includes(text)) {
+              throw new Error(
+                `Invalid ${key}. Allowed: ${allowedOptions[key]
+                  .map((option) => option || "(empty)")
+                  .join(", ")}.`,
+              );
+            }
+
+            if (
+              ["applyUrl", "sourceUrl", "notificationUrl"].includes(key) &&
+              text &&
+              !validUrl(text)
+            ) {
+              throw new Error(`Invalid HTTPS URL: ${key}.`);
+            }
+
+            if (key === "deadline" && text && !validDate(text)) {
+              throw new Error("Deadline must use YYYY-MM-DD.");
+            }
+
+            if (key === "deadlineTime" && text && !validDeadlineTime(text)) {
+              throw new Error("Closing time must use HH:mm in 24-hour IST format.");
+            }
+
+            nextData[key] = text;
           }
 
-          const text = value.trim();
-
-          if (limits[key] && text.length > limits[key]) {
-            throw new Error(`${key} exceeds ${limits[key]} characters.`);
-          }
-
-          if (allowedOptions[key] && !allowedOptions[key].includes(text)) {
-            throw new Error(`Invalid value for ${key}.`);
-          }
-
-          if (
-            ["applyUrl", "sourceUrl", "notificationUrl"].includes(key) &&
-            text &&
-            !validUrl(text)
-          ) {
-            throw new Error(`Invalid HTTPS URL: ${key}.`);
-          }
-
-          if (key === "deadline" && text && !validDate(text)) {
-            throw new Error("Deadline must use YYYY-MM-DD.");
-          }
-
-          nextData[key] = text;
+          count++;
+        } catch (error) {
+          errors.push(error.message);
         }
-
-        count++;
       }
 
       if (!count) {
-        throw new Error("No supported job fields found.");
+        errors.push("No supported job fields found.");
       }
 
       const deadlineError = validateDeadline(nextData);
 
       if (deadlineError) {
-        throw new Error(deadlineError);
+        errors.push(deadlineError);
       }
 
       if (!nextData.title.trim()) {
-        throw new Error("Job title is required.");
+        errors.push("Job title is required.");
+      }
+
+      if (errors.length) {
+        throw new Error(
+          "Please correct the following:\n\n" +
+            [...new Set(errors)].map((message, index) => `${index + 1}. ${message}`).join("\n"),
+        );
       }
 
       if (!window.confirm(`Import ${count} fields? Matching existing values will be replaced.`)) {
@@ -1032,8 +1078,56 @@ function createSmartPaste() {
 
   actions.append(importButton, clearButton);
 
-  wrapper.append(heading, help, input, actions);
+  const guide = element("details", "rounded-lg border border-blue-200 bg-white p-3");
 
+  const guideTitle = element(
+    "summary",
+    "cursor-pointer text-xs font-bold text-blue-700",
+    "Supported JSON values & format",
+  );
+
+  const example = {
+    sector: "government",
+    employmentType: "full-time",
+    workMode: "on-site",
+    location: "Across Himachal Pradesh",
+    locationCity: "",
+    locationState: "Himachal Pradesh",
+    locationCountry: "IN",
+    remoteApplicantCountry: "",
+    deafEligible: true,
+    hhEligible: true,
+    pwbdReservation: true,
+    writtenInterview: false,
+    islSupport: false,
+    textCommunication: false,
+    vacancies: "15",
+    deadline: "2026-12-26",
+    deadlineTime: "",
+    sourceVerified: false,
+  };
+
+  const guideText = element(
+    "pre",
+    "mt-3 overflow-x-auto whitespace-pre-wrap break-words text-xs leading-5 text-slate-700",
+    [
+      "Sector: government, private",
+      "Employment: full-time, part-time, internship, apprenticeship, contract",
+      "Work mode: on-site, remote, hybrid",
+      "Country: IN or empty",
+      "Checkboxes: true or false",
+      "Deadline: YYYY-MM-DD",
+      "Closing time: HH:mm or empty",
+      "URLs: HTTPS only",
+      "",
+      "JSON example:",
+      JSON.stringify(example, null, 2),
+    ].join("\n"),
+  );
+
+  guide.append(guideTitle, guideText);
+
+  wrapper.append(heading, help, guide, input, actions);
   return wrapper;
 }
 
@@ -1170,7 +1264,7 @@ function renderWork(container) {
     element(
       "p",
       "rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-800 sm:col-span-2",
-      "Enter the actual workplace city and state. For confirmed nationwide on-site recruitment, enter Across India, select India and leave city and state blank. For fully remote jobs, select the confirmed eligible applicant country.",
+      "City-based jobs: enter the actual city and state. State-wide jobs: enter Across [State Name], select India, enter the state and leave city blank. Nationwide jobs: enter Across India and leave city and state blank. Remote jobs: select the confirmed eligible applicant country.",
     ),
   );
 }
@@ -1808,7 +1902,14 @@ function validateStep(index, publishing = false) {
             !data.locationCity.trim() &&
             !data.locationState.trim();
 
-          if (!nationwide) {
+          const statewide =
+            data.workMode === "on-site" &&
+            !data.locationCity.trim() &&
+            Boolean(data.locationState.trim()) &&
+            data.location.trim().toLowerCase() ===
+              `across ${data.locationState.trim().toLowerCase()}`;
+
+          if (!nationwide && !statewide) {
             if (!data.locationCity.trim()) {
               return "Enter the actual workplace city.";
             }
@@ -2101,6 +2202,8 @@ function showMessage(message, error = true) {
     ? "mx-4 mb-2 max-h-24 shrink-0 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-2.5 text-xs text-red-700"
     : "mx-4 mb-2 max-h-24 shrink-0 overflow-y-auto rounded-lg border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-700";
 
+  box.classList.add("whitespace-pre-wrap");
+
   box.textContent = message;
 }
 
@@ -2293,10 +2396,7 @@ async function saveJob(status) {
   // VALIDATION
   // ========================================
 
-  const deadlineError = validateDeadline(
-    data,
-    status === "published"
-  );
+  const deadlineError = validateDeadline(data, status === "published");
 
   if (deadlineError) {
     goToStep(6);

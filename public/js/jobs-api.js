@@ -150,15 +150,15 @@ function getImage(...values) {
 // ==========================================
 
 function eligibility(data) {
-  if (data.deafEligible && data.hhEligible) {
+  if (data.deafEligible === true && data.hhEligible === true) {
     return "Deaf & Hard-of-Hearing candidates eligible";
   }
 
-  if (data.deafEligible) {
+  if (data.deafEligible === true) {
     return "Deaf candidates eligible";
   }
 
-  if (data.hhEligible) {
+  if (data.hhEligible === true) {
     return "Hard-of-Hearing candidates eligible";
   }
 

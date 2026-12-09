@@ -1249,9 +1249,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       !portal.safeText(job.locationCity) &&
       !portal.safeText(job.locationState);
 
+    const isStatewide =
+      job.workMode === "On-site" &&
+      job.locationCountry === "IN" &&
+      !portal.safeText(job.locationCity) &&
+      Boolean(portal.safeText(job.locationState)) &&
+      portal.location(job).trim().toLowerCase() ===
+        `across ${portal.safeText(job.locationState).toLowerCase()}`;
+
     const validLocation = isRemote
       ? job.remoteApplicantCountry === "IN"
       : isNationwide ||
+        isStatewide ||
         (["On-site", "Hybrid"].includes(job.workMode) &&
           Boolean(portal.safeText(job.locationCity)) &&
           Boolean(portal.safeText(job.locationState)) &&
@@ -1316,12 +1325,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             "@type": "PostalAddress",
             addressCountry: job.locationCountry,
 
-            ...(!isNationwide
-              ? {
-                  addressLocality: job.locationCity,
-                  addressRegion: job.locationState,
-                }
-              : {}),
+            ...(portal.safeText(job.locationCity) ? { addressLocality: job.locationCity } : {}),
+
+            ...(portal.safeText(job.locationState) ? { addressRegion: job.locationState } : {}),
           },
         };
       }
