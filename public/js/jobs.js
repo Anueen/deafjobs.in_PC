@@ -1,4 +1,5 @@
 import "./job.js";
+import { deadlineIso } from "./jobs-api.js";
 ("use strict");
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -103,6 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function matchesTab(job, tab) {
+    if (portal.isExpired(job)) return false;
+
     switch (tab) {
       case "government":
         return job.sector === "Government";
@@ -114,7 +117,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return job.workMode === "Remote";
 
       case "internship":
-        return job.employmentType === "Internship"; 
+        return job.employmentType === "Internship";
 
       case "apprenticeship":
         return job.employmentType === "Apprenticeship";
@@ -223,8 +226,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (state.sort === "deadline") {
-          const aDate = a.deadline || "9999-12-31";
-          const bDate = b.deadline || "9999-12-31";
+          const aDate = deadlineIso(a) || "9999-12-31";
+          const bDate = deadlineIso(b) || "9999-12-31";
 
           return aDate.localeCompare(bDate);
         }
@@ -302,7 +305,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const visibleJobs = filtered.slice(0, state.visible);
 
     if (!visibleJobs.some((job) => job.id === state.selected)) {
-      state.selected = visibleJobs[0].id;    }
+      state.selected = visibleJobs[0].id;
+    }
 
     visibleJobs.forEach((job) => {
       const card = portal.createJobCard(job, job.id === state.selected, selectJob, handleSave);
@@ -435,6 +439,25 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTabs();
     renderJobs();
   });
+
+  function refreshExpiredJobs() {
+    if (!state.ready || state.loading) return;
+
+    const activeJobs = state.jobs.filter((job) => !portal.isExpired(job));
+
+    if (activeJobs.length !== state.jobs.length) {
+      state.jobs = activeJobs;
+
+      renderTabs();
+      renderJobs();
+    }
+  }
+
+  window.setInterval(refreshExpiredJobs, 1000);
+
+  window.addEventListener("focus", refreshExpiredJobs);
+
+  document.addEventListener("visibilitychange", refreshExpiredJobs);
 
   renderTabs();
 

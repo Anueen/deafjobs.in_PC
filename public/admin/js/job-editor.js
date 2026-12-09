@@ -118,6 +118,7 @@ const initialData = {
   applicationFee: "",
 
   deadline: "",
+  deadlineTime: "",
   applyUrl: "",
   notificationUrl: "",
   sourceUrl: "",
@@ -994,6 +995,12 @@ function createSmartPaste() {
         throw new Error("No supported job fields found.");
       }
 
+      const deadlineError = validateDeadline(nextData);
+
+      if (deadlineError) {
+        throw new Error(deadlineError);
+      }
+
       if (!nextData.title.trim()) {
         throw new Error("Job title is required.");
       }
@@ -1419,6 +1426,12 @@ function renderApplication(container) {
     }),
 
     field({
+      key: "deadlineTime",
+      label: "Closing time (IST)",
+      type: "time",
+      help: "Optional. Leave blank for end-of-day expiry.",
+    }),
+    field({
       key: "applyUrl",
       label: "Application URL",
       type: "url",
@@ -1639,8 +1652,9 @@ function renderReview(container) {
     reviewSection(
       "Application",
 
-      data.deadline || "No deadline specified",
-
+      data.deadline
+        ? `${data.deadline} · ${data.deadlineTime || "End of day"} IST`
+        : "No deadline specified",
       6,
     ),
   );
@@ -1698,6 +1712,38 @@ function validDate(value) {
   const date = new Date(`${value}T00:00:00Z`);
 
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function validDeadlineTime(value) {
+  return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function validateDeadline(job, publishing = false) {
+  if (job.deadline && !validDate(job.deadline)) {
+    return "Enter a valid application deadline.";
+  }
+
+  if (job.deadlineTime) {
+    if (!job.deadline) {
+      return "Select a deadline date before entering the closing time.";
+    }
+
+    if (!validDeadlineTime(job.deadlineTime)) {
+      return "Enter a valid closing time in IST.";
+    }
+  }
+
+  if (publishing && job.deadline) {
+    const time = job.deadlineTime ? `${job.deadlineTime}:00` : "23:59:59";
+
+    const deadline = Date.parse(`${job.deadline}T${time}+05:30`);
+
+    if (!Number.isFinite(deadline) || Date.now() >= deadline) {
+      return "The application deadline has already passed.";
+    }
+  }
+
+  return "";
 }
 
 function validVacancies() {
@@ -1810,14 +1856,11 @@ function validateStep(index, publishing = false) {
         return "Enter a valid HTTPS notification URL.";
       }
 
-      if (data.deadline && !validDate(data.deadline)) {
-        return "Enter a valid application deadline.";
-      }
+      const deadlineError = validateDeadline(data, publishing);
 
-      if (publishing && data.deadline && data.deadline < todayIndia()) {
-        return "The application deadline has already passed.";
+      if (deadlineError) {
+        return deadlineError;
       }
-
       if (publishing && !data.sourceVerified) {
         return "Verify the official source before publishing.";
       }
@@ -2249,6 +2292,17 @@ async function saveJob(status) {
   // ========================================
   // VALIDATION
   // ========================================
+
+  const deadlineError = validateDeadline(
+    data,
+    status === "published"
+  );
+
+  if (deadlineError) {
+    goToStep(6);
+    showMessage(deadlineError);
+    return;
+  }
 
   if (status === "published") {
     if (!validatePublish()) return;

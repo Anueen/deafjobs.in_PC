@@ -1,5 +1,4 @@
-import { loadPublishedJobs } from "./jobs-api.js";
-
+import { loadPublishedJobs, deadlineIso, hasDeadlineExpired, formatDeadline } from "./jobs-api.js";
 ("use strict");
 
 window.DeafJobsPortal = (() => {
@@ -105,7 +104,7 @@ window.DeafJobsPortal = (() => {
   }
 
   function isExpired(job) {
-    return Boolean(job.deadline && validDate(job.deadline) && job.deadline < todayIndia());
+    return hasDeadlineExpired(job);
   }
 
   function isPublished(job) {
@@ -602,9 +601,7 @@ window.DeafJobsPortal = (() => {
       element(
         "span",
         "text-xs text-slate-500",
-        job.deadline
-          ? `Closes ${formatDate(job.deadline)}`
-          : `Posted ${formatDate(job.postedDate)}`,
+        job.deadline ? `Closes ${formatDeadline(job)}` : `Posted ${formatDate(job.postedDate)}`,
       ),
     );
 
@@ -663,7 +660,7 @@ window.DeafJobsPortal = (() => {
     ];
 
     if (job.deadline) {
-      lines.push(`Last date: ${formatDate(job.deadline)}`);
+      lines.push(`Last date: ${formatDeadline(job)}`);
     }
 
     if (isExpired(job)) {
@@ -794,8 +791,15 @@ window.DeafJobsPortal = (() => {
           true,
         )
       : null;
-
     if (apply) {
+      apply.addEventListener("click", (event) => {
+        if (isExpired(job)) {
+          event.preventDefault();
+          renderJobDetails(container, job, options);
+          refreshIcons();
+        }
+      });
+
       actions.append(apply);
     } else {
       const disabled = element(
@@ -946,7 +950,7 @@ window.DeafJobsPortal = (() => {
     addFact(
       facts,
       "Last date",
-      job.deadline ? formatDate(job.deadline) : "Not specified",
+      job.deadline ? formatDeadline(job) : "Not specified",
       "calendar-clock",
     );
 
@@ -1326,8 +1330,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         schema.hiringOrganization.logo = job.logoUrl;
       }
 
-      if (job.deadline) {
-        schema.validThrough = `${job.deadline}T23:59:59+05:30`;
+      if (deadlineIso(job)) {
+        schema.validThrough = deadlineIso(job);
       }
 
       const employmentTypes = {
@@ -1371,10 +1375,45 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       portal.show(relatedSection, true);
     }
+
+    let expiryTimer;
+
+    function refreshDeadline() {
+      if (!portal.isExpired(job)) return;
+
+      clearInterval(expiryTimer);
+
+      window.removeEventListener("focus", refreshDeadline);
+      document.removeEventListener("visibilitychange", refreshDeadline);
+
+      portal.renderJobDetails(details, job, {
+        standalone: true,
+      });
+
+      document.getElementById("jobPostingSchema")?.remove();
+
+      document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+
+      portal.refreshIcons();
+    }
+
+    if (job.deadline || job.deadlineTime) {
+      expiryTimer = window.setInterval(refreshDeadline, 1000);
+
+      window.addEventListener("focus", refreshDeadline);
+
+      document.addEventListener("visibilitychange", refreshDeadline);
+
+      refreshDeadline();
+    }
   } catch (error) {
     console.error("Job loading failed:", error);
 
     if (serverRendered) {
+      document.getElementById("jobPostingSchema")?.remove();
+
+      document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+
       portal.show(loading, false);
       portal.show(details, true);
 

@@ -1,5 +1,9 @@
 import { auth, db } from "../../js/firebase-config.js";
 
+import {
+  hasDeadlineExpired,
+  formatDeadline,
+} from "../../js/jobs-api.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
@@ -139,7 +143,7 @@ function whatsappJobUrl(job) {
   }
 
   if (job.deadline) {
-    lines.push(`Last date: ${formatDate(job.deadline)}`);
+    lines.push(`Last date: ${formatDeadline(job)}`);
   }
 
   lines.push(
@@ -169,7 +173,7 @@ function todayIndia() {
 }
 
 function isExpired(job) {
-  return job.status === "published" && Boolean(job.deadline) && job.deadline < todayIndia();
+  return job.status === "published" && hasDeadlineExpired(job);
 }
 
 function effectiveStatus(job) {
@@ -446,7 +450,7 @@ function createJobRow(job) {
   const deadlineCell = createElement(
     "td",
     "whitespace-nowrap px-4 py-3 text-xs text-slate-600",
-    formatDate(job.deadline),
+    formatDeadline(job),
   );
 
   const statusCell = createElement("td", "px-4 py-3");

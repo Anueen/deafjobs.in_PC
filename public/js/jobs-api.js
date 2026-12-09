@@ -36,6 +36,56 @@ function stringList(value) {
 // DATE CONVERSION
 // ==========================================
 
+export function deadlineIso(job) {
+  const date = job.deadline;
+  const time = job.deadlineTime ?? "";
+
+  if (!date) return "";
+
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return "";
+  }
+
+  const parsed = new Date(`${date}T00:00:00Z`);
+
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return "";
+  }
+
+  if (typeof time !== "string" || (time !== "" && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+    return "";
+  }
+
+  return `${date}T${time ? `${time}:00` : "23:59:59"}+05:30`;
+}
+
+export function hasDeadlineExpired(job) {
+  if ((job.deadline ?? "") === "" && (job.deadlineTime ?? "") === "") return false;
+
+  const deadline = deadlineIso(job);
+
+  return !deadline || Date.now() >= Date.parse(deadline);
+}
+
+export function formatDeadline(job) {
+  const deadline = deadlineIso(job);
+
+  if (!deadline) return "Not specified";
+
+  const date = new Date(deadline);
+
+  /** @type {Intl.DateTimeFormatOptions} */
+  const options = { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" };
+
+  if (job.deadlineTime) {
+    options.hour = "numeric";
+    options.minute = "2-digit";
+    options.hour12 = true;
+  }
+
+  return new Intl.DateTimeFormat("en-IN", options).format(date) + (job.deadlineTime ? " IST" : "");
+}
+
 function indiaDate(value) {
   if (!value) return "";
 
@@ -214,12 +264,11 @@ function normalizeJob(snapshot) {
 
     postedDate: indiaDate(data.publishedAt || data.createdAt),
 
-    deadline: text(data.deadline),
-
+    deadline: data.deadline ?? "",
+    deadlineTime: data.deadlineTime ?? "",
     status: data.status,
 
-    demo: false,
-
+    demo: data.demo === true,
     logoUrl: getImage(
       data.logoUrl,
       data.companyLogoUrl,
