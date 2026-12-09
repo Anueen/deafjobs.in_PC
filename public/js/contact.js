@@ -1,7 +1,7 @@
 // ==================================================
 // DEAFJOBS.IN — CONTACT PAGE
 // File: js/contact.js
-// Version: 2.0.0
+// Version: 2.0.1
 // Stage: 8A.9.12 - Production Frontend
 // Environment: Production
 //
@@ -13,7 +13,7 @@
 // - Privacy consent validation
 // - Production submission switch
 //
-// Submissions disabled by default.
+// Production submissions enabled on approved website origins.
 // No browser storage or automatic retries.
 // ==================================================
 
@@ -25,7 +25,7 @@
   // ==================================================
 
   const CONFIG = Object.freeze({
-    version: "2.0.0",
+    version: "2.0.1",
 
     environment: "production",
 
@@ -865,7 +865,7 @@
         const confirmed =
           response.status === 201 &&
           data.success === true &&
-          data.version === "2.0.0" &&
+          ["2.0.0", "2.0.1"].includes(data.version) &&
           data.environment === "production" &&
           data.turnstileVerified === true &&
           data.submitted === true &&
