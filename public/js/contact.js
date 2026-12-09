@@ -25,7 +25,7 @@
   // ==================================================
 
   const CONFIG = Object.freeze({
-    version: "2.0.1",
+    version: "2.0.2",
 
     environment: "production",
 
@@ -865,7 +865,7 @@
         const confirmed =
           response.status === 201 &&
           data.success === true &&
-          ["2.0.0", "2.0.1"].includes(data.version) &&
+          ["2.0.0", "2.0.1", "2.1.0", "2.1.1", "2.1.2"].includes(data.version) &&
           data.environment === "production" &&
           data.turnstileVerified === true &&
           data.submitted === true &&
