@@ -463,12 +463,11 @@ async function saveCandidate(event) {
     return;
   }
 
-  if (values.status === "verified" && values.verified !== true) {
-    showSaveMessage("Verified status requires profile verification.", false);
+  if (values.status !== "archived" && values.verified !== (values.status === "verified")) {
+    showSaveMessage("Review status and profile verification must match.", false);
 
     return;
   }
-
   $("saveMessage").classList.add("hidden");
 
   setSaving(true);
