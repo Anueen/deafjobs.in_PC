@@ -219,7 +219,7 @@ export function initializeLayout(user, admin) {
 
         <p class="px-3 pb-1 pt-2 text-[10px] text-slate-500">
 
-          DeafJobs Admin v2.1
+          DeafJobs Admin v3.0
 
         </p>
 
