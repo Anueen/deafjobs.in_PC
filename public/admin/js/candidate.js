@@ -30,7 +30,11 @@ let saving = false;
 
 const UUID_PATTERN = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 function isValidCandidate(data) {
-  return data?.testOnly === undefined && data?.source === "website";
+  if (!data) return false;
+
+  return CANDIDATE_CONFIG.isDevelopment
+    ? data.testOnly === true
+    : data.testOnly === undefined && data.source === "website";
 }
 function isSessionActive() {
   return Boolean(
@@ -58,8 +62,9 @@ protectPage(async (user, admin) => {
 
   initializeLayout(user, admin);
 
-  $("candidateEnvironmentNotice").textContent =
-    "Confidential candidate information - administrator access only.";
+  $("candidateEnvironmentNotice").textContent = CANDIDATE_CONFIG.isDevelopment
+    ? "Development — fictional candidate records only."
+    : "Production — confidential candidate information. Administrator access only.";
 
   initializeEvents();
 
@@ -173,17 +178,60 @@ function formatLabel(value) {
 }
 
 function formatDate(value) {
-  if (!value || typeof value.toDate !== "function") {
+  try {
+    if (!value || typeof value.toDate !== "function") {
+      return "Not available";
+    }
+
+    const date = value.toDate();
+
+    if (!Number.isFinite(date.getTime())) {
+      return "Not available";
+    }
+
+    const dateText = new Intl.DateTimeFormat("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(date);
+
+    const timeText = new Intl.DateTimeFormat("en-IN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      timeZone: "Asia/Kolkata",
+    })
+      .format(date)
+      .toUpperCase();
+
+    return `${dateText} · ${timeText} IST`;
+  } catch {
     return "Not available";
   }
-
-  return new Intl.DateTimeFormat("en-IN", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Kolkata",
-  }).format(value.toDate());
 }
 
+function renderStatusBadge(id, value) {
+  const colors = {
+    new: "bg-blue-50 text-blue-700",
+    reviewing: "bg-amber-50 text-amber-700",
+    verified: "bg-emerald-50 text-emerald-700",
+    archived: "bg-slate-100 text-slate-600",
+    "not-placed": "bg-slate-100 text-slate-600",
+    shortlisted: "bg-violet-50 text-violet-700",
+    interviewing: "bg-amber-50 text-amber-700",
+    placed: "bg-emerald-50 text-emerald-700",
+  };
+
+  const badge = $(id);
+
+  badge.className =
+    "inline-flex whitespace-nowrap rounded-full " +
+    "px-3 py-1.5 text-xs font-semibold " +
+    (Object.hasOwn(colors, value) ? colors[value] : "bg-slate-100 text-slate-600");
+
+  badge.textContent = formatLabel(value);
+}
 function yesNo(value) {
   return value === true ? "Yes" : "No";
 }
@@ -237,8 +285,11 @@ function renderProfile() {
 
   $("profileRegistrationId").textContent = candidate.registrationId || "No registration ID";
 
-  $("profileStatus").textContent = formatLabel(candidate.status);
+  renderStatusBadge("profileStatus", candidate.status);
 
+  renderStatusBadge("profilePlacement", candidate.placementStatus);
+
+  $("profileRegistered").textContent = formatDate(candidate.createdAt);
   // Personal information
 
   const personal = $("personalFields");
@@ -254,7 +305,7 @@ function renderProfile() {
 
     const message =
       "Hello, this is the DeafJobs team. We are contacting you regarding your job registration.";
-      
+
     whatsappLink.href =
       "https://wa.me/91" + candidate.whatsapp + "?text=" + encodeURIComponent(message);
 
@@ -310,8 +361,7 @@ function renderProfile() {
 
   addField(verification, "Consent recorded", formatDate(candidate.consentAt));
 
-  addField(verification, "Registration date", formatDate(candidate.createdAt));
-
+  addField(verification, "Registration date and time", formatDate(candidate.createdAt));
   // Management form
 
   $("candidateStatus").value = CANDIDATE_CONFIG.statuses.includes(candidate.status)
