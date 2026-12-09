@@ -9,7 +9,7 @@
 
     <link rel="icon" href="../img/logo.png" />
 
-    <link rel="stylesheet" href="/css/tailwind.min.css">
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
     <script type="module" src="js/candidates.js"></script>
   </head>
@@ -71,7 +71,7 @@
               </div>
               <div>
                 <p class="text-xs text-slate-500">Total candidates</p>
-                <p id="totalCount" class="text-2xl font-bold">â€”</p>
+                <p id="totalCount" class="text-2xl font-bold">&mdash;</p>
               </div>
             </div>
 
@@ -81,7 +81,7 @@
               </div>
               <div>
                 <p class="text-xs text-slate-500">New registrations</p>
-                <p id="newCount" class="text-2xl font-bold">â€”</p>
+                <p id="newCount" class="text-2xl font-bold">&mdash;</p>
               </div>
             </div>
 
@@ -91,7 +91,7 @@
               </div>
               <div>
                 <p class="text-xs text-slate-500">Verified candidates</p>
-                <p id="verifiedCount" class="text-2xl font-bold">â€”</p>
+                <p id="verifiedCount" class="text-2xl font-bold">&mdash;</p>
               </div>
             </div>
 
@@ -101,7 +101,7 @@
               </div>
               <div>
                 <p class="text-xs text-slate-500">Placed candidates</p>
-                <p id="placedCount" class="text-2xl font-bold">â€”</p>
+                <p id="placedCount" class="text-2xl font-bold">&mdash;</p>
               </div>
             </div>
           </section>
@@ -188,16 +188,56 @@
                 >
                   <option value="">All job preferences</option>
                 </select>
+
+                <select
+                  id="dateFilter"
+                  aria-label="Registration period"
+                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="">All registration dates</option>
+                  <option value="today">Registered today</option>
+                  <option value="7">Last 7 days</option>
+                  <option value="30">Last 30 days</option>
+                </select>
+
+                <select
+                  id="sortFilter"
+                  aria-label="Sort candidates"
+                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="name">Name A–Z</option>
+                </select>
+
+                <select
+                  id="pageSizeFilter"
+                  aria-label="Candidates per page"
+                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                >
+                  <option value="10">10 per page</option>
+                  <option value="25">25 per page</option>
+                  <option value="50">50 per page</option>
+                </select>
+
+                <button
+                  id="clearFiltersBtn"
+                  type="button"
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Clear filters
+                </button>
               </div>
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[850px] text-left text-sm">
+              <table class="w-full min-w-[1050px] text-left text-sm">
                 <thead class="bg-slate-50 text-xs font-medium text-slate-500">
                   <tr>
                     <th class="px-4 py-3">Candidate</th>
                     <th class="px-4 py-3">Education / Experience</th>
                     <th class="px-4 py-3">Location</th>
+                    <th scope="col" class="whitespace-nowrap px-4 py-3">Registered (IST)</th>
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Placement</th>
                     <th class="px-4 py-3">Action</th>
@@ -241,11 +281,10 @@
         <footer
           class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500"
         >
-          <p>&copy; DeafJobs.in â€” Administration</p>
-          <span>Candidates v1.0</span>
+          <p>&copy; DeafJobs.in &mdash; Administration</p>
+          <span>Candidates v1.1</span>
         </footer>
       </div>
     </div>
   </body>
 </html>
-

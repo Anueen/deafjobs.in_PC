@@ -21,8 +21,30 @@ let filteredCandidates = [];
 let currentPage = 1;
 let loading = false;
 let currentUser = null;
-const PAGE_SIZE = CANDIDATE_CONFIG.pageSize;
+let PAGE_SIZE = 10;
 
+const TIME_ZONE = "Asia/Kolkata";
+
+const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: TIME_ZONE,
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
+
+const timeFormatter = new Intl.DateTimeFormat("en-IN", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+});
+
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 // ==========================================
 // INITIALIZE
 // ==========================================
@@ -56,10 +78,42 @@ function initializeEvents() {
     "experienceFilter",
     "stateFilter",
     "jobFilter",
+    "dateFilter",
+    "sortFilter",
   ].forEach((id) => {
     $(id).addEventListener("change", resetFilters);
   });
 
+  $("pageSizeFilter").addEventListener("change", () => {
+    const size = Number($("pageSizeFilter").value);
+
+    PAGE_SIZE = [10, 25, 50].includes(size) ? size : 10;
+
+    resetFilters();
+  });
+
+  $("clearFiltersBtn").addEventListener("click", () => {
+    $("searchInput").value = "";
+
+    [
+      "statusFilter",
+      "placementFilter",
+      "educationFilter",
+      "experienceFilter",
+      "stateFilter",
+      "jobFilter",
+      "dateFilter",
+    ].forEach((id) => {
+      $(id).value = "";
+    });
+
+    $("sortFilter").value = "newest";
+    $("pageSizeFilter").value = "10";
+
+    PAGE_SIZE = 10;
+
+    resetFilters();
+  });
   $("prevBtn").addEventListener("click", () => {
     if (currentPage > 1) {
       currentPage--;
@@ -131,7 +185,7 @@ async function loadCandidates() {
     renderStatistics();
     populateFilters();
     renderCandidates();
-    
+
     $("pageError").textContent =
       "Unable to load candidates. Check your connection and administrator permissions.";
 
@@ -148,7 +202,67 @@ async function loadCandidates() {
 }
 
 function timestamp(value) {
-  return typeof value?.toMillis === "function" ? value.toMillis() : 0;
+  try {
+    const milliseconds = typeof value?.toMillis === "function" ? value.toMillis() : 0;
+
+    return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= 8640000000000000
+      ? milliseconds
+      : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function formatRegistrationDate(value) {
+  const milliseconds = timestamp(value);
+
+  if (!milliseconds) {
+    return {
+      date: "Unavailable",
+      time: "—",
+    };
+  }
+
+  const date = new Date(milliseconds);
+
+  return {
+    date: dateFormatter.format(date),
+    time: `${timeFormatter.format(date).toUpperCase()} IST`,
+  };
+}
+
+function calendarDay(value) {
+  const parts = dayFormatter.formatToParts(value);
+
+  const get = (type) => Number(parts.find((part) => part.type === type)?.value);
+
+  return Date.UTC(get("year"), get("month") - 1, get("day"));
+}
+
+function matchesRegistrationPeriod(value, period) {
+  if (!period) return true;
+
+  const milliseconds = timestamp(value);
+
+  if (!milliseconds || milliseconds > Date.now()) {
+    return false;
+  }
+
+  const difference = (calendarDay(Date.now()) - calendarDay(milliseconds)) / 86400000;
+
+  if (period === "today") {
+    return difference === 0;
+  }
+
+  const days = Number(period);
+
+  return [7, 30].includes(days) && difference >= 0 && difference < days;
+}
+
+function maskPhone(value) {
+  const digits = String(value ?? "").replace(/\D/g, "");
+
+  return digits.length === 10 ? `+91 ••••••${digits.slice(-4)}` : "Phone hidden";
 }
 
 // ==========================================
@@ -255,7 +369,30 @@ function applyFilters() {
       return false;
     }
 
+    if (!matchesRegistrationPeriod(candidate.createdAt, $("dateFilter").value)) {
+      return false;
+    }
+
     return Object.entries(filters).every(([field, value]) => !value || candidate[field] === value);
+  });
+
+  const sort = $("sortFilter").value;
+
+  filteredCandidates.sort((a, b) => {
+    if (sort === "name") {
+      return String(a.fullname || "").localeCompare(String(b.fullname || ""), "en-IN", {
+        sensitivity: "base",
+      });
+    }
+
+    const first = timestamp(a.createdAt);
+    const second = timestamp(b.createdAt);
+
+    // Missing timestamps always appear last.
+    if (!first && second) return 1;
+    if (first && !second) return -1;
+
+    return sort === "oldest" ? first - second : second - first;
   });
 
   renderCandidates();
@@ -388,7 +525,7 @@ function createCandidateRow(candidate) {
     element(
       "p",
       "mt-0.5 text-xs text-slate-500",
-      candidate.whatsapp ? `+91 ${candidate.whatsapp}` : "No phone",
+      candidate.whatsapp ? maskPhone(candidate.whatsapp) : "No phone",
     ),
   );
 
@@ -410,8 +547,16 @@ function createCandidateRow(candidate) {
     [candidate.city, candidate.state].filter(Boolean).join(", ") || "—",
   );
 
-  const statusCell = element("td", "px-4 py-3");
+  const registeredCell = element("td", "whitespace-nowrap px-4 py-3");
 
+  const registered = formatRegistrationDate(candidate.createdAt);
+
+  registeredCell.append(
+    element("p", "font-medium text-slate-700", registered.date),
+    element("p", "mt-0.5 text-xs tabular-nums text-slate-500", registered.time),
+  );
+
+  const statusCell = element("td", "px-4 py-3");
   statusCell.append(statusBadge(candidate.status));
 
   const placementCell = element("td", "px-4 py-3");
@@ -435,7 +580,14 @@ function createCandidateRow(candidate) {
 
   actionCell.append(link);
 
-  row.append(profileCell, educationCell, locationCell, statusCell, placementCell, actionCell);
-
+  row.append(
+    profileCell,
+    educationCell,
+    locationCell,
+    registeredCell,
+    statusCell,
+    placementCell,
+    actionCell,
+  );
   return row;
 }
