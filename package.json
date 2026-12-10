@@ -5,8 +5,9 @@
   "scripts": {
     "build:css": "tailwindcss -i ./build/tailwind.css -o ./public/css/tailwind.min.css --minify",
     "build:seo": "node ./build/prerender-jobs.cjs",
-    "build": "npm run build:seo && npm run build:categories && npm run build:css",
-    "build:categories": "node ./build/generate-job-categories.cjs"
+    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:css",
+    "build:categories": "node ./build/generate-job-categories.cjs",
+    "build:home": "node ./build/generate-home-jobs.cjs"
   },
   "keywords": [],
   "author": "",
