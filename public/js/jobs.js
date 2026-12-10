@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     accessibility: document.getElementById("accessibilityFilter"),
     reset: document.getElementById("resetJobFilters"),
     count: document.getElementById("jobCount"),
+    snapshot: document.getElementById("jobSnapshotStatus"),
     loading: document.getElementById("jobLoading"),
     error: document.getElementById("jobError"),
     retry: document.getElementById("retryJobs"),
@@ -130,24 +131,28 @@ document.addEventListener("DOMContentLoaded", () => {
   function matchesTab(job, tab) {
     if (portal.isExpired(job)) return false;
 
+    const sector = normalize(job.sector);
+    const workMode = normalize(job.workMode);
+    const employmentType = normalize(job.employmentType);
+
     switch (tab) {
       case "government":
-        return job.sector === "Government";
+        return sector === "government";
 
       case "private":
-        return job.sector === "Private";
+        return sector === "private";
 
       case "remote":
-        return job.workMode === "Remote";
+        return workMode === "remote";
 
       case "internship":
-        return job.employmentType === "Internship";
+        return employmentType === "internship";
 
       case "apprenticeship":
-        return job.employmentType === "Apprenticeship";
+        return employmentType === "apprenticeship";
 
       case "part-time":
-        return job.employmentType === "Part-time";
+        return employmentType === "part-time";
 
       case "saved":
         return portal.isSaved(job.id);
@@ -386,11 +391,95 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.sort.value = "newest";
     elements.accessibility.checked = false;
 
-
     renderTabs();
 
     applyFilters();
   }
+
+  // ==========================================
+  // STATIC JOB FALLBACK v1.0.0
+  // ==========================================
+
+  const originalSnapshotText = elements.snapshot.textContent.trim();
+
+  function getStaticCards() {
+    return Array.from(elements.list.querySelectorAll("[data-static-job]"));
+  }
+
+  function hasStaticSnapshot() {
+    return (
+      getStaticCards().length > 0 || Boolean(elements.list.querySelector("[data-static-job-empty]"))
+    );
+  }
+
+  function removeExpiredStaticJobs() {
+    const now = Date.now();
+
+    for (const card of getStaticCards()) {
+      const expiresAt = card.dataset.expiresAt;
+
+      if (!expiresAt) continue;
+
+      const deadline = Date.parse(expiresAt);
+
+      if (!Number.isFinite(deadline) || deadline <= now) {
+        card.remove();
+      }
+    }
+
+    return getStaticCards().length;
+  }
+
+  function setFiltersEnabled(enabled) {
+    const controls = [
+      ...elements.form.querySelectorAll("input, button, select"),
+
+      elements.experience,
+      elements.workMode,
+      elements.sort,
+      elements.accessibility,
+      elements.reset,
+      elements.emptyReset,
+      elements.more,
+    ];
+
+    controls.forEach((control) => {
+      control.disabled = !enabled;
+    });
+
+    const savedButton = elements.tabs.querySelector('[data-tab="saved"]');
+
+    if (savedButton) {
+      savedButton.disabled = !enabled;
+    }
+  }
+
+  function preserveStaticJobs() {
+    const count = removeExpiredStaticJobs();
+
+    elements.count.textContent =
+      `${count} job${count === 1 ? "" : "s"} ` + "available in the saved snapshot";
+
+    elements.snapshot.textContent =
+      `${originalSnapshotText} ` +
+      "Live updates are unavailable. " +
+      "Confirm current availability before applying.";
+
+    portal.show(elements.snapshot, true);
+    portal.show(elements.more, false);
+
+    portal.show(elements.workspace, count > 0 || hasStaticSnapshot());
+
+    portal.show(elements.error, true);
+
+    setFiltersEnabled(false);
+
+    return count;
+  }
+
+  // ==========================================
+  // LIVE JOB LOADING WITH STATIC FALLBACK
+  // ==========================================
 
   async function loadJobs() {
     if (state.loading) return;
@@ -398,29 +487,75 @@ document.addEventListener("DOMContentLoaded", () => {
     state.loading = true;
     state.ready = false;
 
-    portal.show(elements.loading, true);
+    const staticAvailable = hasStaticSnapshot();
+
+    removeExpiredStaticJobs();
+
     portal.show(elements.error, false);
     portal.show(elements.empty, false);
-    portal.show(elements.workspace, false);
+    portal.show(elements.more, false);
 
-    elements.count.textContent = "Loading opportunities...";
+    setFiltersEnabled(false);
+
+    if (staticAvailable && hasStaticSnapshot()) {
+      // Keep the generated HTML visible.
+      portal.show(elements.workspace, true);
+      portal.show(elements.loading, false);
+
+      elements.snapshot.textContent = `${originalSnapshotText} Checking live updates...`;
+
+      portal.show(elements.snapshot, true);
+    } else {
+      portal.show(elements.loading, true);
+      portal.show(elements.workspace, false);
+
+      elements.count.textContent = "Loading opportunities...";
+    }
 
     try {
       const jobs = await portal.loadJobs();
 
-      state.jobs = jobs.filter((job) => !portal.isExpired(job));
+      if (!Array.isArray(jobs)) {
+        throw new Error("Invalid live jobs response");
+      }
+
+      state.jobs = jobs.filter((job) => job.demo !== true && !portal.isExpired(job));
 
       state.ready = true;
 
+      // Live data replaces the static snapshot.
       renderTabs();
+
+      setFiltersEnabled(true);
+
+      const updated = new Intl.DateTimeFormat("en-IN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Asia/Kolkata",
+      }).format(new Date());
+
+      elements.snapshot.textContent = `Live listings checked on ${updated} IST.`;
+
+      portal.show(elements.snapshot, true);
 
       applyFilters();
     } catch (error) {
       console.error("Job portal error:", error);
 
-      elements.count.textContent = "Jobs unavailable";
+      state.ready = false;
 
-      portal.show(elements.error, true);
+      if (hasStaticSnapshot()) {
+        preserveStaticJobs();
+      } else {
+        elements.count.textContent = "Jobs unavailable";
+
+        elements.snapshot.textContent = "Unable to retrieve current vacancies.";
+
+        portal.show(elements.workspace, false);
+        portal.show(elements.error, true);
+      }
+
+      setFiltersEnabled(false);
     } finally {
       state.loading = false;
 
@@ -466,7 +601,26 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   function refreshExpiredJobs() {
-    if (!state.ready || state.loading) return;
+    if (!state.ready) {
+      const previousCount = getStaticCards().length;
+
+      const remainingCount = removeExpiredStaticJobs();
+
+      if (remainingCount !== previousCount) {
+        elements.count.textContent =
+          `${remainingCount} job` +
+          `${remainingCount === 1 ? "" : "s"} ` +
+          "available in the saved snapshot";
+
+        if (remainingCount === 0 && !hasStaticSnapshot()) {
+          portal.show(elements.workspace, false);
+        }
+      }
+
+      return;
+    }
+
+    if (state.loading) return;
 
     const activeJobs = state.jobs.filter((job) => !portal.isExpired(job));
 

@@ -2,7 +2,7 @@
 
 // ==========================================
 // DEAFJOBS HOMEPAGE SEO GENERATOR
-// VERSION 1.0.0
+// VERSION 1.1.0
 // No external packages
 // No additional Firestore requests
 // ==========================================
@@ -11,7 +11,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 
 const CONFIG = Object.freeze({
-  VERSION: "1.0.0",
+  VERSION: "1.1.0",
 
   HOME_FILE: path.resolve(__dirname, "../public/index.html"),
 
@@ -260,7 +260,7 @@ function renderJobCard(job) {
 
       <div class="mt-4 flex flex-wrap gap-2">
 
-        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
           ${escapeHtml(text(job.employmentType) || "Job")}
         </span>
 
@@ -410,8 +410,28 @@ async function main() {
   console.log("SUCCESS: Homepage static job listings generated");
 }
 
-main().catch((error) => {
-  console.error("Homepage SEO build failed:", error.message);
+// ==========================================
+// SHARED SEO GENERATOR EXPORTS
+// ==========================================
 
-  process.exitCode = 1;
+module.exports = Object.freeze({
+  loadJobs,
+  renderJobCard,
+  escapeHtml,
+  formatDate,
+  todayIndia,
+  validDate,
+  validSlug,
 });
+
+// ==========================================
+// DIRECT HOMEPAGE BUILD
+// ==========================================
+
+if (require.main === module) {
+  main().catch((error) => {
+    console.error("Homepage SEO build failed:", error.message);
+
+    process.exitCode = 1;
+  });
+}
