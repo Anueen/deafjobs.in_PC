@@ -495,37 +495,17 @@ window.DeafJobsPortal = (() => {
   function createJobCard(job, selected, onSelect, onSave) {
     const card = element(
       "article",
-      `rounded-2xl border bg-white p-4 transition ${
-        selected ? "border-blue-600 ring-1 ring-blue-600" : "border-slate-200 hover:border-blue-300"
-      }`,
+      "flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md",
     );
-
     const top = element("div", "flex items-start gap-3");
 
     const identity = element("div", "min-w-0 flex-1");
 
-    const heading = element("h3", "break-words text-base font-extrabold leading-snug");
+    const heading = element("h3", "break-words text-lg font-extrabold leading-snug text-slate-900");
 
     const link = element("a", "hover:text-blue-700 hover:underline", job.title);
 
     link.href = jobUrl(job);
-
-    link.addEventListener("click", (event) => {
-      const desktop = window.matchMedia("(min-width: 1024px)").matches;
-
-      if (
-        desktop &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.shiftKey &&
-        !event.altKey &&
-        typeof onSelect === "function"
-      ) {
-        event.preventDefault();
-
-        onSelect(job.id);
-      }
-    });
 
     if (selected) {
       link.setAttribute("aria-current", "true");
@@ -592,11 +572,7 @@ window.DeafJobsPortal = (() => {
       details.append(metadata("accessibility", "Accessibility support confirmed"));
     }
 
-    const bottom = element(
-      "div",
-      "mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3",
-    );
-
+    const bottom = element("div", "mt-auto flex flex-col gap-3 border-t border-slate-100 pt-4");
     bottom.append(
       element(
         "span",
@@ -607,31 +583,15 @@ window.DeafJobsPortal = (() => {
 
     const view = element(
       "a",
-      "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700",
+      "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600",
       "View Job Details",
     );
-
     view.href = jobUrl(job);
-
-    view.addEventListener("click", (event) => {
-      if (
-        window.matchMedia("(min-width: 1024px)").matches &&
-        !event.ctrlKey &&
-        !event.metaKey &&
-        !event.shiftKey &&
-        !event.altKey &&
-        typeof onSelect === "function"
-      ) {
-        event.preventDefault();
-
-        onSelect(job.id);
-      }
-    });
 
     view.append(icon("arrow-right", "h-4 w-4"));
 
     bottom.append(view);
-
+    details.classList.add("pb-5");
     card.append(top, badges, details, bottom);
 
     return card;

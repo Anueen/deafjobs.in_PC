@@ -7,8 +7,28 @@ import {
   getDocsFromServer,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
+const RESERVED_JOB_SLUGS = new Set([
+  "government",
+  "private",
+  "work-from-home",
+  "internships",
+  "apprenticeships",
+  "part-time",
+]);
+
+function validJobSlug(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 3 &&
+    value.length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) &&
+    !RESERVED_JOB_SLUGS.has(value)
+  );
+}
 // ==========================================
-// DEAFJOBS PUBLIC API v4.0
+// DEAFJOBS PUBLIC API v4.1
+// RESERVED SEO SLUG PROTECTION
+// PUBLIC NON-DEMO JOBS ONLY
 // ==========================================
 
 function text(value, fallback = "") {
@@ -199,14 +219,7 @@ function normalizeJob(snapshot) {
   return {
     id: snapshot.id,
 
-    slug:
-      typeof data.slug === "string" &&
-      data.slug.length >= 3 &&
-      data.slug.length <= 120 &&
-      /^[a-z0-9]+(-[a-z0-9]+)*$/.test(data.slug)
-        ? data.slug
-        : "",
-
+    slug: validJobSlug(data.slug) ? data.slug : "",
     title: text(data.title),
     company: text(data.organization),
     sector: label(data.sector),
@@ -297,6 +310,13 @@ export async function loadPublishedJobs() {
 
   return snapshot.docs
     .map(normalizeJob)
-    .filter((job) => job.title && job.company && ["Government", "Private"].includes(job.sector))
+    .filter(
+      (job) =>
+        job.status === "published" &&
+        job.demo !== true &&
+        job.title &&
+        job.company &&
+        ["Government", "Private"].includes(job.sector),
+    )
     .sort((a, b) => b.postedDate.localeCompare(a.postedDate));
 }

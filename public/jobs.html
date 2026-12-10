@@ -1,434 +1,584 @@
 <!doctype html>
 <html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find Jobs for Deaf & Hard-of-Hearing Candidates | DeafJobs.in</title>
 
-  <title>Find Jobs for Deaf & Hard-of-Hearing Candidates | DeafJobs.in</title>
+    <meta
+      name="description"
+      content="Explore government jobs, private jobs, internships and accessible employment opportunities for Deaf and Hard-of-Hearing candidates in India."
+    />
 
-  <meta name="description"
-    content="Explore government jobs, private jobs, internships and accessible employment opportunities for Deaf and Hard-of-Hearing candidates in India." />
+    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://deafjobs.in/jobs" />
 
-  <meta name="theme-color" content="#1d4ed8" />
-  <meta name="robots" content="index, follow" />
+    <meta property="og:url" content="https://deafjobs.in/jobs" />
+    <link rel="icon" type="image/png" href="/img/logo.png" />
 
-  <link rel="canonical" href="https://deafjobs.in/jobs.html" />
-  <link rel="icon" type="image/png" href="img/logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Find Your Next Job | DeafJobs.in" />
+    <meta
+      property="og:description"
+      content="Discover employment opportunities for Deaf and Hard-of-Hearing candidates."
+    />
+    <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
 
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Find Your Next Job | DeafJobs.in" />
-  <meta property="og:description"
-    content="Discover employment opportunities for Deaf and Hard-of-Hearing candidates." />
-  <meta property="og:url" content="https://deafjobs.in/jobs.html" />
-  <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
+    <script src="/js/vendor/lucide.min.js" defer></script>
 
-  <link rel="stylesheet" href="/css/tailwind.min.css">
-  <script src="/js/vendor/lucide.min.js" defer></script>
+    <script src="/js/script.js" defer></script>
 
-  <script src="js/script.js" defer></script>
+    <script type="module" src="/js/jobs.js"></script>
+  </head>
 
-  <script type="module" src="js/jobs.js"></script>
-</head>
+  <body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-4 focus:text-white"
+    >
+      Skip to jobs
+    </a>
 
-<body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
-  <a href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-4 focus:text-white">
-    Skip to jobs
-  </a>
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-3">
+          <img
+            src="/img/logo.webp"
+            alt=""
+            width="48"
+            height="48"
+            class="h-12 w-12 rounded-xl object-contain"
+          />
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-      <!-- Logo -->
-      <a href="index.html" class="flex items-center gap-3">
-        <img src="img/logo.webp" alt="" width="48" height="48" class="h-12 w-12 rounded-xl object-contain" />
+          <div>
+            <span class="block text-2xl font-extrabold tracking-tight">
+              DeafJobs<span class="text-blue-600">.in</span>
+            </span>
 
-        <div>
-          <span class="block text-2xl font-extrabold tracking-tight">
-            DeafJobs<span class="text-blue-600">.in</span>
-          </span>
-
-          <span class="hidden text-xs font-medium text-slate-600 sm:block">
-            Equal Opportunity. Better Tomorrow.
-          </span>
-        </div>
-      </a>
-
-      <!-- Desktop Navigation -->
-      <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
-        <a href="/index.html" class="font-medium text-slate-600 transition hover:text-blue-700">Home</a>
-
-        <a href="/jobs.html" aria-current="page" class="font-semibold text-blue-700">
-          Jobs
-        </a>
-        <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
-          Events
-        </a>
-
-        <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-          About
-        </a>
-        <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
-        <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-          Contact
+            <span class="hidden text-xs font-medium text-slate-600 sm:block">
+              Equal Opportunity. Better Tomorrow.
+            </span>
+          </div>
         </a>
 
-        <a href="register.html"
-          class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5">
-          <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
-          Register
-        </a>
-      </nav>
+        <!-- Desktop Navigation -->
+        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
+          <a href="/" class="font-medium text-slate-600 transition hover:text-blue-700">Home</a>
 
-      <!-- Mobile Menu Button -->
-      <button id="menuButton" type="button" aria-label="Open navigation" aria-expanded="false"
-        aria-controls="mobileMenu" class="rounded-xl border border-slate-200 p-3 lg:hidden">
-        <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
-      </button>
-    </div>
+          <a href="/jobs" aria-current="page" class="font-semibold text-blue-700"> Jobs </a>
+          <a href="/events" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+            Events
+          </a>
 
-    <!-- Mobile Navigation -->
-    <nav id="mobileMenu" aria-label="Mobile navigation"
-      class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden">
-      <div class="flex flex-col gap-2">
-          <a href="/index.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">Home</a>
+          <a href="/about" class="font-medium text-slate-600 transition hover:text-blue-700">
+            About
+          </a>
+          <a href="/blog" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
+          <a href="/contact" class="font-medium text-slate-600 transition hover:text-blue-700">
+            Contact
+          </a>
 
-          <a href="/jobs.html"
+          <a
+            href="/register"
+            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
+          >
+            <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
+            Register
+          </a>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button
+          id="menuButton"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+          class="rounded-xl border border-slate-200 p-3 lg:hidden"
+        >
+          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav
+        id="mobileMenu"
+        aria-label="Mobile navigation"
+        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
+      >
+        <div class="flex flex-col gap-2">
+          <a href="/" class="rounded-xl px-4 py-3 hover:bg-slate-100">Home</a>
+
+          <a
+            href="/jobs"
             aria-current="page"
-            class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700">
+            class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
+          >
             Jobs
           </a>
 
-          <a href="/events.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">Events</a>
+          <a href="/events" class="rounded-xl px-4 py-3 hover:bg-slate-100">Events</a>
 
-        <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
-        <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
-        <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
+          <a href="/about" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+          <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+          <a href="/contact" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
 
-        <a href="register.html" class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white">
-          Register Now
-        </a>
-      </div>
-    </nav>
-  </header>
+          <a
+            href="/register"
+            class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
+          >
+            Register Now
+          </a>
+        </div>
+      </nav>
+    </header>
 
-  <main id="main-content" class="flex-1">
-    <!-- SEARCH AREA -->
-    <section class="bg-linear-to-r from-blue-950 via-blue-900 to-blue-800 text-white">
-      <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
-        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <p class="mb-2 text-xs font-bold tracking-widest text-blue-200">
-              DEAFJOBS EMPLOYMENT PORTAL
-            </p>
+    <main id="main-content" class="flex-1">
+      <!-- SEARCH AREA -->
+      <section class="bg-linear-to-r from-blue-950 via-blue-900 to-blue-800 text-white">
+        <div class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+          <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div>
+              <p class="mb-2 text-xs font-bold tracking-widest text-blue-200">
+                DEAFJOBS EMPLOYMENT PORTAL
+              </p>
+              <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Jobs for Deaf and Hard-of-Hearing Candidates
+              </h1>
 
-            <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Find your next job.
-            </h1>
+              <p class="mt-2 text-sm text-blue-100 sm:text-base">
+                Government, private and accessible employment opportunities.
+              </p>
+            </div>
 
-            <p class="mt-2 text-sm text-blue-100 sm:text-base">
-              Government, private and accessible employment opportunities.
-            </p>
+            <div class="hidden items-center gap-2 text-sm text-blue-100 lg:flex">
+              <i data-lucide="shield-check" class="h-5 w-5"></i>
+              Free to browse. No login required.
+            </div>
           </div>
 
-          <div class="hidden items-center gap-2 text-sm text-blue-100 lg:flex">
-            <i data-lucide="shield-check" class="h-5 w-5"></i>
-            Free to browse. No login required.
+          <!-- SEARCH FORM -->
+          <form
+            id="jobSearchForm"
+            class="mt-6 grid gap-2 rounded-2xl bg-white p-2 text-slate-900 shadow-lg md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]"
+          >
+            <div class="relative">
+              <label for="jobSearch" class="sr-only">Job title or skill</label>
+
+              <i
+                data-lucide="search"
+                class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"
+              ></i>
+
+              <input
+                id="jobSearch"
+                type="search"
+                autocomplete="off"
+                placeholder="Job title, company or skill"
+                class="h-13 w-full rounded-xl bg-slate-50 pr-4 pl-12 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+              />
+            </div>
+
+            <div class="relative">
+              <label for="jobLocation" class="sr-only">Location</label>
+
+              <i
+                data-lucide="map-pin"
+                class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"
+              ></i>
+
+              <input
+                id="jobLocation"
+                type="search"
+                list="locationOptions"
+                autocomplete="off"
+                placeholder="City, state or remote"
+                class="h-13 w-full rounded-xl bg-slate-50 pr-4 pl-12 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+              />
+
+              <datalist id="locationOptions">
+                <option value="Chandigarh"></option>
+                <option value="Mohali"></option>
+                <option value="Punjab"></option>
+                <option value="Haryana"></option>
+                <option value="Delhi"></option>
+                <option value="Remote"></option>
+                <option value="All India"></option>
+              </datalist>
+            </div>
+
+            <button
+              type="submit"
+              class="flex min-h-13 items-center justify-center gap-2 rounded-xl bg-blue-700 px-7 text-sm font-bold text-white hover:bg-blue-800"
+            >
+              <i data-lucide="search" class="h-5 w-5"></i>
+              Find Jobs
+            </button>
+          </form>
+        </div>
+      </section>
+      <!-- WHATSAPP CHANNEL -->
+      <section class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <div class="shrink-0 rounded-xl bg-emerald-100 p-3">
+              <i
+                data-lucide="message-circle"
+                class="h-6 w-6 text-emerald-700"
+                aria-hidden="true"
+              ></i>
+            </div>
+
+            <div>
+              <h2 class="font-extrabold text-emerald-950">Never Miss a Job Update</h2>
+
+              <p class="mt-1 text-xs text-emerald-800 sm:text-sm">
+                Follow our WhatsApp Channel for new vacancies.
+              </p>
+            </div>
           </div>
+
+          <a
+            href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 sm:w-auto"
+          >
+            Follow WhatsApp Channel
+            <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- JOB WORKSPACE -->
+      <section class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <!-- CATEGORY TABS -->
+
+        <div id="jobTabs" role="group" aria-label="Job categories" class="flex flex-wrap gap-2">
+          <a
+            href="/jobs"
+            aria-current="page"
+            class="inline-flex min-h-11 items-center rounded-xl border border-blue-700 bg-blue-700 px-4 py-2 text-sm font-semibold text-white"
+          >
+            All Jobs
+          </a>
+
+          <a
+            href="/jobs/government"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Government
+          </a>
+
+          <a
+            href="/jobs/private"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Private
+          </a>
+
+          <a
+            href="/jobs/work-from-home"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Remote
+          </a>
+
+          <a
+            href="/jobs/internships"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Internships
+          </a>
+
+          <a
+            href="/jobs/apprenticeships"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Apprenticeships
+          </a>
+
+          <a
+            href="/jobs/part-time"
+            class="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
+          >
+            Part-Time
+          </a>
         </div>
 
-        <!-- SEARCH FORM -->
-        <form id="jobSearchForm"
-          class="mt-6 grid gap-2 rounded-2xl bg-white p-2 text-slate-900 shadow-lg md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto]">
-          <div class="relative">
-            <label for="jobSearch" class="sr-only">Job title or skill</label>
+        <!-- FILTERS -->
+        <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label for="experienceFilter" class="mb-1.5 block text-xs font-bold text-slate-600">
+                Experience
+              </label>
 
-            <i data-lucide="search"
-              class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+              <select
+                id="experienceFilter"
+                class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="">Any experience</option>
+                <option value="Fresher">Fresher</option>
+                <option value="Experienced">Experienced</option>
+              </select>
+            </div>
 
-            <input id="jobSearch" type="search" autocomplete="off" placeholder="Job title, company or skill"
-              class="h-13 w-full rounded-xl bg-slate-50 pr-4 pl-12 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+            <div>
+              <label for="workModeFilter" class="mb-1.5 block text-xs font-bold text-slate-600">
+                Work mode
+              </label>
+
+              <select
+                id="workModeFilter"
+                class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="">All work modes</option>
+                <option value="On-site">On-site</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="jobSort" class="mb-1.5 block text-xs font-bold text-slate-600">
+                Sort by
+              </label>
+
+              <select
+                id="jobSort"
+                class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600"
+              >
+                <option value="newest">Newest first</option>
+                <option value="deadline">Closing soon</option>
+                <option value="title">Job title A–Z</option>
+              </select>
+            </div>
+
+            <div class="flex items-end">
+              <button
+                id="resetJobFilters"
+                type="button"
+                class="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                Reset Filters
+              </button>
+            </div>
           </div>
 
-          <div class="relative">
-            <label for="jobLocation" class="sr-only">Location</label>
+          <label class="mt-4 flex cursor-pointer items-center gap-3 text-sm font-medium">
+            <input id="accessibilityFilter" type="checkbox" class="h-5 w-5 accent-blue-700" />
 
-            <i data-lucide="map-pin"
-              class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+            Show only jobs with confirmed accessibility support
+          </label>
+        </div>
 
-            <input id="jobLocation" type="search" list="locationOptions" autocomplete="off"
-              placeholder="City, state or remote"
-              class="h-13 w-full rounded-xl bg-slate-50 pr-4 pl-12 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+        <!-- RESULTS HEADER -->
+        <div class="my-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">Job Opportunities</h2>
 
-            <datalist id="locationOptions">
-              <option value="Chandigarh"></option>
-              <option value="Mohali"></option>
-              <option value="Punjab"></option>
-              <option value="Haryana"></option>
-              <option value="Delhi"></option>
-              <option value="Remote"></option>
-              <option value="All India"></option>
-            </datalist>
+            <p id="jobCount" aria-live="polite" class="mt-1 text-sm text-slate-500">
+              Loading opportunities...
+            </p>
           </div>
 
-          <button type="submit"
-            class="flex min-h-13 items-center justify-center gap-2 rounded-xl bg-blue-700 px-7 text-sm font-bold text-white hover:bg-blue-800">
-            <i data-lucide="search" class="h-5 w-5"></i>
-            Find Jobs
+          <a
+            href="/contact"
+            class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline"
+          >
+            <i data-lucide="plus-circle" class="h-4 w-4"></i>
+            Share a Vacancy
+          </a>
+        </div>
+
+        <!-- LOADING -->
+        <div
+          id="jobLoading"
+          role="status"
+          class="rounded-2xl border border-slate-200 bg-white p-12 text-center"
+        >
+          <div
+            class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-700 motion-reduce:animate-none"
+          ></div>
+
+          <p class="mt-4 text-sm font-semibold text-slate-600">Loading jobs...</p>
+        </div>
+
+        <!-- ERROR -->
+        <div
+          id="jobError"
+          role="alert"
+          class="hidden rounded-2xl border border-red-200 bg-red-50 p-8 text-center"
+        >
+          <i data-lucide="wifi-off" class="mx-auto h-10 w-10 text-red-600"></i>
+
+          <h2 class="mt-4 text-xl font-extrabold">Unable to load jobs</h2>
+
+          <p class="mt-2 text-sm text-slate-600">Please check your connection and try again.</p>
+
+          <button
+            id="retryJobs"
+            type="button"
+            class="mt-5 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white"
+          >
+            Try Again
           </button>
-        </form>
-      </div>
-    </section>
-    <!-- WHATSAPP CHANNEL -->
-    <section class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-      <div
-        class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        </div>
 
-        <div class="flex min-w-0 items-center gap-3">
-          <div class="shrink-0 rounded-xl bg-emerald-100 p-3">
-            <i data-lucide="message-circle" class="h-6 w-6 text-emerald-700" aria-hidden="true"></i>
+        <!-- EMPTY STATE -->
+        <div
+          id="jobEmpty"
+          class="hidden rounded-3xl border border-slate-200 bg-white px-5 py-12 text-center sm:py-16"
+        >
+          <div
+            class="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-blue-50 text-blue-700"
+          >
+            <i data-lucide="briefcase-business" class="h-12 w-12"></i>
           </div>
 
-          <div>
-            <h2 class="font-extrabold text-emerald-950">
-              Never Miss a Job Update
-            </h2>
+          <h2 id="emptyTitle" class="mt-6 text-2xl font-extrabold">New opportunities are coming</h2>
 
-            <p class="mt-1 text-xs text-emerald-800 sm:text-sm">
-              Follow our WhatsApp Channel for new vacancies.
-            </p>
+          <p id="emptyMessage" class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+            Please check back for new employment opportunities.
+          </p>
+
+          <button
+            id="emptyReset"
+            type="button"
+            class="mt-5 hidden rounded-xl border border-slate-300 px-6 py-3 text-sm font-bold hover:bg-slate-100"
+          >
+            Clear Filters
+          </button>
+
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <a
+              href="/register"
+              class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
+            >
+              Register for Free
+            </a>
+
+            <a
+              href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800"
+            >
+              Get Job Updates
+            </a>
           </div>
         </div>
 
-        <a href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K" target="_blank" rel="noopener noreferrer"
-          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-800 sm:w-auto">
-          Follow WhatsApp Channel
-          <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
-        </a>
+        <!-- RESPONSIVE JOB GRID -->
+        <div id="jobWorkspace" class="hidden">
+          <div
+            id="jobList"
+            class="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          ></div>
 
-      </div>
-    </section>
-
-    <!-- JOB WORKSPACE -->
-    <section class="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-      <!-- CATEGORY TABS -->
-      <div id="jobTabs" role="group" aria-label="Job categories" class="flex flex-wrap gap-2"></div>
-
-      <!-- FILTERS -->
-      <div class="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label for="experienceFilter" class="mb-1.5 block text-xs font-bold text-slate-600">
-              Experience
-            </label>
-
-            <select id="experienceFilter"
-              class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600">
-              <option value="">Any experience</option>
-              <option value="Fresher">Fresher</option>
-              <option value="Experienced">Experienced</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="workModeFilter" class="mb-1.5 block text-xs font-bold text-slate-600">
-              Work mode
-            </label>
-
-            <select id="workModeFilter"
-              class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600">
-              <option value="">All work modes</option>
-              <option value="On-site">On-site</option>
-              <option value="Remote">Remote</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="jobSort" class="mb-1.5 block text-xs font-bold text-slate-600">
-              Sort by
-            </label>
-
-            <select id="jobSort"
-              class="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-blue-600">
-              <option value="newest">Newest first</option>
-              <option value="deadline">Closing soon</option>
-              <option value="title">Job title A–Z</option>
-            </select>
-          </div>
-
-          <div class="flex items-end">
-            <button id="resetJobFilters" type="button"
-              class="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-100">
-              <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
-              Reset Filters
+          <!-- PAGINATION -->
+          <div class="flex justify-center">
+            <button
+              id="loadMoreJobs"
+              type="button"
+              class="hidden min-h-12 w-full rounded-xl border border-slate-300 bg-white px-8 py-3 text-sm font-bold text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700 sm:w-auto"
+            >
+              Load More Jobs
             </button>
           </div>
         </div>
 
-        <label class="mt-4 flex cursor-pointer items-center gap-3 text-sm font-medium">
-          <input id="accessibilityFilter" type="checkbox" class="h-5 w-5 accent-blue-700" />
-
-          Show only jobs with confirmed accessibility support
-        </label>
-      </div>
-
-      <!-- RESULTS HEADER -->
-      <div class="my-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl font-extrabold">Job Opportunities</h2>
-
-          <p id="jobCount" aria-live="polite" class="mt-1 text-sm text-slate-500">
-            Loading opportunities...
+        <noscript>
+          <p class="rounded-xl bg-amber-50 p-5 text-sm text-amber-900">
+            Please enable JavaScript to browse job opportunities.
           </p>
+        </noscript>
+      </section>
+
+      <!-- SAFETY NOTICE -->
+      <section class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+        <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <i data-lucide="shield-alert" class="mt-0.5 h-6 w-6 shrink-0 text-amber-700"></i>
+
+          <div>
+            <h2 class="text-sm font-extrabold text-amber-950">Stay safe while applying</h2>
+
+            <p class="mt-1 text-sm leading-relaxed text-amber-900">
+              DeafJobs registration is free. Never pay an unknown recruiter to guarantee employment.
+              Check official application requirements and protect your personal information.
+            </p>
+          </div>
         </div>
+      </section>
 
-        <a href="contact.html" class="inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline">
-          <i data-lucide="plus-circle" class="h-4 w-4"></i>
-          Share a Vacancy
-        </a>
-      </div>
-
-      <!-- LOADING -->
-      <div id="jobLoading" role="status" class="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+      <!-- EMPLOYER CTA -->
+      <section class="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <div
-          class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-700 motion-reduce:animate-none">
-        </div>
+          class="flex flex-col items-start justify-between gap-5 rounded-2xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center"
+        >
+          <div>
+            <h2 class="text-xl font-extrabold">Hiring Deaf professionals?</h2>
 
-        <p class="mt-4 text-sm font-semibold text-slate-600">Loading jobs...</p>
-      </div>
+            <p class="mt-2 text-sm text-slate-300">
+              Share your vacancy with DeafJobs.in and support inclusive employment.
+            </p>
+          </div>
 
-      <!-- ERROR -->
-      <div id="jobError" role="alert" class="hidden rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
-        <i data-lucide="wifi-off" class="mx-auto h-10 w-10 text-red-600"></i>
-
-        <h2 class="mt-4 text-xl font-extrabold">Unable to load jobs</h2>
-
-        <p class="mt-2 text-sm text-slate-600">Please check your connection and try again.</p>
-
-        <button id="retryJobs" type="button" class="mt-5 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white">
-          Try Again
-        </button>
-      </div>
-
-      <!-- EMPTY STATE -->
-      <div id="jobEmpty" class="hidden rounded-3xl border border-slate-200 bg-white px-5 py-12 text-center sm:py-16">
-        <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl bg-blue-50 text-blue-700">
-          <i data-lucide="briefcase-business" class="h-12 w-12"></i>
-        </div>
-
-        <h2 id="emptyTitle" class="mt-6 text-2xl font-extrabold">New opportunities are coming</h2>
-
-        <p id="emptyMessage" class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">
-          Please check back for new employment opportunities.
-        </p>
-
-        <button id="emptyReset" type="button"
-          class="mt-5 hidden rounded-xl border border-slate-300 px-6 py-3 text-sm font-bold hover:bg-slate-100">
-          Clear Filters
-        </button>
-
-        <div class="mt-6 flex flex-wrap justify-center gap-3">
-          <a href="register.html"
-            class="rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800">
-            Register for Free
-          </a>
-
-          <a href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K" target="_blank" rel="noopener noreferrer"
-            class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-800">
-            Get Job Updates
+          <a
+            href="/contact"
+            class="shrink-0 rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-blue-50"
+          >
+            Contact Our Team
           </a>
         </div>
-      </div>
+      </section>
+    </main>
 
-      <!-- DESKTOP SPLIT VIEW -->
-      <div id="jobWorkspace"
-        class="hidden items-start gap-5 lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[420px_minmax(0,1fr)]">
-        <!-- LEFT JOB LIST -->
-        <div class="min-w-0">
-          <div id="jobList" class="space-y-3 lg:max-h-[72dvh] lg:overflow-y-auto lg:pr-2"></div>
-
-          <button id="loadMoreJobs" type="button"
-            class="mt-4 hidden w-full rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold hover:bg-slate-100">
-            Load More Jobs
-          </button>
-        </div>
-
-        <!-- RIGHT JOB DETAILS -->
-        <aside class="hidden min-w-0 lg:block">
-          <div id="jobPreview" class="max-h-[78dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white"></div>
-        </aside>
-      </div>
-
-      <noscript>
-        <p class="rounded-xl bg-amber-50 p-5 text-sm text-amber-900">
-          Please enable JavaScript to browse job opportunities.
-        </p>
-      </noscript>
-    </section>
-
-    <!-- SAFETY NOTICE -->
-    <section class="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-      <div class="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-        <i data-lucide="shield-alert" class="mt-0.5 h-6 w-6 shrink-0 text-amber-700"></i>
-
-        <div>
-          <h2 class="text-sm font-extrabold text-amber-950">Stay safe while applying</h2>
-
-          <p class="mt-1 text-sm leading-relaxed text-amber-900">
-            DeafJobs registration is free. Never pay an unknown recruiter to guarantee employment.
-            Check official application requirements and protect your personal information.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- EMPLOYER CTA -->
-    <section class="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-200 bg-white">
       <div
-        class="flex flex-col items-start justify-between gap-5 rounded-2xl bg-slate-900 p-6 text-white sm:flex-row sm:items-center">
-        <div>
-          <h2 class="text-xl font-extrabold">Hiring Deaf professionals?</h2>
+        class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 sm:flex-row lg:px-8"
+      >
+        <p class="text-xs text-slate-500">&copy; <span id="year">2026</span> DeafJobs.in</p>
 
-          <p class="mt-2 text-sm text-slate-300">
-            Share your vacancy with DeafJobs.in and support inclusive employment.
-          </p>
-        </div>
+        <nav
+          aria-label="Footer navigation"
+          class="flex flex-wrap justify-center gap-5 text-xs font-medium text-slate-600"
+        >
+          <a href="/blog" class="hover:text-blue-700">Blog</a>
+          <a href="/privacy" class="hover:text-blue-700">Privacy</a>
+          <a href="/terms" class="hover:text-blue-700">Terms</a>
+          <a href="/contact" class="hover:text-blue-700">Contact</a>
 
-        <a href="contact.html"
-          class="shrink-0 rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 hover:bg-blue-50">
-          Contact Our Team
-        </a>
+          <a
+            href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline"
+          >
+            <i data-lucide="message-circle" class="h-4 w-4" aria-hidden="true"></i>
+            WhatsApp Channel
+          </a>
+        </nav>
       </div>
-    </section>
-  </main>
+    </footer>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-6 sm:flex-row lg:px-8">
-      <p class="text-xs text-slate-500">&copy; <span id="year">2026</span> DeafJobs.in</p>
-
-      <nav aria-label="Footer navigation"
-        class="flex flex-wrap justify-center gap-5 text-xs font-medium text-slate-600">
-        <a href="blog.html" class="hover:text-blue-700">Blog</a>
-        <a href="privacy.html" class="hover:text-blue-700">Privacy</a>
-        <a href="terms.html" class="hover:text-blue-700">Terms</a>
-        <a href="contact.html" class="hover:text-blue-700">Contact</a>
-
-        <a href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 font-semibold text-emerald-700 hover:underline">
-          <i data-lucide="message-circle" class="h-4 w-4" aria-hidden="true"></i>
-          WhatsApp Channel
-        </a>
-      </nav>
-    </div>
-  </footer>
-
-  <button id="backToTop" type="button" aria-label="Back to top"
-    class="fixed right-5 bottom-5 z-30 hidden h-12 w-12 rounded-xl bg-blue-700 text-white shadow-lg">
-    <i data-lucide="arrow-up" class="mx-auto h-6 w-6"></i>
-  </button>
-</body>
-
+    <button
+      id="backToTop"
+      type="button"
+      aria-label="Back to top"
+      class="fixed right-5 bottom-5 z-30 hidden h-12 w-12 rounded-xl bg-blue-700 text-white shadow-lg"
+    >
+      <i data-lucide="arrow-up" class="mx-auto h-6 w-6"></i>
+    </button>
+  </body>
 </html>

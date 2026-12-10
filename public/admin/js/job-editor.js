@@ -31,6 +31,18 @@ import {
 const $ = (id) => document.getElementById(id);
 
 const SEO_AUTOMATION_URL = "https://deafjobs-seo-automation.deafinjobs.workers.dev/publish";
+// ==========================================
+// RESERVED SEO CATEGORY SLUGS
+// ==========================================
+
+const RESERVED_JOB_SLUGS = new Set([
+  "government",
+  "private",
+  "work-from-home",
+  "internships",
+  "apprenticeships",
+  "part-time",
+]);
 
 async function requestSeoDeployment() {
   if (location.origin !== "https://deafjobs.in") {
@@ -2312,7 +2324,14 @@ function generateJobSlug(title) {
     .slice(0, 100)
     .replace(/-+$/g, "");
 
-  return slug.length >= 3 ? slug : "job-opportunity";
+  const normalized = slug.length >= 3 ? slug : "job-opportunity";
+
+  // Protect permanent SEO category routes.
+  if (RESERVED_JOB_SLUGS.has(normalized)) {
+    return `${normalized}-job`;
+  }
+
+  return normalized;
 }
 
 async function saveJobWithSlug(payload) {
@@ -2335,6 +2354,9 @@ async function saveJobWithSlug(payload) {
       let available = false;
 
       for (let attempt = 0; attempt < 20; attempt++) {
+        if (RESERVED_JOB_SLUGS.has(candidate)) {
+          continue;
+        }
         const candidate = attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`;
 
         const reservation = doc(db, "job_slugs", candidate);

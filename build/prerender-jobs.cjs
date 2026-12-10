@@ -13,6 +13,14 @@ const CONFIG = Object.freeze({
 });
 
 const MARKER = "<!-- DEAFJOBS GENERATED JOB PAGE -->";
+const RESERVED_SLUGS = new Set([
+  "government",
+  "private",
+  "work-from-home",
+  "internships",
+  "apprenticeships",
+  "part-time",
+]);
 
 async function fetchText(url) {
   const token = process.env.SEO_BUILD_TOKEN;
@@ -61,7 +69,13 @@ function extractSlugs(xml) {
     const result = url.pathname.match(/^\/jobs\/([a-z0-9]+(?:-[a-z0-9]+)*)$/);
 
     if (result && result[1].length >= 3 && result[1].length <= 120) {
-      slugs.add(result[1]);
+      const slug = result[1];
+
+      if (RESERVED_SLUGS.has(slug)) {
+        throw new Error(`Reserved job slug conflict: ${slug}`);
+      }
+
+      slugs.add(slug);
     }
   }
 

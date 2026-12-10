@@ -10,6 +10,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const portal = window.DeafJobsPortal;
 
   const PAGE_SIZE = 12;
+  // ==========================================
+  // SEO CATEGORY URL ROUTING
+  // ==========================================
+
+  const CATEGORY_ROUTES = Object.freeze({
+    "/jobs/government": "government",
+    "/jobs/private": "private",
+    "/jobs/work-from-home": "remote",
+    "/jobs/internships": "internship",
+    "/jobs/apprenticeships": "apprenticeship",
+    "/jobs/part-time": "part-time",
+  });
+
+  function getRequestedTab() {
+    const pathname = window.location.pathname.replace(/\.html$/i, "").replace(/\/+$/, "");
+
+    if (Object.hasOwn(CATEGORY_ROUTES, pathname)) {
+      return CATEGORY_ROUTES[pathname];
+    }
+
+    const params = new URLSearchParams(window.location.search);
+
+    const requestedTab = params.get("type");
+
+    return tabs.some((tab) => tab.id === requestedTab) ? requestedTab : "all";
+  }
 
   const elements = {
     form: document.getElementById("jobSearchForm"),
@@ -31,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
     emptyReset: document.getElementById("emptyReset"),
     workspace: document.getElementById("jobWorkspace"),
     list,
-    preview: document.getElementById("jobPreview"),
     more: document.getElementById("loadMoreJobs"),
   };
 
@@ -84,14 +109,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const state = {
     jobs: [],
-    tab: "all",
+    tab: getRequestedTab(),
     search: "",
     location: "",
     experience: "",
     workMode: "",
     sort: "newest",
     accessibility: false,
-    selected: null,
     visible: PAGE_SIZE,
     loading: false,
     ready: false,
@@ -133,46 +157,69 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // ==========================================
+  // SEO CATEGORY NAVIGATION v2.0
+  // ==========================================
+
   function renderTabs() {
     elements.tabs.replaceChildren();
+
+    const categoryUrls = {
+      all: "/jobs",
+      government: "/jobs/government",
+      private: "/jobs/private",
+      remote: "/jobs/work-from-home",
+      internship: "/jobs/internships",
+      apprenticeship: "/jobs/apprenticeships",
+      "part-time": "/jobs/part-time",
+    };
 
     tabs.forEach((tab) => {
       const active = state.tab === tab.id;
 
       const count = state.jobs.filter((job) => matchesTab(job, tab.id)).length;
 
-      const button = portal.element(
-        "button",
-        `inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold sm:px-4 ${
+      const isSaved = tab.id === "saved";
+
+      const control = portal.element(
+        isSaved ? "button" : "a",
+        `inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition sm:px-4 ${
           active
             ? "border-blue-700 bg-blue-700 text-white"
             : "border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-700"
         }`,
       );
 
-      button.type = "button";
+      control.dataset.tab = tab.id;
 
-      button.setAttribute("aria-pressed", String(active));
+      if (isSaved) {
+        control.type = "button";
 
-      button.dataset.tab = tab.id;
+        control.setAttribute("aria-pressed", String(active));
 
-      button.append(
+        control.addEventListener("click", () => {
+          state.tab = "saved";
+          state.visible = PAGE_SIZE;
+
+          renderTabs();
+          renderJobs();
+
+          elements.tabs.querySelector('[data-tab="saved"]')?.focus();
+        });
+      } else {
+        control.href = categoryUrls[tab.id];
+
+        if (active) {
+          control.setAttribute("aria-current", "page");
+        }
+      }
+
+      control.append(
         portal.icon(tab.icon, "h-4 w-4"),
-        portal.element("span", "", `${tab.label} (${count})`),
+        portal.element("span", "", state.ready ? `${tab.label} (${count})` : tab.label),
       );
 
-      button.addEventListener("click", () => {
-        state.tab = tab.id;
-        state.visible = PAGE_SIZE;
-        state.selected = null;
-
-        renderTabs();
-        renderJobs();
-
-        elements.tabs.querySelector(`[data-tab="${tab.id}"]`)?.focus();
-      });
-
-      elements.tabs.append(button);
+      elements.tabs.append(control);
     });
 
     portal.refreshIcons();
@@ -236,44 +283,51 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   }
 
-  function selectJob(slug) {
-    state.selected = slug;
-
-    renderJobs();
-
-    elements.preview.scrollTop = 0;
-
-    const selected = elements.list.querySelector('a[aria-current="true"]');
-
-    selected?.focus({ preventScroll: true });
-  }
-
   function handleSave() {
     renderTabs();
     renderJobs();
   }
 
   function renderEmpty() {
-    if (state.tab === "saved") {
-      elements.emptyTitle.textContent = "No saved jobs found";
+    const hasFilters = Boolean(
+      state.search.trim() ||
+      state.location.trim() ||
+      state.experience ||
+      state.workMode ||
+      state.accessibility,
+    );
+
+    const category = tabs.find((tab) => tab.id === state.tab);
+
+    if (state.tab === "saved" && !hasFilters) {
+      elements.emptyTitle.textContent = "No saved jobs yet";
 
       elements.emptyMessage.textContent =
-        "Use the bookmark button to save opportunities on this device.";
-    } else if (!state.jobs.length) {
+        "Use the bookmark button to save job opportunities on this device.";
+    } else if (hasFilters) {
+      elements.emptyTitle.textContent = "No matching jobs";
+
+      elements.emptyMessage.textContent = "Try another keyword or location, or clear your filters.";
+    } else if (state.tab !== "all") {
+      elements.emptyTitle.textContent = `No ${category?.label || "matching"} vacancies right now`;
+
+      elements.emptyMessage.textContent =
+        "New opportunities may become available soon. Browse all jobs or follow our WhatsApp Channel for updates.";
+    } else {
       elements.emptyTitle.textContent = "New opportunities are coming";
 
       elements.emptyMessage.textContent =
-        "There are no active vacancies right now. Register for free and follow our WhatsApp Channel for future job updates.";
-    } else {
-      elements.emptyTitle.textContent = "No matching jobs";
-
-      elements.emptyMessage.textContent = "Try a different keyword, location or filter.";
+        "There are no active vacancies right now. Please check back for new job opportunities.";
     }
 
-    portal.show(elements.emptyReset, state.jobs.length > 0);
-
+    portal.show(elements.emptyReset, hasFilters);
     portal.show(elements.empty, true);
   }
+
+  // ==========================================
+  // RESPONSIVE JOB GRID v3.0
+  // DIRECT JOB PAGE NAVIGATION
+  // ==========================================
 
   function renderJobs() {
     if (!state.ready) return;
@@ -285,45 +339,28 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.list.replaceChildren();
 
     portal.show(elements.empty, false);
-
     portal.show(elements.workspace, filtered.length > 0);
-
-    elements.workspace.classList.toggle("grid", filtered.length > 0);
+    portal.show(elements.more, false);
 
     if (!filtered.length) {
-      state.selected = null;
-
-      elements.preview.replaceChildren();
-
       renderEmpty();
-
       portal.refreshIcons();
-
       return;
     }
 
     const visibleJobs = filtered.slice(0, state.visible);
 
-    if (!visibleJobs.some((job) => job.id === state.selected)) {
-      state.selected = visibleJobs[0].id;
-    }
+    const fragment = document.createDocumentFragment();
 
     visibleJobs.forEach((job) => {
-      const card = portal.createJobCard(job, job.id === state.selected, selectJob, handleSave);
+      const card = portal.createJobCard(job, false, null, handleSave);
 
-      elements.list.append(card);
+      fragment.append(card);
     });
 
+    elements.list.append(fragment);
+
     portal.show(elements.more, filtered.length > state.visible);
-
-    const selected = filtered.find((job) => job.id === state.selected);
-
-    if (selected) {
-      portal.renderJobDetails(elements.preview, selected, {
-        standalone: false,
-        onSave: handleSave,
-      });
-    }
 
     portal.refreshIcons();
   }
@@ -337,7 +374,6 @@ document.addEventListener("DOMContentLoaded", () => {
     state.accessibility = elements.accessibility.checked;
 
     state.visible = PAGE_SIZE;
-    state.selected = null;
 
     renderJobs();
   }
@@ -350,7 +386,6 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.sort.value = "newest";
     elements.accessibility.checked = false;
 
-    state.tab = "all";
 
     renderTabs();
 
@@ -368,8 +403,6 @@ document.addEventListener("DOMContentLoaded", () => {
     portal.show(elements.empty, false);
     portal.show(elements.workspace, false);
 
-    elements.workspace.classList.remove("grid");
-
     elements.count.textContent = "Loading opportunities...";
 
     try {
@@ -378,14 +411,6 @@ document.addEventListener("DOMContentLoaded", () => {
       state.jobs = jobs.filter((job) => !portal.isExpired(job));
 
       state.ready = true;
-
-      const params = new URLSearchParams(window.location.search);
-
-      const requestedTab = params.get("type");
-
-      if (tabs.some((tab) => tab.id === requestedTab)) {
-        state.tab = requestedTab;
-      }
 
       renderTabs();
 
