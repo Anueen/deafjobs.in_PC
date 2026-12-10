@@ -3,7 +3,7 @@
 // CONTACT API WORKER
 //
 // File: workers/contact-worker.js
-// Version: 2.1.2
+// Version: 2.1.3
 // Stage: 9H.5.6
 // Environment: Build-pinned development or production
 //
@@ -24,7 +24,7 @@ const PRODUCTION = BUILD_ENV === "production";
 
 // ==================================================
 // ZOHO MAIL CONFIGURATION
-// VERSION 2.1.2
+// VERSION 2.1.3
 // ==================================================
 
 const ZOHO = Object.freeze({
@@ -43,15 +43,15 @@ const ZOHO = Object.freeze({
     "Share a Job Vacancy": "hire@deafjobs.in",
 
     "Website Issue": "contact@deafjobs.in",
-    "Feedback": "contact@deafjobs.in",
-    "Other": "contact@deafjobs.in",
+    Feedback: "contact@deafjobs.in",
+    Other: "contact@deafjobs.in",
   }),
 });
 
 const CONFIG = Object.freeze({
   service: "deafjobs-contact-api",
 
-  version: "2.1.2",
+  version: "2.1.3",
 
   environment: BUILD_ENV,
 
@@ -64,7 +64,11 @@ const CONFIG = Object.freeze({
 
   authTimeoutMs: 15000,
 
-  allowedOrigins: Object.freeze(PRODUCTION ? ["https://deafjobs.in", "https://www.deafjobs.in"] : ["http://127.0.0.1:5500", "http://localhost:5500"]),
+  allowedOrigins: Object.freeze(
+    PRODUCTION
+      ? ["https://deafjobs.in", "https://www.deafjobs.in"]
+      : ["http://127.0.0.1:5500", "http://localhost:5500"],
+  ),
 
   routes: Object.freeze({
     health: "/health",
@@ -215,7 +219,7 @@ function isConfigured(env) {
     env.CONTACT_COLLECTION === CONFIG.collection &&
     (PRODUCTION
       ? env.CONTACT_AUTH_TEST_ENABLED === "false" &&
-      ["true", "false"].includes(env.PRODUCTION_WRITES_ENABLED)
+        ["true", "false"].includes(env.PRODUCTION_WRITES_ENABLED)
       : env.PRODUCTION_WRITES_ENABLED === "false") &&
     validSwitches &&
     !conflictingSwitches
@@ -321,8 +325,7 @@ function handleHealth(env, origin) {
 
       zohoEmailEnabled: isZohoEmailEnabled(env),
 
-      zohoProductionEmailEnabled:
-        PRODUCTION && isZohoEmailEnabled(env),
+      zohoProductionEmailEnabled: PRODUCTION && isZohoEmailEnabled(env),
       productionWritesEnabled: PRODUCTION && isSubmissionEnabled(env),
 
       allMutationSwitchesDisabled:
@@ -920,30 +923,26 @@ function isZohoEmailEnabled(env) {
 async function zohoRequest(url, options) {
   const controller = new AbortController();
 
-  const stage = url === ZOHO.tokenEndpoint
-    ? "ZOHO_TOKEN"
-    : "ZOHO_MAIL";
+  const stage = url === ZOHO.tokenEndpoint ? "ZOHO_TOKEN" : "ZOHO_MAIL";
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    ZOHO.timeoutMs,
-  );
+  const timeout = setTimeout(() => controller.abort(), ZOHO.timeoutMs);
 
   try {
     const response = await fetch(url, {
       ...options,
       signal: controller.signal,
-      redirect: "error",
+      redirect: "manual",
     });
 
+    if (response.status >= 300 && response.status < 400) {
+      throw new Error(`${stage}_REDIRECT_BLOCKED`);
+    }
     if (!response.ok) {
       if (response.status === 401) {
         zohoTokenCache = null;
       }
 
-      throw new Error(
-        `${stage}_HTTP_${response.status}`,
-      );
+      throw new Error(`${stage}_HTTP_${response.status}`);
     }
 
     let data;
@@ -964,15 +963,12 @@ async function zohoRequest(url, options) {
         "access_denied",
       ];
 
-      const code = allowedErrors.includes(data.error)
-        ? data.error.toUpperCase()
-        : "API_ERROR";
+      const code = allowedErrors.includes(data.error) ? data.error.toUpperCase() : "API_ERROR";
 
       throw new Error(`${stage}_${code}`);
     }
 
     return data;
-
   } catch (error) {
     if (controller.signal.aborted) {
       throw new Error(`${stage}_TIMEOUT`);
@@ -980,15 +976,16 @@ async function zohoRequest(url, options) {
 
     if (
       typeof error?.message === "string" &&
-      /^ZOHO_(TOKEN|MAIL)_[A-Z0-9_]+$/.test(
-        error.message,
-      )
+      /^ZOHO_(TOKEN|MAIL)_[A-Z0-9_]+$/.test(error.message)
     ) {
       throw error;
     }
 
-    throw new Error(`${stage}_NETWORK_FAILED`);
+    if (error?.name === "TypeError") {
+      throw new Error(`${stage}_FETCH_TYPE_ERROR`);
+    }
 
+    throw new Error(`${stage}_NETWORK_FAILED`);
   } finally {
     clearTimeout(timeout);
   }
@@ -1004,37 +1001,28 @@ async function refreshZohoAccessToken(env) {
     refresh_token: env.ZOHO_REFRESH_TOKEN,
   });
 
-  const result = await zohoRequest(
-    ZOHO.tokenEndpoint,
-    {
-      method: "POST",
+  const result = await zohoRequest(ZOHO.tokenEndpoint, {
+    method: "POST",
 
-      headers: {
-        "Content-Type":
-          "application/x-www-form-urlencoded",
-        Accept: "application/json",
-        "Cache-Control": "no-store",
-      },
-
-      body: body.toString(),
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json",
+      "Cache-Control": "no-store",
     },
-  );
+
+    body: body.toString(),
+  });
 
   const expiresIn = Number(result?.expires_in);
 
-  if (
-    !hasText(result?.access_token) ||
-    !Number.isFinite(expiresIn) ||
-    expiresIn <= 60
-  ) {
+  if (!hasText(result?.access_token) || !Number.isFinite(expiresIn) || expiresIn <= 60) {
     throw new Error("ZOHO_TOKEN_REFRESH_FAILED");
   }
 
   zohoTokenCache = {
     accessToken: result.access_token,
 
-    expiresAt:
-      Date.now() + expiresIn * 1000,
+    expiresAt: Date.now() + expiresIn * 1000,
   };
 
   return zohoTokenCache.accessToken;
@@ -1044,11 +1032,7 @@ async function refreshZohoAccessToken(env) {
 // Concurrent requests share one token refresh.
 
 async function getZohoAccessToken(env) {
-  if (
-    zohoTokenCache &&
-    zohoTokenCache.expiresAt >
-    Date.now() + ZOHO.tokenBufferMs
-  ) {
+  if (zohoTokenCache && zohoTokenCache.expiresAt > Date.now() + ZOHO.tokenBufferMs) {
     return zohoTokenCache.accessToken;
   }
 
@@ -1058,14 +1042,11 @@ async function getZohoAccessToken(env) {
 // Build a professional plain-text notification.
 
 function buildContactEmail(contactData, result) {
-  const submittedAt = new Intl.DateTimeFormat(
-    "en-IN",
-    {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: "Asia/Kolkata",
-    },
-  ).format(new Date(result.commitTime));
+  const submittedAt = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(result.commitTime));
 
   return [
     "DEAFJOBS.IN",
@@ -1113,20 +1094,13 @@ async function sendContactEmail(env, contactData, result) {
 
   const recipient = ZOHO.routing[data.subject];
 
-  if (
-    ![
-      "contact@deafjobs.in",
-      "hire@deafjobs.in",
-      "support@deafjobs.in",
-    ].includes(recipient)
-  ) {
+  if (!["contact@deafjobs.in", "hire@deafjobs.in", "support@deafjobs.in"].includes(recipient)) {
     throw new Error("ZOHO_INVALID_RECIPIENT");
   }
 
   const accessToken = await getZohoAccessToken(env);
 
-  const url =
-    `${ZOHO.mailEndpoint}/${env.ZOHO_ACCOUNT_ID}/messages`;
+  const url = `${ZOHO.mailEndpoint}/${env.ZOHO_ACCOUNT_ID}/messages`;
 
   const response = await zohoRequest(url, {
     method: "POST",
@@ -1157,17 +1131,9 @@ async function sendContactEmail(env, contactData, result) {
 // Notification failure must never invalidate
 // a successfully stored contact submission.
 
-async function notifyContactSafely(
-  env,
-  contactData,
-  result,
-) {
+async function notifyContactSafely(env, contactData, result) {
   try {
-    const notification = await sendContactEmail(
-      env,
-      contactData,
-      result,
-    );
+    const notification = await sendContactEmail(env, contactData, result);
 
     console.info("CONTACT_EMAIL_RESULT", {
       messageId: result.messageId,
@@ -1175,14 +1141,10 @@ async function notifyContactSafely(
     });
 
     return notification;
-
   } catch (error) {
     const code = String(error?.message || "");
 
-    const diagnosticCode =
-      /^ZOHO_[A-Z0-9_]{1,80}$/.test(code)
-        ? code
-        : "ZOHO_UNKNOWN_ERROR";
+    const diagnosticCode = /^ZOHO_[A-Z0-9_]{1,80}$/.test(code) ? code : "ZOHO_UNKNOWN_ERROR";
 
     console.warn("CONTACT_EMAIL_UNCONFIRMED", {
       messageId: result.messageId,
@@ -1308,29 +1270,17 @@ async function handleContactSubmission(request, env, origin, ctx) {
   // Write only to the build-pinned collection.
 
   try {
-    const result = await createContactMessage(
-      env,
-      backend,
-      validation.data,
-      "contact-submission",
-    );
+    const result = await createContactMessage(env, backend, validation.data, "contact-submission");
 
     try {
       if (isZohoEmailEnabled(env)) {
-        ctx.waitUntil(
-          notifyContactSafely(
-            env,
-            validation.data,
-            result,
-          ),
-        );
+        ctx.waitUntil(notifyContactSafely(env, validation.data, result));
       }
     } catch {
       console.warn("CONTACT_EMAIL_SCHEDULING_FAILED", {
         messageId: result.messageId,
       });
     }
-
 
     return jsonResponse(
       {
@@ -1508,7 +1458,7 @@ async function readContactJson(request) {
 
   const timeout = setTimeout(() => {
     timedOut = true;
-    reader.cancel().catch(() => { });
+    reader.cancel().catch(() => {});
   }, 15000);
 
   try {
@@ -1516,7 +1466,7 @@ async function readContactJson(request) {
       const { done, value } = await reader.read();
 
       if (timedOut || Date.now() >= deadline) {
-        reader.cancel().catch(() => { });
+        reader.cancel().catch(() => {});
         return { status: 408, code: "REQUEST_TIMEOUT" };
       }
 
@@ -1525,7 +1475,7 @@ async function readContactJson(request) {
       total += value.byteLength;
 
       if (total > CONTACT_VALIDATION.maxBodyBytes) {
-        reader.cancel().catch(() => { });
+        reader.cancel().catch(() => {});
         return { status: 413, code: "BODY_TOO_LARGE" };
       }
 
@@ -1539,7 +1489,7 @@ async function readContactJson(request) {
       data: JSON.parse(text),
     };
   } catch {
-    reader.cancel().catch(() => { });
+    reader.cancel().catch(() => {});
 
     return timedOut
       ? { status: 408, code: "REQUEST_TIMEOUT" }
@@ -1549,7 +1499,6 @@ async function readContactJson(request) {
     reader.releaseLock();
   }
 }
-
 
 // Development validation only.
 // Never authenticates, stores or sends submitted data.
@@ -1666,12 +1615,12 @@ async function createTestContactMessage(env, backend) {
 
 async function createContactMessage(env, backend, contactData, mode) {
   const internalTestAllowed =
-    !PRODUCTION && mode === "internal-test" &&
+    !PRODUCTION &&
+    mode === "internal-test" &&
     env.CONTACT_AUTH_TEST_ENABLED === "true" &&
     env.CONTACT_SUBMISSIONS_ENABLED === "false";
 
-  const submissionAllowed =
-    mode === "contact-submission" && isSubmissionEnabled(env);
+  const submissionAllowed = mode === "contact-submission" && isSubmissionEnabled(env);
 
   if (
     !isConfigured(env) ||
@@ -1896,12 +1845,12 @@ async function handleFirestoreTest(request, env, origin) {
 
     const diagnosticCode =
       /^FIRESTORE_HTTP_[1-5][0-9]{2}$/.test(code) ||
-        [
-          "FIRESTORE_SAFETY_STOP",
-          "FIRESTORE_COMMIT_UNCONFIRMED",
-          "CONTACT_VALIDATION_FAILED",
-          "INVALID_FIRESTORE_VALUE",
-        ].includes(code)
+      [
+        "FIRESTORE_SAFETY_STOP",
+        "FIRESTORE_COMMIT_UNCONFIRMED",
+        "CONTACT_VALIDATION_FAILED",
+        "INVALID_FIRESTORE_VALUE",
+      ].includes(code)
         ? code
         : "INTEGRATION_FAILED";
 
@@ -1930,7 +1879,9 @@ const TURNSTILE = Object.freeze({
 
   action: "contact_submit",
 
-  hostnames: Object.freeze(PRODUCTION ? ["deafjobs.in", "www.deafjobs.in"] : ["localhost", "127.0.0.1"]),
+  hostnames: Object.freeze(
+    PRODUCTION ? ["deafjobs.in", "www.deafjobs.in"] : ["localhost", "127.0.0.1"],
+  ),
 
   timeoutMs: 10000,
   maxTokenLength: 2048,
@@ -2242,7 +2193,15 @@ export default {
 
       const method = request.method.toUpperCase();
 
-      if (PRODUCTION && ["/contact/validate", "/contact/turnstile-test", "/internal/firestore-test", CONFIG.routes.authTest].includes(path)) {
+      if (
+        PRODUCTION &&
+        [
+          "/contact/validate",
+          "/contact/turnstile-test",
+          "/internal/firestore-test",
+          CONFIG.routes.authTest,
+        ].includes(path)
+      ) {
         return errorResponse("NOT_FOUND", "Endpoint not found.", 404);
       }
 
@@ -2340,12 +2299,7 @@ export default {
           );
         }
 
-        return await handleContactSubmission(
-          request,
-          env,
-          origin,
-          ctx,
-        );
+        return await handleContactSubmission(request, env, origin, ctx);
       }
 
       // Unknown endpoint.
@@ -2377,5 +2331,5 @@ export default {
 
 // ==================================================
 // END OF CONTACT WORKER
-// VERSION 2.1.2
+// VERSION 2.1.3
 // ==================================================

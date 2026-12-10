@@ -1,13 +1,9 @@
-
 <!doctype html>
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
 
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <title>Free Candidate Registration | DeafJobs.in</title>
 
@@ -22,13 +18,10 @@
     <link rel="icon" type="image/png" href="img/logo.png" />
 
     <!-- Tailwind CSS v4 -->
-    <link rel="stylesheet" href="/css/tailwind.min.css">
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
 
     <!-- Lucide Icons -->
-    <script
-      src="/js/vendor/lucide.min.js"
-      defer
-    ></script>
+    <script src="/js/vendor/lucide.min.js" defer></script>
 
     <!-- Shared website JavaScript -->
     <script src="js/script.js" defer></script>
@@ -69,9 +62,13 @@
         margin: 0;
         min-height: 100dvh;
         font-family:
-          Inter, ui-sans-serif, system-ui,
-          -apple-system, BlinkMacSystemFont,
-          "Segoe UI", sans-serif;
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
         background: var(--background);
         color: var(--text);
       }
@@ -504,7 +501,6 @@
   </head>
 
   <body class="flex min-h-dvh flex-col antialiased">
-
     <!-- =========================================
          ACCESSIBILITY
     ========================================== -->
@@ -520,19 +516,11 @@
          WEBSITE HEADER
     ========================================== -->
 
-    <header
-      class="sticky top-0 z-40 border-b border-slate-200 bg-white"
-    >
-      <div
-        class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6"
-      >
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <!-- Brand -->
 
-        <a
-          href="index.html"
-          class="flex min-w-0 items-center gap-3"
-          aria-label="DeafJobs.in home"
-        >
+        <a href="/" class="flex min-w-0 items-center gap-3" aria-label="DeafJobs.in home">
           <img
             src="img/logo.webp"
             alt=""
@@ -542,15 +530,11 @@
           />
 
           <div class="min-w-0">
-            <span
-              class="block text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
-            >
+            <span class="block text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl">
               DeafJobs<span class="text-blue-700">.in</span>
             </span>
 
-            <span
-              class="hidden text-xs text-slate-600 sm:block"
-            >
+            <span class="hidden text-xs text-slate-600 sm:block">
               Equal Opportunity. Better Tomorrow.
             </span>
           </div>
@@ -558,62 +542,35 @@
 
         <!-- Desktop navigation -->
 
-        <nav
-          aria-label="Main navigation"
-          class="hidden items-center gap-7 lg:flex"
-        >
-          <a
-            href="index.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
-            Home
-          </a>
+        <nav aria-label="Main navigation" class="hidden items-center gap-7 lg:flex">
+          <a href="/" class="text-sm font-semibold text-slate-600 hover:text-blue-700"> Home </a>
 
-          <a
-            href="jobs.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
+          <a href="/jobs" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             Jobs
           </a>
 
-          <a
-            href="events.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
+          <a href="/events" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             Events
           </a>
 
-          <a
-            href="about.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
+          <a href="/about" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             About
           </a>
 
-          <a
-            href="blog.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
+          <a href="/blog" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             Blog
           </a>
 
-          <a
-            href="contact.html"
-            class="text-sm font-semibold text-slate-600 hover:text-blue-700"
-          >
+          <a href="/contact" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             Contact
           </a>
 
           <a
-            href="register.html"
+            href="/register"
             aria-current="page"
             class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-blue-700 px-5 text-sm font-bold text-white"
           >
-            <i
-              data-lucide="user-round-plus"
-              class="h-4 w-4"
-              aria-hidden="true"
-            ></i>
+            <i data-lucide="user-round-plus" class="h-4 w-4" aria-hidden="true"></i>
 
             Register
           </a>
@@ -629,11 +586,7 @@
           aria-controls="mobileMenu"
           class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 lg:hidden"
         >
-          <i
-            data-lucide="menu"
-            class="h-6 w-6"
-            aria-hidden="true"
-          ></i>
+          <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -645,32 +598,20 @@
         class="hidden border-t border-slate-200 bg-white px-4 py-4 lg:hidden"
       >
         <div class="grid gap-1">
-          <a href="index.html" class="rounded-lg p-3 hover:bg-slate-50">
-            Home
-          </a>
+          <a href="/" class="rounded-lg p-3 hover:bg-slate-50"> Home </a>
 
-          <a href="jobs.html" class="rounded-lg p-3 hover:bg-slate-50">
-            Jobs
-          </a>
+          <a href="/jobs" class="rounded-lg p-3 hover:bg-slate-50"> Jobs </a>
 
-          <a href="events.html" class="rounded-lg p-3 hover:bg-slate-50">
-            Events
-          </a>
+          <a href="/events" class="rounded-lg p-3 hover:bg-slate-50"> Events </a>
 
-          <a href="about.html" class="rounded-lg p-3 hover:bg-slate-50">
-            About
-          </a>
+          <a href="/about" class="rounded-lg p-3 hover:bg-slate-50"> About </a>
 
-          <a href="blog.html" class="rounded-lg p-3 hover:bg-slate-50">
-            Blog
-          </a>
+          <a href="/blog" class="rounded-lg p-3 hover:bg-slate-50"> Blog </a>
 
-          <a href="contact.html" class="rounded-lg p-3 hover:bg-slate-50">
-            Contact
-          </a>
+          <a href="/contact" class="rounded-lg p-3 hover:bg-slate-50"> Contact </a>
 
           <a
-            href="register.html"
+            href="/register"
             aria-current="page"
             class="rounded-lg bg-blue-50 p-3 font-bold text-blue-700"
           >
@@ -684,70 +625,46 @@
          MAIN REGISTRATION
     ========================================== -->
 
-    <main
-      id="mainContent"
-      tabindex="-1"
-      class="registration-container flex-1"
-    >
-
+    <main id="mainContent" tabindex="-1" class="registration-container flex-1">
       <!-- Desktop introduction -->
 
       <section
         id="registrationIntro"
         class="desktop-only mb-6 rounded-2xl border border-blue-100 bg-blue-50 px-7 py-6"
       >
-        <div
-          class="flex items-center justify-between gap-6"
-        >
+        <div class="flex items-center justify-between gap-6">
           <div>
-            <p
-              class="mb-2 text-xs font-bold uppercase tracking-wider text-blue-700"
-            >
+            <p class="mb-2 text-xs font-bold uppercase tracking-wider text-blue-700">
               Candidate registration
             </p>
 
-            <h1
-              class="text-3xl font-extrabold tracking-tight text-slate-900"
-            >
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">
               Find your next opportunity.
             </h1>
 
-            <p
-              class="mt-2 text-sm leading-relaxed text-slate-600"
-            >
-              Tell us about yourself. We will help you connect
-              with suitable job opportunities.
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">
+              Tell us about yourself. We will help you connect with suitable job opportunities.
             </p>
           </div>
 
           <a
-            href="contact.html"
+            href="/contact"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-blue-200 bg-white px-4 text-sm font-semibold text-blue-700 hover:bg-blue-100"
           >
-            <i
-              data-lucide="circle-help"
-              class="h-5 w-5"
-              aria-hidden="true"
-            ></i>
+            <i data-lucide="circle-help" class="h-5 w-5" aria-hidden="true"></i>
 
             Registration help
 
-            <span class="sr-only">
-              (opens in new tab)
-            </span>
+            <span class="sr-only"> (opens in new tab) </span>
           </a>
         </div>
       </section>
 
       <!-- Responsive workspace -->
 
-      <div
-        id="registrationLayout"
-        class="registration-layout"
-      >
-
+      <div id="registrationLayout" class="registration-layout">
         <!-- =====================================
              DESKTOP LEFT SIDEBAR
         ====================================== -->
@@ -757,21 +674,13 @@
           class="registration-sidebar space-y-4"
           aria-label="Registration navigation and help"
         >
-
           <!-- Progress and section navigation -->
 
           <section class="surface-card p-4">
             <div class="mb-3 flex items-center justify-between">
-              <h2 class="text-sm font-bold">
-                Your progress
-              </h2>
+              <h2 class="text-sm font-bold">Your progress</h2>
 
-              <span
-                id="desktopProgressText"
-                class="text-sm font-bold text-blue-700"
-              >
-                0%
-              </span>
+              <span id="desktopProgressText" class="text-sm font-bold text-blue-700"> 0% </span>
             </div>
 
             <div
@@ -791,11 +700,7 @@
             </div>
 
             <nav aria-label="Registration sections">
-              <ol
-                id="desktopSectionNav"
-                class="space-y-1"
-              >
-
+              <ol id="desktopSectionNav" class="space-y-1">
                 <!-- About you -->
 
                 <li>
@@ -807,32 +712,17 @@
                     disabled
                   >
                     <span class="sidebar-number">
-                      <i
-                        data-lucide="user-round"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
 
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-bold">
-                        About you
-                      </span>
+                      <span class="block text-sm font-bold"> About you </span>
 
-                      <span class="block text-xs text-slate-500">
-                        Name and contact
-                      </span>
+                      <span class="block text-xs text-slate-500"> Name and contact </span>
                     </span>
 
-                    <span
-                      data-section-status="personal"
-                      aria-label="Not completed"
-                    >
-                      <i
-                        data-lucide="circle"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                    <span data-section-status="personal" aria-label="Not completed">
+                      <i data-lucide="circle" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
                   </button>
                 </li>
@@ -847,32 +737,17 @@
                     disabled
                   >
                     <span class="sidebar-number">
-                      <i
-                        data-lucide="graduation-cap"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="graduation-cap" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
 
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-bold">
-                        Education
-                      </span>
+                      <span class="block text-sm font-bold"> Education </span>
 
-                      <span class="block text-xs text-slate-500">
-                        Your qualification
-                      </span>
+                      <span class="block text-xs text-slate-500"> Your qualification </span>
                     </span>
 
-                    <span
-                      data-section-status="education"
-                      aria-label="Not completed"
-                    >
-                      <i
-                        data-lucide="circle"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                    <span data-section-status="education" aria-label="Not completed">
+                      <i data-lucide="circle" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
                   </button>
                 </li>
@@ -887,32 +762,17 @@
                     disabled
                   >
                     <span class="sidebar-number">
-                      <i
-                        data-lucide="briefcase-business"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="briefcase-business" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
 
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-bold">
-                        Career
-                      </span>
+                      <span class="block text-sm font-bold"> Career </span>
 
-                      <span class="block text-xs text-slate-500">
-                        Job and experience
-                      </span>
+                      <span class="block text-xs text-slate-500"> Job and experience </span>
                     </span>
 
-                    <span
-                      data-section-status="career"
-                      aria-label="Not completed"
-                    >
-                      <i
-                        data-lucide="circle"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                    <span data-section-status="career" aria-label="Not completed">
+                      <i data-lucide="circle" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
                   </button>
                 </li>
@@ -927,32 +787,17 @@
                     disabled
                   >
                     <span class="sidebar-number">
-                      <i
-                        data-lucide="sparkles"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="sparkles" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
 
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-bold">
-                        Skills
-                      </span>
+                      <span class="block text-sm font-bold"> Skills </span>
 
-                      <span class="block text-xs text-slate-500">
-                        Skills and communication
-                      </span>
+                      <span class="block text-xs text-slate-500"> Skills and communication </span>
                     </span>
 
-                    <span
-                      data-section-status="skills"
-                      aria-label="Not completed"
-                    >
-                      <i
-                        data-lucide="circle"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                    <span data-section-status="skills" aria-label="Not completed">
+                      <i data-lucide="circle" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
                   </button>
                 </li>
@@ -967,32 +812,17 @@
                     disabled
                   >
                     <span class="sidebar-number">
-                      <i
-                        data-lucide="clipboard-check"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="clipboard-check" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
 
                     <span class="min-w-0 flex-1">
-                      <span class="block text-sm font-bold">
-                        Finish
-                      </span>
+                      <span class="block text-sm font-bold"> Finish </span>
 
-                      <span class="block text-xs text-slate-500">
-                        Review and register
-                      </span>
+                      <span class="block text-xs text-slate-500"> Review and register </span>
                     </span>
 
-                    <span
-                      data-section-status="finish"
-                      aria-label="Not completed"
-                    >
-                      <i
-                        data-lucide="circle"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                      ></i>
+                    <span data-section-status="finish" aria-label="Not completed">
+                      <i data-lucide="circle" class="h-4 w-4" aria-hidden="true"></i>
                     </span>
                   </button>
                 </li>
@@ -1001,18 +831,12 @@
 
             <!-- Legacy group renderer compatibility -->
 
-            <ol
-              id="desktopSteps"
-              aria-label="Registration groups"
-              hidden
-            ></ol>
+            <ol id="desktopSteps" aria-label="Registration groups" hidden></ol>
 
             <!-- Form mode selection -->
 
             <div class="mt-5 border-t border-slate-200 pt-4">
-              <h3 class="mb-3 text-sm font-bold">
-                Choose your form style
-              </h3>
+              <h3 class="mb-3 text-sm font-bold">Choose your form style</h3>
 
               <div class="space-y-2">
                 <button
@@ -1022,11 +846,7 @@
                   class="mode-button"
                   disabled
                 >
-                  <i
-                    data-lucide="layout-list"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="layout-list" class="h-4 w-4" aria-hidden="true"></i>
 
                   Full registration form
                 </button>
@@ -1038,11 +858,7 @@
                   class="mode-button"
                   disabled
                 >
-                  <i
-                    data-lucide="list-checks"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="list-checks" class="h-4 w-4" aria-hidden="true"></i>
 
                   One question at a time
                 </button>
@@ -1053,9 +869,7 @@
           <!-- Registration benefits -->
 
           <section class="surface-card p-4">
-            <h2 class="mb-4 text-sm font-bold">
-              Good to know
-            </h2>
+            <h2 class="mb-4 text-sm font-bold">Good to know</h2>
 
             <ul class="space-y-3 text-sm text-slate-600">
               <li class="flex items-start gap-2">
@@ -1106,39 +920,26 @@
             <div
               class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
             >
-              <i
-                data-lucide="message-circle"
-                class="h-5 w-5"
-                aria-hidden="true"
-              ></i>
+              <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
             </div>
 
-            <h2 class="text-sm font-bold">
-              Need help?
-            </h2>
+            <h2 class="text-sm font-bold">Need help?</h2>
 
             <p class="mt-2 text-sm leading-relaxed text-slate-600">
-              Have a question about registration?
-              Our team can help through text messages.
+              Have a question about registration? Our team can help through text messages.
             </p>
 
             <a
-              href="contact.html"
+              href="/contact"
               target="_blank"
               rel="noopener noreferrer"
               class="mt-4 flex min-h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 text-sm font-bold text-blue-700 hover:bg-blue-100"
             >
               Contact support
 
-              <i
-                data-lucide="arrow-up-right"
-                class="h-4 w-4"
-                aria-hidden="true"
-              ></i>
+              <i data-lucide="arrow-up-right" class="h-4 w-4" aria-hidden="true"></i>
 
-              <span class="sr-only">
-                (opens in new tab)
-              </span>
+              <span class="sr-only"> (opens in new tab) </span>
             </a>
           </section>
         </aside>
@@ -1147,44 +948,29 @@
              REGISTRATION WORKSPACE
         ====================================== -->
 
-        <div
-          id="registrationWorkspace"
-          class="registration-workspace"
-        >
-
+        <div id="registrationWorkspace" class="registration-workspace">
           <!-- Mobile introduction -->
 
-          <section
-            id="mobileRegistrationIntro"
-            class="mobile-only mb-4"
-          >
+          <section id="mobileRegistrationIntro" class="mobile-only mb-4">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <p class="text-xs font-bold uppercase tracking-wide text-blue-700">
                   Free registration
                 </p>
 
-                <p class="mt-1 text-xl font-extrabold">
-                  Register for jobs
-                </p>
+                <p class="mt-1 text-xl font-extrabold">Register for jobs</p>
 
-                <p class="mt-1 text-sm text-slate-600">
-                  No documents needed now.
-                </p>
+                <p class="mt-1 text-sm text-slate-600">No documents needed now.</p>
               </div>
 
               <a
-                href="contact.html"
+                href="/contact"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Registration help (opens in new tab)"
                 class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-blue-700"
               >
-                <i
-                  data-lucide="circle-help"
-                  class="h-5 w-5"
-                  aria-hidden="true"
-                ></i>
+                <i data-lucide="circle-help" class="h-5 w-5" aria-hidden="true"></i>
               </a>
             </div>
           </section>
@@ -1198,20 +984,11 @@
           >
             <div class="flex items-center justify-between gap-3">
               <div>
-                <p
-                  id="stepCounter"
-                  aria-live="polite"
-                  class="text-sm font-bold text-blue-700"
-                >
+                <p id="stepCounter" aria-live="polite" class="text-sm font-bold text-blue-700">
                   Step 1 of 9
                 </p>
 
-                <p
-                  id="groupName"
-                  class="mt-1 text-sm text-slate-600"
-                >
-                  Personal details
-                </p>
+                <p id="groupName" class="mt-1 text-sm text-slate-600">Personal details</p>
               </div>
 
               <span
@@ -1237,34 +1014,19 @@
                CANDIDATE FORM
           ==================================== -->
 
-          <form
-            id="candidateForm"
-            method="post"
-            autocomplete="on"
-            novalidate
-            class="space-y-5"
-          >
-
+          <form id="candidateForm" method="post" autocomplete="on" novalidate class="space-y-5">
             <!-- Question and fields -->
 
             <div id="stepContent">
-
               <!-- Question heading -->
 
-              <div
-                id="questionHeader"
-                class="surface-card mb-5 p-5 sm:p-6"
-              >
+              <div id="questionHeader" class="surface-card mb-5 p-5 sm:p-6">
                 <div class="flex items-start gap-4">
                   <div
                     id="stepIcon"
                     class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
                   >
-                    <i
-                      data-lucide="user-round"
-                      class="h-6 w-6"
-                      aria-hidden="true"
-                    ></i>
+                    <i data-lucide="user-round" class="h-6 w-6" aria-hidden="true"></i>
                   </div>
 
                   <div class="min-w-0">
@@ -1300,15 +1062,8 @@
                    One shared form and data model.
               ================================= -->
 
-              <div
-                id="stepFields"
-                class="space-y-4"
-              >
-                <p
-                  class="surface-card p-5 text-sm text-slate-600"
-                >
-                  Loading registration form...
-                </p>
+              <div id="stepFields" class="space-y-4">
+                <p class="surface-card p-5 text-sm text-slate-600">Loading registration form...</p>
               </div>
 
               <!-- Error message -->
@@ -1336,8 +1091,8 @@
                 <div
                   class="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
                 >
-                  JavaScript is required to complete registration.
-                  Please enable JavaScript in your browser.
+                  JavaScript is required to complete registration. Please enable JavaScript in your
+                  browser.
                 </div>
               </noscript>
             </div>
@@ -1349,35 +1104,25 @@
                  JavaScript hides it during guided mode.
             ================================== -->
 
-            <section
-              id="registrationNextInfo"
-              class="desktop-only surface-card p-5"
-            >
+            <section id="registrationNextInfo" class="desktop-only surface-card p-5">
               <div class="flex items-start gap-3">
                 <div
                   class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
                 >
-                  <i
-                    data-lucide="message-circle"
-                    class="h-5 w-5"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
                 </div>
 
                 <div>
-                  <h2 class="font-bold text-slate-900">
-                    What happens after registration?
-                  </h2>
+                  <h2 class="font-bold text-slate-900">What happens after registration?</h2>
 
                   <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                    Our team will review your information.
-                    With your permission, we may contact you
+                    Our team will review your information. With your permission, we may contact you
                     through WhatsApp about suitable jobs.
                   </p>
 
                   <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                    You do not need to upload your CV or certificates now.
-                    We will explain any document requirements later.
+                    You do not need to upload your CV or certificates now. We will explain any
+                    document requirements later.
                   </p>
                 </div>
               </div>
@@ -1387,14 +1132,8 @@
                  SUBMISSION BUTTONS
             ================================== -->
 
-            <div
-              id="submissionBar"
-              class="submission-bar"
-            >
-              <div
-                id="desktopSubmitInfo"
-                class="desktop-only min-w-0 flex-1"
-              >
+            <div id="submissionBar" class="submission-bar">
+              <div id="desktopSubmitInfo" class="desktop-only min-w-0 flex-1">
                 <p class="flex items-center gap-2 text-sm font-bold text-slate-700">
                   <i
                     data-lucide="shield-check"
@@ -1410,21 +1149,14 @@
                 </p>
               </div>
 
-              <div
-                id="formActions"
-                class="flex items-center justify-end gap-3"
-              >
+              <div id="formActions" class="flex items-center justify-end gap-3">
                 <button
                   id="backBtn"
                   type="button"
                   disabled
                   class="min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
                 >
-                  <i
-                    data-lucide="arrow-left"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="arrow-left" class="h-4 w-4" aria-hidden="true"></i>
 
                   Back
                 </button>
@@ -1435,16 +1167,9 @@
                   disabled
                   class="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-blue-700 px-6 text-sm font-bold text-white transition hover:bg-blue-800 disabled:opacity-50"
                 >
-                  <span class="btn-text">
-                    Continue
-                  </span>
+                  <span class="btn-text"> Continue </span>
 
-                  <i
-                    id="nextIcon"
-                    data-lucide="arrow-right"
-                    class="h-5 w-5"
-                    aria-hidden="true"
-                  ></i>
+                  <i id="nextIcon" data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
                 </button>
               </div>
 
@@ -1468,16 +1193,11 @@
             aria-labelledby="successTitle"
           >
             <div class="mx-auto max-w-xl">
-
               <div class="text-center">
                 <div
                   class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-700"
                 >
-                  <i
-                    data-lucide="circle-check"
-                    class="h-11 w-11"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="circle-check" class="h-11 w-11" aria-hidden="true"></i>
                 </div>
 
                 <h2
@@ -1488,12 +1208,8 @@
                   Registration successful!
                 </h2>
 
-                <p
-                  id="successDescription"
-                  class="mt-3 leading-relaxed text-slate-600"
-                >
-                  Thank you for registering with DeafJobs.in.
-                  Your information has been received.
+                <p id="successDescription" class="mt-3 leading-relaxed text-slate-600">
+                  Thank you for registering with DeafJobs.in. Your information has been received.
                 </p>
               </div>
 
@@ -1503,9 +1219,7 @@
                 id="registrationIdCard"
                 class="mt-6 hidden rounded-xl border border-blue-200 bg-blue-50 p-5 text-center"
               >
-                <p class="text-sm font-semibold text-slate-600">
-                  Your registration ID
-                </p>
+                <p class="text-sm font-semibold text-slate-600">Your registration ID</p>
 
                 <p
                   id="registrationId"
@@ -1517,11 +1231,7 @@
                   type="button"
                   class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-5 text-sm font-bold text-blue-700"
                 >
-                  <i
-                    data-lucide="copy"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="copy" class="h-4 w-4" aria-hidden="true"></i>
 
                   Copy ID
                 </button>
@@ -1537,27 +1247,18 @@
               <!-- Next steps -->
 
               <div class="mt-6 rounded-xl border border-slate-200 p-5">
-                <h3 class="mb-4 text-base font-bold">
-                  What happens next?
-                </h3>
+                <h3 class="mb-4 text-base font-bold">What happens next?</h3>
 
                 <div class="space-y-5">
-
                   <div class="flex items-start gap-3">
                     <div
                       class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"
                     >
-                      <i
-                        data-lucide="clipboard-check"
-                        class="h-5 w-5"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="clipboard-check" class="h-5 w-5" aria-hidden="true"></i>
                     </div>
 
                     <div>
-                      <p class="text-sm font-bold">
-                        Profile review
-                      </p>
+                      <p class="text-sm font-bold">Profile review</p>
 
                       <p class="mt-1 text-sm text-slate-600">
                         Our team will review your registration.
@@ -1569,24 +1270,14 @@
                     <div
                       class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"
                     >
-                      <i
-                        data-lucide="message-circle"
-                        class="h-5 w-5"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="message-circle" class="h-5 w-5" aria-hidden="true"></i>
                     </div>
 
                     <div>
-                      <p class="text-sm font-bold">
-                        WhatsApp follow-up
-                      </p>
+                      <p class="text-sm font-bold">WhatsApp follow-up</p>
 
-                      <p
-                        id="successNext"
-                        class="mt-1 text-sm leading-relaxed text-slate-600"
-                      >
-                        With your permission, we may contact you
-                        about suitable job opportunities.
+                      <p id="successNext" class="mt-1 text-sm leading-relaxed text-slate-600">
+                        With your permission, we may contact you about suitable job opportunities.
                       </p>
                     </div>
                   </div>
@@ -1595,21 +1286,15 @@
                     <div
                       class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"
                     >
-                      <i
-                        data-lucide="file-text"
-                        class="h-5 w-5"
-                        aria-hidden="true"
-                      ></i>
+                      <i data-lucide="file-text" class="h-5 w-5" aria-hidden="true"></i>
                     </div>
 
                     <div>
-                      <p class="text-sm font-bold">
-                        Documents later
-                      </p>
+                      <p class="text-sm font-bold">Documents later</p>
 
                       <p class="mt-1 text-sm leading-relaxed text-slate-600">
-                        No documents are required right now.
-                        We will guide you if documents are needed.
+                        No documents are required right now. We will guide you if documents are
+                        needed.
                       </p>
                     </div>
                   </div>
@@ -1618,41 +1303,32 @@
 
               <!-- Privacy reminder -->
 
-              <div
-                class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600"
-              >
-                Never share your passwords, OTPs or payment details.
-                Do not send sensitive identity or disability documents
-                through ordinary messages.
+              <div class="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
+                Never share your passwords, OTPs or payment details. Do not send sensitive identity
+                or disability documents through ordinary messages.
               </div>
 
               <!-- Success navigation -->
 
               <div class="mt-6 grid gap-3 sm:grid-cols-2">
                 <a
-                  href="index.html"
+                  href="/"
                   class="flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-5 font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Back to home
                 </a>
 
                 <a
-                  href="jobs.html"
+                  href="/jobs"
                   class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 font-bold text-white hover:bg-blue-800"
                 >
                   Browse jobs
 
-                  <i
-                    data-lucide="arrow-right"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                  ></i>
+                  <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
                 </a>
               </div>
 
-              <p
-                class="mt-5 text-center text-xs leading-relaxed text-slate-500"
-              >
+              <p class="mt-5 text-center text-xs leading-relaxed text-slate-500">
                 Registration is free and does not guarantee employment.
               </p>
             </div>
@@ -1678,30 +1354,15 @@
           aria-label="Footer navigation"
           class="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-sm text-slate-600"
         >
-          <a
-            href="privacy.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-blue-700"
-          >
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
             Privacy Policy
           </a>
 
-          <a
-            href="terms.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-blue-700"
-          >
+          <a href="/terms" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
             Terms
           </a>
 
-          <a
-            href="contact.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="hover:text-blue-700"
-          >
+          <a href="/contact" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">
             Help & Support
           </a>
         </nav>

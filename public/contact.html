@@ -4,52 +4,120 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Contact & Support | DeafJobs.in</title>
+    <title>Contact DeafJobs.in | Candidate and Employer Support</title>
 
     <meta
       name="description"
-      content="Contact DeafJobs.in for candidate support, registration help and Deaf-inclusive hiring enquiries across North India."
+      content="Contact DeafJobs.in for job enquiries, registration help and inclusive hiring support for Deaf and Hard-of-Hearing candidates across India."
     />
 
     <meta name="theme-color" content="#1d4ed8" />
     <meta name="robots" content="index, follow" />
 
     <link rel="canonical" href="https://deafjobs.in/contact" />
-    <link rel="icon" type="image/png" href="img/logo.png" />
+    <link rel="icon" type="image/png" href="/img/logo.png" />
 
     <!-- OPEN GRAPH -->
 
+    <!-- OPEN GRAPH -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DeafJobs.in" />
-    <meta property="og:title" content="Contact & Support | DeafJobs.in" />
-
+    <meta property="og:title" content="Contact DeafJobs.in | Candidate and Employer Support" />
     <meta
       property="og:description"
-      content="Text-based support for Deaf candidates and inclusive employers."
+      content="Text-based support for Deaf and Hard-of-Hearing candidates and inclusive employers across India."
+    />
+    <meta property="og:url" content="https://deafjobs.in/contact" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="https://deafjobs.in/img/og-image-contact.png" />
+    <meta
+      property="og:image:alt"
+      content="DeafJobs.in Contact and Support — text-based assistance for candidates and employers"
     />
 
-    <meta property="og:url" content="https://deafjobs.in/contact" />
-    <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
+    <!-- TWITTER -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Contact DeafJobs.in" />
+    <meta
+      name="twitter:description"
+      content="Candidate support, registration help and inclusive hiring enquiries. No voice calls required."
+    />
+    <meta name="twitter:image" content="https://deafjobs.in/img/og-image-contact.png" />
 
+    
     <!-- TAILWIND CSS V4 -->
 
     <link rel="stylesheet" href="/css/tailwind.min.css" />
 
     <!-- LUCIDE ICONS -->
-
     <script src="/js/vendor/lucide.min.js" defer></script>
 
     <!-- SHARED JAVASCRIPT -->
-
-    <!-- SHARED JAVASCRIPT -->
-    <script src="js/script.js" defer></script>
+    <script src="/js/script.js" defer></script>
 
     <!-- CONTACT JAVASCRIPT -->
     <script
       src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
       defer
     ></script>
-    <script src="js/contact.js?v=2.0.2" defer></script>
+
+    <script src="/js/contact.js?v=2.0.3" defer></script>
+
+    <!-- STRUCTURED DATA -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "ContactPage",
+            "@id": "https://deafjobs.in/contact#webpage",
+            "url": "https://deafjobs.in/contact",
+            "name": "Contact DeafJobs.in",
+            "description": "Candidate support, registration assistance and inclusive hiring enquiries.",
+            "inLanguage": "en-IN",
+            "isPartOf": {
+              "@id": "https://deafjobs.in/#website"
+            },
+            "mainEntity": {
+              "@id": "https://deafjobs.in/#organization"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://deafjobs.in/#website",
+            "name": "DeafJobs.in",
+            "url": "https://deafjobs.in/",
+            "inLanguage": "en-IN",
+            "publisher": {
+              "@id": "https://deafjobs.in/#organization"
+            }
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://deafjobs.in/#organization",
+            "name": "DeafJobs.in",
+            "url": "https://deafjobs.in/",
+            "logo": "https://deafjobs.in/img/logo.png",
+            "email": "contact@deafjobs.in",
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "candidate support",
+                "email": "contact@deafjobs.in",
+                "areaServed": "IN"
+              },
+              {
+                "@type": "ContactPoint",
+                "contactType": "employer enquiries",
+                "email": "hire@deafjobs.in",
+                "areaServed": "IN"
+              }
+            ],
+            "sameAs": ["https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"]
+          }
+        ]
+      }
+    </script>
   </head>
 
   <body
@@ -77,11 +145,11 @@
         <!-- LOGO -->
 
         <a
-          href="index.html"
+          href="/"
           class="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
           <img
-            src="img/logo.webp"
+            src="/img/logo.webp"
             alt=""
             width="48"
             height="48"
@@ -101,36 +169,29 @@
 
         <!-- DESKTOP NAVIGATION -->
 
-        <nav
-          aria-label="Main navigation"
-          class="hidden items-center gap-6 text-sm lg:flex xl:gap-8"
-        >
-          <a href="index.html" class="font-medium text-slate-600 transition hover:text-blue-700">
-            Home
-          </a>
+        <nav aria-label="Main navigation" class="hidden items-center gap-6 text-sm xl:flex">
+          <a href="/" class="font-medium text-slate-600 transition hover:text-blue-700"> Home </a>
 
-          <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/jobs" class="font-medium text-slate-600 transition hover:text-blue-700">
             Jobs
           </a>
 
-          <a href="events.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/events" class="font-medium text-slate-600 transition hover:text-blue-700">
             Events
           </a>
 
-          <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/about" class="font-medium text-slate-600 transition hover:text-blue-700">
             About
           </a>
 
-          <a href="blog.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/blog" class="font-medium text-slate-600 transition hover:text-blue-700">
             Blog
           </a>
 
-          <a href="contact.html" aria-current="page" class="font-semibold text-blue-700">
-            Contact
-          </a>
+          <a href="/contact" aria-current="page" class="font-semibold text-blue-700"> Contact </a>
 
           <a
-            href="register.html"
+            href="/register"
             class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 focus-visible:ring-4 focus-visible:ring-blue-200"
           >
             <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
@@ -147,7 +208,7 @@
           aria-label="Open navigation"
           aria-expanded="false"
           aria-controls="mobileMenu"
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-200 lg:hidden"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white hover:bg-slate-50 focus-visible:ring-4 focus-visible:ring-blue-200 xl:hidden"
         >
           <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
         </button>
@@ -161,18 +222,18 @@
         class="hidden max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 lg:hidden"
       >
         <div class="flex flex-col gap-1 text-sm font-medium">
-          <a href="index.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Home </a>
+          <a href="/" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Home </a>
 
-          <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
+          <a href="/jobs" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
 
-          <a href="events.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
+          <a href="/events" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
 
-          <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+          <a href="/about" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
 
-          <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+          <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
 
           <a
-            href="contact.html"
+            href="/contact"
             aria-current="page"
             class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
           >
@@ -180,7 +241,7 @@
           </a>
 
           <a
-            href="register.html"
+            href="/register"
             class="mt-2 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700"
           >
             <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
@@ -221,18 +282,13 @@
             id="contact-title"
             class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-[42px]"
           >
-            How can we
-
-            <span class="text-blue-700"> help you? </span>
+            Contact <span class="text-blue-700">DeafJobs.in</span>
           </h1>
-
           <!-- DESCRIPTION -->
 
           <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Get help with job opportunities, candidate registration, inclusive hiring and general
-            enquiries.
+            Get help with jobs, registration, inclusive hiring and general enquiries across India.
           </p>
-
           <!-- ACCESSIBLE COMMUNICATION -->
 
           <div
@@ -287,7 +343,10 @@
                 <h2 id="contact-form-title" class="text-xl font-bold tracking-tight">
                   Send us a message
                 </h2>
-
+                <p class="mt-1 text-xs text-slate-600">
+                  Fields marked <span class="font-bold text-red-700">*</span>
+                  are required.
+                </p>
                 <p class="mt-0.5 text-sm text-slate-600">Tell us how we can assist you.</p>
               </div>
             </div>
@@ -301,10 +360,10 @@
               <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
 
               <div>
-                <p class="font-semibold">Contact form temporarily unavailable</p>
+                <p class="font-semibold">Contact form assistance</p>
 
                 <p class="mt-0.5 text-xs leading-relaxed">
-                  If the contact form is unavailable, please email
+                  If the form is not available, please email
                   <a href="mailto:contact@deafjobs.in" class="font-semibold underline"
                     >contact@deafjobs.in</a
                   >
@@ -315,7 +374,7 @@
 
             <!-- CONTACT FORM -->
 
-            <form id="contactForm" method="post" autocomplete="off" novalidate>
+            <form id="contactForm" method="post" novalidate>
               <fieldset id="contactFields" disabled class="min-w-0 space-y-4">
                 <!-- ==============================
                      USER ROLE
@@ -568,10 +627,11 @@
                      PRIVACY CONSENT
                 =============================== -->
 
+                <!-- PRIVACY CONSENT -->
                 <div class="flex items-start gap-3">
                   <label
                     for="contactConsent"
-                    class="flex min-h-11 shrink-0 cursor-pointer items-center"
+                    class="flex min-h-11 shrink-0 cursor-pointer items-start pt-1"
                   >
                     <input
                       id="contactConsent"
@@ -583,22 +643,21 @@
                     />
                   </label>
 
-                  <div id="contactConsentText" class="py-1 text-sm leading-relaxed text-slate-600">
+                  <div id="contactConsentText" class="text-sm leading-relaxed text-slate-600">
                     <label for="contactConsent" class="cursor-pointer">
                       I agree to the processing of my contact information for responding to this
                       enquiry, as described in the
                     </label>
 
                     <a
-                      href="privacy.html"
+                      href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
                       class="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-900"
-                    >
-                      Privacy Policy </a
+                      >Privacy Policy</a
                     >.
 
-                    <span class="text-red-600">*</span>
+                    <span class="font-bold text-red-700">*</span>
                   </div>
                 </div>
 
@@ -642,7 +701,7 @@
                 >
                   <i data-lucide="clipboard-check" class="h-5 w-5" aria-hidden="true"></i>
 
-                  <span class="btn-text"> Validate Message </span>
+                  <span class="btn-text">Send Message</span>
                 </button>
 
                 <!-- FORM FOOTNOTE -->
@@ -706,7 +765,7 @@
                 </button>
 
                 <a
-                  href="index.html"
+                  href="/"
                   class="flex min-h-11 items-center justify-center rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold hover:bg-slate-50"
                 >
                   Back to Home
@@ -749,7 +808,7 @@
                 <div
                   class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
                 >
-                  <i data-lucide="headset" class="h-5 w-5" aria-hidden="true"></i>
+                  <i data-lucide="mail" class="h-5 w-5" aria-hidden="true"></i>
                 </div>
 
                 <div class="min-w-0">
@@ -829,7 +888,7 @@
                 rel="noopener noreferrer"
                 class="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:ring-4 focus-visible:ring-emerald-200"
               >
-                Join WhatsApp Channel
+                Follow WhatsApp Channel
 
                 <i data-lucide="external-link" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
               </a>
@@ -906,7 +965,7 @@
             <!-- REGISTRATION -->
 
             <a
-              href="register.html"
+              href="/register"
               class="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 focus-visible:ring-4 focus-visible:ring-blue-200"
             >
               <span
@@ -931,7 +990,7 @@
             <!-- EXPLORE JOBS -->
 
             <a
-              href="jobs.html"
+              href="/jobs"
               class="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/50 focus-visible:ring-4 focus-visible:ring-blue-200"
             >
               <span
@@ -1046,7 +1105,7 @@
                 <div class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
                   Yes. Candidate registration is free.
 
-                  <a href="register.html" class="font-semibold text-blue-700 underline">
+                  <a href="/register" class="font-semibold text-blue-700 underline">
                     Visit the registration page
                   </a>
 
@@ -1140,7 +1199,7 @@
 
                   or visit the
 
-                  <a href="jobs.html" class="font-semibold text-blue-700 underline"> Jobs page </a>
+                  <a href="/jobs" class="font-semibold text-blue-700 underline"> Jobs page </a>
 
                   for updates when vacancies become available.
                 </div>
@@ -1165,8 +1224,8 @@
                 </summary>
 
                 <div class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                  We focus on North India, including Chandigarh, Mohali, Panchkula, Punjab, Haryana
-                  and Delhi NCR.
+                  DeafJobs.in supports candidates across India, with a special focus on Chandigarh,
+                  Mohali, Panchkula, Punjab, Haryana and Delhi NCR.
                 </div>
               </details>
 
@@ -1209,9 +1268,9 @@
           <!-- BRAND -->
 
           <div>
-            <a href="index.html" class="inline-flex items-center gap-3">
+            <a href="/" class="inline-flex items-center gap-3">
               <img
-                src="img/logo.webp"
+                src="/img/logo.webp"
                 alt=""
                 width="40"
                 height="40"
@@ -1235,15 +1294,15 @@
             <h2 class="text-sm font-bold">Explore</h2>
 
             <nav aria-label="Explore" class="mt-3 flex flex-col gap-3 text-sm text-slate-400">
-              <a href="index.html" class="hover:text-white"> Home </a>
+              <a href="/" class="hover:text-white"> Home </a>
 
-              <a href="jobs.html" class="hover:text-white"> Jobs </a>
+              <a href="/jobs" class="hover:text-white"> Jobs </a>
 
-              <a href="events.html" class="hover:text-white"> Events </a>
+              <a href="/events" class="hover:text-white"> Events </a>
 
-              <a href="about.html" class="hover:text-white"> About </a>
+              <a href="/about" class="hover:text-white"> About </a>
 
-              <a href="blog.html" class="hover:text-white"> Blog </a>
+              <a href="/blog" class="hover:text-white"> Blog </a>
             </nav>
           </div>
 
@@ -1253,15 +1312,15 @@
             <h2 class="text-sm font-bold">Support</h2>
 
             <nav aria-label="Support" class="mt-3 flex flex-col gap-3 text-sm text-slate-400">
-              <a href="register.html" class="hover:text-white"> Free Registration </a>
+              <a href="/register" class="hover:text-white"> Free Registration </a>
 
-              <a href="contact.html" aria-current="page" class="text-blue-400 hover:text-white">
+              <a href="/contact" aria-current="page" class="text-blue-400 hover:text-white">
                 Contact Us
               </a>
 
-              <a href="privacy.html" class="hover:text-white"> Privacy Policy </a>
+              <a href="/privacy" class="hover:text-white"> Privacy Policy </a>
 
-              <a href="terms.html" class="hover:text-white"> Terms & Conditions </a>
+              <a href="/terms" class="hover:text-white"> Terms & Conditions </a>
             </nav>
           </div>
 
@@ -1293,7 +1352,7 @@
                 href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-600"
+                class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800"
               >
                 <i data-lucide="message-circle" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
 

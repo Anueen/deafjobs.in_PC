@@ -1,0 +1,1939 @@
+
+  rules_version = '2';
+
+  service cloud.firestore {
+    match /databases/{database}/documents {
+
+      // ======================================
+      // DEAFJOBS.IN
+      // FIRESTORE SECURITY RULES
+      // VERSION 3.3.2
+      // PERMANENT JOB AND EVENT SLUG SECURITY
+      // CANDIDATE ARCHIVED VERIFICATION PROTECTION
+      // RESERVED SEO CATEGORY SLUG PROTECTION
+      // ======================================
+
+      // ======================================
+      // ADMIN AUTHORIZATION
+      // ======================================
+      function isRestrictedBackend() {
+      
+        return request.auth != null
+
+          && request.auth.uid in [
+            "ePGaYzl1hTNrcxtbNthjY4JXyl2",
+            "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
+            "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+          ];
+      }
+
+      function isAdmin() {
+      
+        return request.auth != null
+
+          && !isRestrictedBackend()
+
+          && exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          )
+
+          && get(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          ).data.active == true
+
+          && get(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          ).data.role == "superadmin";
+      }
+
+
+      // ======================================
+      // RESTRICTED DOCUMENT REVIEW BACKEND
+      // VERSION 2.3.0
+      // ======================================
+      
+      function isDocumentReviewBackend() {
+      
+        return request.auth != null
+      
+          && request.auth.uid ==
+            "nZT9eW1CyGXQq0GvrjP3UjKonPK2"
+      
+          && request.auth.token.email ==
+            "document-review-dev@deafjobs.in"
+      
+          && request.auth.token.firebase.sign_in_provider
+            == "password";
+      }
+      
+      // ======================================
+      // RESTRICTED DOCUMENT LIFECYCLE BACKEND
+      // VERSION 2.4.0
+      // ======================================
+
+      function isDocumentLifecycleBackend() {
+
+        return request.auth != null
+
+          && request.auth.uid ==
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+
+          && request.auth.token.email ==
+            "document-lifecycle-dev@deafjobs.in"
+
+          && request.auth.token.firebase.sign_in_provider
+            == "password";
+      }
+
+      // ======================================
+      // ADMIN ACCOUNTS
+      // ======================================
+
+      match /admins/{uid} {
+
+        allow get: if request.auth != null
+          && request.auth.uid == uid;
+
+        allow list: if false;
+
+        allow create, update, delete: if false;
+      }
+
+
+      // ======================================
+      // JOBS
+      // ======================================
+
+      function validJobDeadline() {
+        let d = request.resource.data;
+        let date = d.get("deadline", "");
+        let time = d.get("deadlineTime", "");
+
+        return date is string
+          && time is string
+
+          && (
+            date == ""
+            || date.matches(
+              '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
+            )
+          )
+
+          && (
+            time == ""
+            || (
+              date != ""
+              && time.matches(
+                '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+              )
+            )
+          );
+      }
+
+      function validJobSlug(slug) {
+        return slug is string
+          && slug.size() >= 3
+          && slug.size() <= 120
+          && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+          && !(slug in [
+            "government",
+            "private",
+            "work-from-home",
+            "internships",
+            "apprenticeships",
+            "part-time"
+          ]);
+      }
+
+      function validJobSlugOwner(jobId) {
+        let slug = request.resource.data.slug;
+
+        return validJobSlug(slug)
+          && getAfter(
+            /databases/$(database)/documents/job_slugs/$(slug)
+          ).data.jobId == jobId;
+      }
+
+      match /jobs/{jobId} {
+
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create: if isAdmin()
+          && validJobDeadline()
+          && validJobSlugOwner(jobId)
+          && !exists(
+            /databases/$(database)/documents/job_slugs/$(request.resource.data.slug)
+          );
+
+        allow update: if isAdmin()
+          && validJobDeadline()
+          && validJobSlugOwner(jobId)
+          && (
+            !("slug" in resource.data)
+            || request.resource.data.slug == resource.data.slug
+          );
+
+        allow delete: if isAdmin();
+      }
+
+      // PERMANENT JOB URL RESERVATIONS
+
+      match /job_slugs/{slug} {
+
+        allow get: if isAdmin();
+
+        allow list: if false;
+
+        allow create: if isAdmin()
+          && validJobSlug(slug)
+
+          && request.resource.data.keys().hasAll([
+            "jobId",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            "jobId",
+            "createdAt"
+          ])
+
+          && request.resource.data.jobId is string
+
+          && request.resource.data.jobId.matches(
+            '^[A-Za-z0-9_-]{1,128}$'
+          )
+
+          && request.resource.data.createdAt == request.time
+
+          && getAfter(
+            /databases/$(database)/documents/jobs/$(request.resource.data.jobId)
+          ).data.slug == slug;
+
+        allow update, delete: if false;
+      }
+
+
+      // ======================================
+      // ARTICLES
+      // ======================================
+
+      match /articles/{articleId} {
+
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // EVENTS
+      // ======================================
+      function validEventSlug(slug) {
+        return slug is string
+          && slug.size() >= 3
+          && slug.size() <= 120
+          && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+      }
+
+      function validEventSlugOwner(eventId) {
+        let slug = request.resource.data.slug;
+
+        return validEventSlug(slug)
+          && getAfter(
+            /databases/$(database)/documents/event_slugs/$(slug)
+          ).data.eventId == eventId;
+      }
+
+      match /events/{eventId} {
+      
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create: if isAdmin()
+          && validEventSlugOwner(eventId)
+          && !exists(
+            /databases/$(database)/documents/event_slugs/$(request.resource.data.slug)
+          );
+
+        allow update: if isAdmin()
+          && validEventSlugOwner(eventId)
+          && (
+            !("slug" in resource.data)
+            || request.resource.data.slug == resource.data.slug
+          );
+
+        allow delete: if isAdmin();
+      }
+
+      // PERMANENT EVENT URL RESERVATIONS
+
+      match /event_slugs/{slug} {
+      
+        allow get: if isAdmin();
+
+        allow list: if false;
+
+        allow create: if isAdmin()
+          && validEventSlug(slug)
+
+          && request.resource.data.keys().hasAll([
+            "eventId",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            "eventId",
+            "createdAt"
+          ])
+
+          && request.resource.data.eventId is string
+
+          && request.resource.data.eventId.matches(
+            '^[A-Za-z0-9_-]{1,128}$'
+          )
+
+          && request.resource.data.createdAt == request.time
+
+          && getAfter(
+            /databases/$(database)/documents/events/$(request.resource.data.eventId)
+          ).data.slug == slug;
+
+        allow update, delete: if false;
+      }
+
+
+      // ======================================
+      // MEDIA LIBRARY
+      // ======================================
+
+      match /media/{mediaId} {
+
+        allow get, list: if isAdmin();
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // CANDIDATE MANAGEMENT VALIDATION
+      // ======================================
+
+      function validCandidateUpdate() {
+
+        return request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "status",
+            "verified",
+            "placementStatus",
+            "adminNotes",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && request.resource.data.status in [
+            "new",
+            "reviewing",
+            "verified",
+            "archived"
+          ]
+
+          && request.resource.data.verified is bool
+
+          && (
+            (
+              request.resource.data.status == "archived"
+
+              && request.resource.data.verified
+                == resource.data.verified
+            )
+
+            || (
+              request.resource.data.status == "verified"
+              && request.resource.data.verified == true
+            )
+
+            || (
+              request.resource.data.status in ["new", "reviewing"]
+              && request.resource.data.verified == false
+            )
+          )
+
+          && request.resource.data.placementStatus in [
+            "not-placed",
+            "shortlisted",
+            "interviewing",
+            "placed"
+          ]
+
+          && request.resource.data.adminNotes is string
+
+          && request.resource.data.adminNotes.size() <= 5000
+
+          && request.resource.data.updatedAt == request.time
+
+          && request.resource.data.updatedBy == request.auth.uid;
+      }
+
+
+      // ======================================
+      // PRODUCTION CANDIDATES
+      // ======================================
+
+      match /candidates/{candidateId} {
+
+        allow get, list: if isAdmin();
+
+        allow update: if isAdmin()
+          && validCandidateUpdate();
+
+        allow create, delete: if false;
+      }
+
+
+      // ======================================
+      // PRODUCTION DUPLICATE INDEX
+      // ======================================
+
+      match /candidate_index/{indexId} {
+
+        allow read, write: if false;
+      }
+
+        // ======================================
+        // CANDIDATE VALIDATION HELPERS
+        // VERSION 3.0.1
+        // ======================================
+
+        function validCandidateId(id) {
+
+          return id is string
+
+            && id.matches(
+              '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+            );
+        }
+
+        function validTestRegistrationId(id) {
+
+          return id is string
+
+            && id.matches(
+              '^DJ-TEST-[A-F0-9]{8}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{12}$'
+            );
+        }
+
+        function validCandidateEmail(email) {
+
+          return email is string
+
+            && email.size() <= 254
+
+            && (
+              email == ""
+
+              || email.matches(
+                '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+              )
+            );
+        }
+
+        function validCandidateState(state) {
+
+          return state in [
+            "Andaman and Nicobar Islands",
+            "Andhra Pradesh",
+            "Arunachal Pradesh",
+            "Assam",
+            "Bihar",
+            "Chandigarh",
+            "Chhattisgarh",
+            "Dadra and Nagar Haveli and Daman and Diu",
+            "Delhi",
+            "Goa",
+            "Gujarat",
+            "Haryana",
+            "Himachal Pradesh",
+            "Jammu and Kashmir",
+            "Jharkhand",
+            "Karnataka",
+            "Kerala",
+            "Ladakh",
+            "Lakshadweep",
+            "Madhya Pradesh",
+            "Maharashtra",
+            "Manipur",
+            "Meghalaya",
+            "Mizoram",
+            "Nagaland",
+            "Odisha",
+            "Puducherry",
+            "Punjab",
+            "Rajasthan",
+            "Sikkim",
+            "Tamil Nadu",
+            "Telangana",
+            "Tripura",
+            "Uttar Pradesh",
+            "Uttarakhand",
+            "West Bengal"
+          ];
+      }
+      // ======================================
+      // DEVELOPMENT CANDIDATE VALIDATION
+      // ======================================
+
+      function validTestCandidate(candidateId) {
+
+        let d = request.resource.data;
+
+        return d.keys().hasAll([
+            "registrationId",
+            "fullname",
+            "whatsapp",
+            "email",
+            "city",
+            "state",
+            "education",
+            "jobRole",
+            "experience",
+            "skills",
+            "communication",
+            "terms",
+            "adultConfirmed",
+            "verified",
+            "whatsappVerified",
+            "emailVerified",
+            "status",
+            "placementStatus",
+            "adminNotes",
+            "documentStatus",
+            "documents",
+            "privacyVersion",
+            "schemaVersion",
+            "source",
+            "testOnly",
+            "createdBy",
+            "createdAt",
+            "updatedAt",
+            "consentAt"
+          ])
+
+          && d.keys().hasOnly([
+            "registrationId",
+            "fullname",
+            "whatsapp",
+            "email",
+            "city",
+            "state",
+            "education",
+            "jobRole",
+            "experience",
+            "skills",
+            "communication",
+            "terms",
+            "adultConfirmed",
+            "verified",
+            "whatsappVerified",
+            "emailVerified",
+            "status",
+            "placementStatus",
+            "adminNotes",
+            "documentStatus",
+            "documents",
+            "privacyVersion",
+            "schemaVersion",
+            "source",
+            "testOnly",
+            "createdBy",
+            "createdAt",
+            "updatedAt",
+            "consentAt"
+          ])
+          
+          && validCandidateId(candidateId)
+
+          && validTestRegistrationId(d.registrationId)
+
+          // Personal information
+
+          && d.fullname is string
+
+          && d.fullname.size() >= 2
+
+          && d.fullname.size() <= 150
+
+          && d.whatsapp is string
+
+          && d.whatsapp.matches(
+            '^[6-9][0-9]{9}$'
+          )
+
+          && validCandidateEmail(d.email)
+
+          && d.city is string
+
+          && d.city.size() > 0
+
+          && d.city.size() <= 100
+
+          && validCandidateState(d.state)
+
+          // Education
+
+          && d.education in [
+            "Below 10th",
+            "10th Pass",
+            "12th Pass",
+            "ITI",
+            "Diploma",
+            "Graduate",
+            "Postgraduate",
+            "Other"
+          ]
+
+          // Job preference
+
+          && d.jobRole in [
+            "Back Office / Data Entry",
+            "Graphic Designer / Video Editor",
+            "Web / Software Developer",
+            "Retail / Store Executive",
+            "Hospitality / Housekeeping",
+            "Logistics / Warehouse Associate",
+            "Accountant / Finance Assistant",
+            "Other"
+          ]
+
+          // Experience
+
+          && d.experience in [
+            "Fresher",
+            "Experienced"
+          ]
+
+          // Skills and communication
+
+          && d.skills is string
+
+          && d.skills.size() <= 2000
+
+          && d.communication in [
+            "",
+            "WhatsApp / Text",
+            "Indian Sign Language",
+            "Email",
+            "Written Communication",
+            "Other"
+          ]
+
+          // Consent and verification
+
+          && d.terms == true
+
+          && d.adultConfirmed == true
+
+          && d.verified == false
+
+          && d.whatsappVerified == false
+
+          && d.emailVerified == false
+
+          // Initial management status
+
+          && d.status == "new"
+
+          && d.placementStatus == "not-placed"
+
+          && d.adminNotes == ""
+
+          && d.documentStatus == "not-submitted"
+
+          // Initial documents
+
+          && d.documents is list
+
+          && d.documents.size() == 0
+
+          // Environment and schema
+
+          && d.privacyVersion == "2.0"
+
+          && d.schemaVersion == 2
+
+          && d.source == "development"
+
+          && d.testOnly == true
+
+          // Ownership and timestamps
+
+          && d.createdBy == request.auth.uid
+
+          && d.createdAt == request.time
+
+          && d.updatedAt == request.time
+
+          && d.consentAt == request.time
+
+          // Require a matching duplicate index
+          // in the same atomic database operation.
+
+          && !exists(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          )
+
+          && getAfter(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          ).data.candidateId == candidateId
+
+          && getAfter(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          ).data.registrationId == d.registrationId;
+      }
+
+
+      // ======================================
+      // DEVELOPMENT TEST CANDIDATES
+      // ======================================
+
+      match /candidates_test/{candidateId} {
+
+        allow get, list: if isAdmin();
+
+        allow create: if isAdmin()
+          && validTestCandidate(candidateId);
+
+        allow update: if isAdmin()
+          && validCandidateUpdate();
+
+        allow delete: if false;
+      }
+
+
+      // ======================================
+      // DEVELOPMENT DUPLICATE INDEX
+      // ======================================
+
+      match /candidate_index_test/{indexId} {
+
+        allow get: if isAdmin();
+
+        allow list: if false;
+
+        allow create: if isAdmin()
+
+          && indexId.matches(
+            '^[6-9][0-9]{9}$'
+          )
+
+          && request.resource.data.keys().hasAll([
+            "candidateId",
+            "registrationId",
+            "schemaVersion",
+            "testOnly",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            "candidateId",
+            "registrationId",
+            "schemaVersion",
+            "testOnly",
+            "createdAt"
+          ])
+
+          && validCandidateId(
+            request.resource.data.candidateId
+          )
+          
+          && validTestRegistrationId(
+            request.resource.data.registrationId
+          )
+
+          && request.resource.data.schemaVersion == 1
+
+          && request.resource.data.testOnly == true
+
+          && request.resource.data.createdAt == request.time
+
+          // Require a new matching candidate
+          // in the same atomic database operation.
+
+          && !exists(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          )
+
+          && getAfter(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          ).data.whatsapp == indexId
+
+          && getAfter(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          ).data.registrationId
+            == request.resource.data.registrationId;
+
+        allow update, delete: if false;
+      }
+
+
+      // ======================================
+      // DOCUMENT SCHEMA V1 TO V2 MIGRATION
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentLifecycleMigration(documentId) {
+      
+        let d = request.resource.data;
+
+        return validLifecycleEnvironment()
+
+          && validDocumentId(documentId)
+
+          && resource.data.documentId == documentId
+
+          && resource.data.schemaVersion == 1
+
+          && d.schemaVersion == 2
+
+          && d.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              "schemaVersion",
+              "lifecycleStatus",
+              "deletedAt",
+              "deletedBy",
+              "deletionReason",
+              "purgeEligibleAt",
+              "restoredAt",
+              "restoredBy",
+              "purgedAt",
+              "purgedBy",
+              "lifecycleOperationId",
+              "updatedAt",
+              "updatedBy"
+            ])
+
+          && d.lifecycleStatus == "active"
+
+          && d.deletedAt == null
+
+          && d.deletedBy == null
+
+          && d.deletionReason == ""
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == null
+
+          && d.restoredBy == null
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null
+
+          && d.lifecycleOperationId == null
+
+          && d.updatedAt == request.time
+
+          && validLifecycleAdministrator(d.updatedBy);
+      }
+
+      // ======================================
+      // PRIVATE DOCUMENT ID VALIDATION
+      // NEW IN VERSION 2.2
+      // ======================================
+
+      function validDocumentId(id) {
+
+        return id is string
+
+          && id.matches(
+            '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+          );
+      }
+
+
+      // ======================================
+      // PRIVATE TEST DOCUMENT VALIDATION
+      // NEW IN VERSION 2.2
+      // ======================================
+
+      function validTestDocument(documentId) {
+
+        let d = request.resource.data;
+
+        return d.keys().hasAll([
+            "documentId",
+            "candidateId",
+            "category",
+            "driveFileId",
+            "filename",
+            "mimeType",
+            "bytes",
+            "reviewStatus",
+            "reviewNotes",
+            "uploadedAt",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy",
+            "environment",
+            "testOnly",
+            "schemaVersion"
+          ])
+
+          && d.keys().hasOnly([
+            "documentId",
+            "candidateId",
+            "category",
+            "driveFileId",
+            "filename",
+            "mimeType",
+            "bytes",
+            "reviewStatus",
+            "reviewNotes",
+            "uploadedAt",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy",
+            "environment",
+            "testOnly",
+            "schemaVersion"
+          ])
+
+          // Document identity
+
+          && validDocumentId(documentId)
+
+          && d.documentId == documentId
+
+          && validDocumentId(d.candidateId)
+
+          // Candidate must exist in the
+          // development candidate collection.
+
+          && exists(
+            /databases/$(database)/documents/candidates_test/$(d.candidateId)
+          )
+
+          && get(
+            /databases/$(database)/documents/candidates_test/$(d.candidateId)
+          ).data.testOnly == true
+
+          // Allowed document categories
+
+          && d.category in [
+            "resume",
+            "education",
+            "disability",
+            "udid"
+          ]
+
+          // Private storage identity
+
+          && d.driveFileId is string
+
+          && d.driveFileId.matches(
+            '^[A-Za-z0-9_-]{10,200}$'
+          )
+
+          && d.filename ==
+            d.category + "_" + documentId + ".pdf"
+
+          // PDF validation
+
+          && d.mimeType == "application/pdf"
+
+          && d.bytes is int
+
+          && d.bytes >= 8
+
+          && d.bytes <= 1048576
+
+          // Initial review status
+
+          && d.reviewStatus == "pending"
+
+          && d.reviewNotes == ""
+
+          // Timestamps
+
+          && d.uploadedAt is timestamp
+
+          && d.uploadedAt <= request.time
+
+          && d.createdAt == request.time
+
+          && d.updatedAt == request.time
+
+          // Administrator ownership
+
+          && d.createdBy == request.auth.uid
+
+          && d.updatedBy == request.auth.uid
+
+          // Development environment only
+
+          && d.environment == "development"
+
+          && d.testOnly == true
+
+          && d.schemaVersion == 1;
+      }
+      
+      // ======================================
+      // DOCUMENT LIFECYCLE VALIDATION HELPERS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validLifecycleStatus(status) {
+
+        return status in [
+          "active",
+          "deleting",
+          "trashed",
+          "restoring",
+          "purging",
+          "purged"
+        ];
+      }
+
+      function validLifecycleAdministrator(uid) {
+
+        return uid is string
+
+          && uid.size() > 0
+
+          && uid.size() <= 128
+
+          && !uid.matches('.*/.*')
+          && !(uid in [
+            "ePGaYzl1hTNrcxtbNthjY4JXyl2",
+            "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
+            "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+          ])
+
+          && exists(
+            /databases/$(database)/documents/admins/$(uid)
+          )
+
+          && get(
+            /databases/$(database)/documents/admins/$(uid)
+          ).data.active == true
+
+          && get(
+            /databases/$(database)/documents/admins/$(uid)
+          ).data.role == "superadmin";
+      }
+
+      function validLifecycleEnvironment() {
+
+        return resource.data.testOnly == true
+
+          && resource.data.environment == "development"
+
+          && request.resource.data.testOnly == true
+
+          && request.resource.data.environment == "development";
+      }
+
+      function validLifecycleReason(reason) {
+
+        return reason is string
+
+          && reason.size() >= 5
+
+          && reason.size() <= 500
+
+          && reason.matches('.*[^\\s].*');
+      }
+
+
+      function validLifecycleRetention(deletedAt, eligibleAt) {
+      
+        return deletedAt is timestamp
+
+          && deletedAt <= request.time
+
+          && eligibleAt == null;
+      }
+
+      function isDocumentPurgeEligible(deletedAt) {
+      
+        return deletedAt is timestamp
+
+          && request.time >=
+            deletedAt + duration.value(7, "d");
+      }
+
+
+      // ======================================
+      // DOCUMENT DELETION TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentDeleteStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "active"
+
+          && d.lifecycleStatus == "deleting"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "deletedBy",
+            "deletionReason",
+            "purgeEligibleAt",
+            "restoredAt",
+            "restoredBy",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && d.deletedAt == request.time
+
+          && d.deletedBy == d.updatedBy
+
+          && validLifecycleReason(d.deletionReason)
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == null
+
+          && d.restoredBy == null
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      // ======================================
+      // DOCUMENT RESTORATION TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentRestoreStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "trashed"
+
+          && d.lifecycleStatus == "restoring"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      // ======================================
+      // DOCUMENT PERMANENT PURGE TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentPurgeStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "trashed"
+
+          && d.lifecycleStatus == "purging"
+
+          && validLifecycleRetention(
+            old.deletedAt,
+            old.purgeEligibleAt
+          )
+
+          && isDocumentPurgeEligible(old.deletedAt)
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      function validDocumentPurgeComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "purging"
+
+          && d.lifecycleStatus == "purged"
+
+          && validLifecycleRetention(
+            old.deletedAt,
+            old.purgeEligibleAt
+          )
+
+          && isDocumentPurgeEligible(old.deletedAt)
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "driveFileId",
+            "filename",
+            "bytes",
+            "reviewNotes",
+            "deletionReason",
+            "purgedAt",
+            "purgedBy",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && d.driveFileId == ""
+
+          && d.filename == ""
+
+          && d.bytes == 0
+
+          && d.reviewNotes == ""
+
+          && d.deletionReason == ""
+
+          && d.purgedAt == request.time
+
+          && d.purgedBy == d.updatedBy;
+      }
+
+      // ======================================
+      // CENTRAL DOCUMENT LIFECYCLE VALIDATION
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentLifecycleUpdate(documentId) {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return validLifecycleEnvironment()
+
+          && validDocumentId(documentId)
+
+          && old.documentId == documentId
+
+          && d.documentId == documentId
+
+          && old.schemaVersion == 2
+
+          && d.schemaVersion == 2
+
+          && validLifecycleStatus(old.lifecycleStatus)
+
+          && validLifecycleStatus(d.lifecycleStatus)
+
+          && d.updatedAt == request.time
+
+          && validLifecycleAdministrator(d.updatedBy)
+
+          
+          && (
+            validDocumentDeleteStart()
+          
+            || validDocumentDeleteComplete()
+          
+            || validDocumentRestoreStart()
+          
+            || validDocumentRestoreComplete()
+          );
+
+      }
+
+      function validDocumentRestoreComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "restoring"
+
+          && d.lifecycleStatus == "active"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "deletedBy",
+            "deletionReason",
+            "purgeEligibleAt",
+            "restoredAt",
+            "restoredBy",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.deletedAt == null
+
+          && d.deletedBy == null
+
+          && d.deletionReason == ""
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == request.time
+
+          && d.restoredBy == d.updatedBy
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null;
+      }
+
+      function validDocumentDeleteComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "deleting"
+
+          && d.lifecycleStatus == "trashed"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "purgeEligibleAt",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.deletedAt == request.time
+
+          && validLifecycleRetention(
+            d.deletedAt,
+            d.purgeEligibleAt
+          );
+      }
+
+      function validDocumentReview() {
+      
+        let d = request.resource.data;
+      
+        return resource.data.testOnly == true
+      
+          && resource.data.environment == "development"
+      
+          && (
+            resource.data.schemaVersion == 1
+
+            || (
+              resource.data.schemaVersion == 2
+
+              && resource.data.lifecycleStatus == "active"
+            )
+          )    
+          && d.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              "reviewStatus",
+              "reviewNotes",
+              "updatedAt",
+              "updatedBy"
+            ])
+      
+          && d.reviewStatus in [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+      
+          && d.reviewNotes is string
+      
+          && d.reviewNotes.size() <= 2000
+      
+          && d.updatedAt == request.time
+          && validLifecycleAdministrator(d.updatedBy);
+      }
+      
+
+      // ======================================
+      // PRIVATE TEST DOCUMENTS
+      // VERSION 2.3.0
+      // ======================================
+
+      match /candidate_documents_test/{documentId} {
+
+        // Administrators can read documents.
+
+        allow get, list: if isAdmin();
+
+        // Preserve existing metadata creation.
+
+        allow create: if isAdmin()
+          && validTestDocument(documentId);
+
+    
+        // ======================================
+        // RESTRICTED DOCUMENT UPDATE PERMISSIONS
+        // VERSION 2.4.0
+        // ======================================
+
+        allow update: if (
+        
+          // Restricted review backend
+
+          (
+            isDocumentReviewBackend()
+
+            && validDocumentReview()
+          )
+
+          ||
+
+          // Restricted lifecycle backend
+
+          (
+            isDocumentLifecycleBackend()
+
+            && (
+              validDocumentLifecycleMigration(documentId)
+
+              || validDocumentLifecycleUpdate(documentId)
+            )
+          )
+        );
+
+
+        // Metadata deletion remains disabled.
+
+        allow delete: if false;
+      }
+
+
+      // ======================================
+      // CONTACT MESSAGE VALIDATION
+      // VERSION 2.5.0
+      // ======================================
+
+      function validContactMessageId(messageId) {
+
+        return messageId is string
+
+          && messageId.matches(
+            '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+          );
+      }
+
+
+      // ======================================
+      // CONTACT ROLE VALIDATION
+      // ======================================
+
+      function validContactRole(role) {
+
+        return role in [
+
+          "Job Candidate",
+
+          "Employer",
+
+          "Other"
+
+        ];
+      }
+
+
+      // ======================================
+      // CONTACT SUBJECT VALIDATION
+      // ======================================
+
+      function validContactSubject(subject) {
+
+        return subject in [
+
+          "Registration Help",
+
+          "Document Upload Issue",
+
+          "Job Enquiry",
+
+          "Employer Hiring Enquiry",
+
+          "Share a Job Vacancy",
+
+          "Website Issue",
+
+          "Feedback",
+
+          "Other"
+
+        ];
+      }
+
+
+      // ======================================
+      // CONTACT STATUS VALIDATION
+      // ======================================
+
+      function validContactStatus(status) {
+
+        return status in [
+
+          "new",
+
+          "read",
+
+          "replied",
+
+          "resolved"
+
+        ];
+      }
+
+
+      // ======================================
+      // CONTACT EMAIL VALIDATION
+      // ======================================
+
+      function validContactEmail(email) {
+
+        return email is string
+
+          && email.size() >= 5
+
+          && email.size() <= 254
+
+          && email.matches(
+            '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+          );
+      }
+
+
+      // ======================================
+      // OPTIONAL CONTACT WHATSAPP
+      // ======================================
+
+      function validContactWhatsApp(whatsapp) {
+
+        return whatsapp is string
+
+          && (
+
+            whatsapp == ""
+
+            || whatsapp.matches(
+              '^[6-9][0-9]{9}$'
+            )
+
+          );
+      }
+
+
+      // ======================================
+      // SHARED CONTACT MESSAGE SCHEMA
+      //
+      // Reserved for future restricted
+      // Contact Worker authorization.
+      //
+      // Production access remains locked.
+      // ======================================
+
+      function validContactMessage(messageId, environment, testOnly) {
+
+        let d = request.resource.data;
+
+        let fields = [
+
+          "schemaVersion",
+          "environment",
+          "testOnly",
+          "role",
+          "name",
+          "email",
+          "whatsapp",
+          "subject",
+          "message",
+          "consent",
+          "consentVersion",
+          "status",
+          "source",
+          "createdAt",
+          "updatedAt",
+          "readAt",
+          "repliedAt",
+          "resolvedAt",
+          "updatedBy"
+
+        ];
+
+        return d.keys().hasAll(fields)
+
+          && d.keys().hasOnly(fields)
+
+          // Document identity
+
+          && validContactMessageId(messageId)
+
+          // Schema and environment
+
+          && d.schemaVersion is int
+
+          && d.schemaVersion == 1
+
+
+          && d.environment == environment
+
+          && d.testOnly is bool
+
+          && d.testOnly == testOnly
+
+          // Contact role
+
+          && validContactRole(d.role)
+
+          // Full name
+
+          && d.name is string
+
+          && d.name.size() >= 2
+
+          && d.name.size() <= 150
+
+          && d.name.matches('.*[^\\s].*')
+
+          // Email
+
+          && validContactEmail(d.email)
+
+          // Optional WhatsApp
+
+          && validContactWhatsApp(d.whatsapp)
+
+          // Subject
+
+          && validContactSubject(d.subject)
+
+          // Message
+
+          && d.message is string
+
+          && d.message.size() >= 10
+
+          && d.message.size() <= 3000
+
+          && d.message.matches(
+            '(?s).*[^\\s].*'
+          )
+
+          // Privacy consent
+
+          && d.consent == true
+
+          && d.consentVersion == "1.0"
+
+          // Initial message status
+
+          && validContactStatus(d.status)
+
+          && d.status == "new"
+
+          && d.source == "website_contact"
+
+          // Trusted timestamps
+
+          && d.createdAt == request.time
+
+          && d.updatedAt == request.time
+
+          // Initial inbox lifecycle
+
+          && d.readAt == null
+
+          && d.repliedAt == null
+
+          && d.resolvedAt == null
+
+          && d.updatedBy == null;
+      }
+
+
+      // ======================================
+      // RESTRICTED CONTACT BACKEND
+      // VERSION 2.6.0
+      // ======================================
+      
+      function validTestContactMessage(messageId) {
+        return validContactMessage(
+          messageId,
+          "development",
+          true
+        );
+      }
+
+      function validProductionContactMessage(messageId) {
+        return validContactMessage(
+          messageId,
+          "production",
+          false
+        );
+      }
+
+function isContactBackend() {
+        return request.auth != null
+      
+          && request.auth.uid ==
+            "ePGaYzl1hTNrcxtbNthjY4JXyl2"
+      
+          && request.auth.token.email ==
+            "contact-backend-dev@deafjobs.in"
+      
+          && request.auth.token.firebase.sign_in_provider
+            == "password"
+      
+          && !exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          );
+      }
+      
+      // ======================================
+      // DEVELOPMENT CONTACT MESSAGES
+      // VERSION 2.6.0
+      // ======================================
+      
+      match /contact_messages_test/{messageId} {
+      
+        allow get, list: if false;
+      
+        allow create: if isContactBackend()
+          && validTestContactMessage(messageId);
+      
+        allow update, delete: if false;
+      }
+
+
+      // ======================================
+      // PRODUCTION CONTACT MESSAGES
+      // VERSION 2.5.0
+      //
+      // RESTRICTED PRODUCTION CREATE ONLY
+      // No public or administrator access.
+      // ======================================
+
+      function isProductionContactBackend() {
+        return request.auth != null
+
+          && request.auth.uid ==
+            "A89KwDYV3fU8JqI4CsCtpx3I1qW2"
+
+          && request.auth.token.email ==
+            "contact-backend-prod@deafjobs.in"
+
+          && request.auth.token.firebase.sign_in_provider
+            == "password"
+
+          && !exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          );
+      }
+
+      // ======================================
+      // CONTACT ADMIN AUTHORIZATION
+      // VERSION 3.3.1
+      // ======================================
+
+      function isContactInboxAdmin() {
+        return isAdmin()
+
+          && request.auth.uid != "ePGaYzl1hTNrcxtbNthjY4JXyl2"
+
+          && request.auth.uid != "A89KwDYV3fU8JqI4CsCtpx3I1qW2"
+
+          && request.auth.uid != "nZT9eW1CyGXQq0GvrjP3UjKonPK2"
+
+          && request.auth.uid != "4KuGpJ0NJic82a3pwxQJkzbM9al2";
+      }
+
+      // ======================================
+      // CONTACT MESSAGE LIFECYCLE
+      // VERSION 3.3.1
+      // ======================================
+
+      function validContactReadTransition() {
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.status == "new"
+
+          && d.status == "read"
+
+          && old.readAt == null
+
+          && old.repliedAt == null
+
+          && old.resolvedAt == null
+
+          && d.readAt == request.time
+
+          && d.repliedAt == null
+
+          && d.resolvedAt == null;
+      }
+
+      function validContactReplyTransition() {
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.status == "read"
+
+          && d.status == "replied"
+
+          && old.readAt is timestamp
+
+          && old.repliedAt == null
+
+          && old.resolvedAt == null
+
+          && d.readAt == old.readAt
+
+          && d.repliedAt == request.time
+
+          && d.resolvedAt == null;
+      }
+
+      function validContactResolveTransition() {
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.status == "replied"
+
+          && d.status == "resolved"
+
+          && old.readAt is timestamp
+
+          && old.repliedAt is timestamp
+
+          && old.resolvedAt == null
+
+          && d.readAt == old.readAt
+
+          && d.repliedAt == old.repliedAt
+
+          && d.resolvedAt == request.time;
+      }
+
+      // ======================================
+      // CENTRAL CONTACT UPDATE VALIDATION
+      // ======================================
+
+      function validContactAdminUpdate(messageId) {
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return validContactMessageId(messageId)
+
+          && old.schemaVersion == 1
+
+          && old.environment == "production"
+
+          && old.testOnly == false
+
+          && old.createdAt is timestamp
+
+          && old.updatedAt is timestamp
+
+          && old.updatedAt >= old.createdAt
+
+          && request.time >= old.updatedAt
+
+          && d.keys().hasAll(old.keys())
+
+          && d.keys().hasOnly(old.keys())
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "status",
+            "readAt",
+            "repliedAt",
+            "resolvedAt",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validContactStatus(old.status)
+
+          && validContactStatus(d.status)
+
+          && d.updatedAt == request.time
+
+          && d.updatedBy == request.auth.uid
+
+          && (
+            validContactReadTransition()
+
+            || validContactReplyTransition()
+
+            || validContactResolveTransition()
+          );
+      }
+
+      // ======================================
+      // PRODUCTION CONTACT MESSAGES
+      // VERSION 3.3.1
+      // ======================================
+
+      match /contact_messages/{messageId} {
+      
+        allow get, list: if isContactInboxAdmin();
+
+        allow create: if isProductionContactBackend()
+          && validProductionContactMessage(messageId);
+
+        allow update: if isContactInboxAdmin()
+          && validContactAdminUpdate(messageId);
+
+        allow delete: if false;
+      }
+
+      // ======================================
+      // PRODUCTION PRIVATE DOCUMENTS
+      // VERSION 3.0.1
+      // LOCKED UNTIL DOCUMENT PHASE
+      // ======================================
+
+      match /candidate_documents/{documentId} {
+      
+        allow get, list: if false;
+
+        allow create, update, delete: if false;
+      }
+      // ======================================
+      // DEFAULT DENY
+      // ======================================
+
+      match /{document=**} {
+
+        allow read, write: if false;
+      }
+
+    }
+  }

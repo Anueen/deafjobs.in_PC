@@ -1,7 +1,7 @@
 // ==================================================
 // DEAFJOBS.IN — CONTACT PAGE
 // File: js/contact.js
-// Version: 2.0.1
+// Version: 2.0.3
 // Stage: 8A.9.12 - Production Frontend
 // Environment: Production
 //
@@ -25,7 +25,7 @@
   // ==================================================
 
   const CONFIG = Object.freeze({
-    version: "2.0.2",
+    version: "2.0.3",
 
     environment: "production",
 
@@ -1061,8 +1061,14 @@
 
     elements.turnstile.classList.add("hidden");
 
-    elements.developmentNotice.hidden = CONFIG.submissionsEnabled;
-    elements.developmentNotice.classList.toggle("hidden", CONFIG.submissionsEnabled);
+    const canSubmit =
+      CONFIG.environment === "production" &&
+      CONFIG.submissionsEnabled === true &&
+      CONFIG.allowedProductionOrigins.includes(location.origin);
+
+    elements.developmentNotice.hidden = canSubmit;
+
+    elements.developmentNotice.classList.toggle("hidden", canSubmit);
 
     elements.message.minLength = CONFIG.minMessageLength;
 
@@ -1082,10 +1088,13 @@
 
     // Enable only after successful initialization.
 
-    elements.fields.disabled = false;
+    elements.fields.disabled = !canSubmit;
 
     updateSubmitButton();
 
+    if (!canSubmit) {
+      elements.submit.disabled = true;
+    }
     // ==================================================
     // 28. INITIALIZATION MARKERS
     // ==================================================

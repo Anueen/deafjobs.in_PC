@@ -1,0 +1,1192 @@
+
+  rules_version = '2';
+
+  service cloud.firestore {
+    match /databases/{database}/documents {
+
+      // ======================================
+      // DEAFJOBS.IN
+      // FIRESTORE SECURITY RULES
+      // VERSION 2.4.0
+      // ======================================
+
+
+      // ======================================
+      // ADMIN AUTHORIZATION
+      // ======================================
+
+      function isAdmin() {
+
+        return request.auth != null
+
+          && exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          )
+
+          && get(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          ).data.active == true
+
+          && get(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          ).data.role == "superadmin";
+      }
+
+
+      // ======================================
+      // RESTRICTED DOCUMENT REVIEW BACKEND
+      // VERSION 2.3.0
+      // ======================================
+      
+      function isDocumentReviewBackend() {
+      
+        return request.auth != null
+      
+          && request.auth.uid ==
+            "nZT9eW1CyGXQq0GvrjP3UjKonPK2"
+      
+          && request.auth.token.email ==
+            "document-review-dev@deafjobs.in"
+      
+          && request.auth.token.firebase.sign_in_provider
+            == "password";
+      }
+      
+      // ======================================
+      // RESTRICTED DOCUMENT LIFECYCLE BACKEND
+      // VERSION 2.4.0
+      // ======================================
+
+      function isDocumentLifecycleBackend() {
+
+        return request.auth != null
+
+          && request.auth.uid ==
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+
+          && request.auth.token.email ==
+            "document-lifecycle-dev@deafjobs.in"
+
+          && request.auth.token.firebase.sign_in_provider
+            == "password";
+      }
+
+      // ======================================
+      // ADMIN ACCOUNTS
+      // ======================================
+
+      match /admins/{uid} {
+
+        allow get: if request.auth != null
+          && request.auth.uid == uid;
+
+        allow list: if false;
+
+        allow create, update, delete: if false;
+      }
+
+
+      // ======================================
+      // JOBS
+      // ======================================
+
+      match /jobs/{jobId} {
+
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // ARTICLES
+      // ======================================
+
+      match /articles/{articleId} {
+
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // EVENTS
+      // ======================================
+
+      match /events/{eventId} {
+
+        allow get, list: if isAdmin()
+          || resource.data.status == "published";
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // MEDIA LIBRARY
+      // ======================================
+
+      match /media/{mediaId} {
+
+        allow get, list: if isAdmin();
+
+        allow create, update, delete: if isAdmin();
+      }
+
+
+      // ======================================
+      // CANDIDATE MANAGEMENT VALIDATION
+      // ======================================
+
+      function validCandidateUpdate() {
+
+        return request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "status",
+            "verified",
+            "placementStatus",
+            "adminNotes",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && request.resource.data.status in [
+            "new",
+            "reviewing",
+            "verified",
+            "archived"
+          ]
+
+          && request.resource.data.verified is bool
+
+          && request.resource.data.placementStatus in [
+            "not-placed",
+            "shortlisted",
+            "interviewing",
+            "placed"
+          ]
+
+          && request.resource.data.adminNotes is string
+
+          && request.resource.data.adminNotes.size() <= 5000
+
+          && request.resource.data.updatedAt == request.time
+
+          && request.resource.data.updatedBy == request.auth.uid;
+      }
+
+
+      // ======================================
+      // PRODUCTION CANDIDATES
+      // ======================================
+
+      match /candidates/{candidateId} {
+
+        allow get, list: if isAdmin();
+
+        allow update: if isAdmin()
+          && validCandidateUpdate();
+
+        allow create, delete: if false;
+      }
+
+
+      // ======================================
+      // PRODUCTION DUPLICATE INDEX
+      // ======================================
+
+      match /candidate_index/{indexId} {
+
+        allow read, write: if false;
+      }
+
+
+      // ======================================
+      // DEVELOPMENT CANDIDATE VALIDATION
+      // ======================================
+
+      function validTestCandidate(candidateId) {
+
+        let d = request.resource.data;
+
+        return d.keys().hasAll([
+            "registrationId",
+            "fullname",
+            "whatsapp",
+            "email",
+            "city",
+            "state",
+            "education",
+            "jobRole",
+            "experience",
+            "skills",
+            "communication",
+            "terms",
+            "adultConfirmed",
+            "verified",
+            "whatsappVerified",
+            "emailVerified",
+            "status",
+            "placementStatus",
+            "adminNotes",
+            "documentStatus",
+            "documents",
+            "privacyVersion",
+            "schemaVersion",
+            "source",
+            "testOnly",
+            "createdBy",
+            "createdAt",
+            "updatedAt",
+            "consentAt"
+          ])
+
+          && d.keys().hasOnly([
+            "registrationId",
+            "fullname",
+            "whatsapp",
+            "email",
+            "city",
+            "state",
+            "education",
+            "jobRole",
+            "experience",
+            "skills",
+            "communication",
+            "terms",
+            "adultConfirmed",
+            "verified",
+            "whatsappVerified",
+            "emailVerified",
+            "status",
+            "placementStatus",
+            "adminNotes",
+            "documentStatus",
+            "documents",
+            "privacyVersion",
+            "schemaVersion",
+            "source",
+            "testOnly",
+            "createdBy",
+            "createdAt",
+            "updatedAt",
+            "consentAt"
+          ])
+
+          && candidateId.matches(
+            '^[a-f0-9-]{36}$'
+          )
+
+          && d.registrationId.matches(
+            '^DJ-TEST-[A-F0-9-]{36}$'
+          )
+
+          // Personal information
+
+          && d.fullname is string
+
+          && d.fullname.size() >= 2
+
+          && d.fullname.size() <= 150
+
+          && d.whatsapp is string
+
+          && d.whatsapp.matches(
+            '^[6-9][0-9]{9}$'
+          )
+
+          && d.email is string
+
+          && d.email.size() <= 254
+
+          && d.city is string
+
+          && d.city.size() > 0
+
+          && d.city.size() <= 100
+
+          && d.state is string
+
+          && d.state.size() > 0
+
+          && d.state.size() <= 100
+
+          // Education
+
+          && d.education in [
+            "Below 10th",
+            "10th Pass",
+            "12th Pass",
+            "ITI",
+            "Diploma",
+            "Graduate",
+            "Postgraduate",
+            "Other"
+          ]
+
+          // Job preference
+
+          && d.jobRole in [
+            "Back Office / Data Entry",
+            "Graphic Designer / Video Editor",
+            "Web / Software Developer",
+            "Retail / Store Executive",
+            "Hospitality / Housekeeping",
+            "Logistics / Warehouse Associate",
+            "Accountant / Finance Assistant",
+            "Other"
+          ]
+
+          // Experience
+
+          && d.experience in [
+            "Fresher",
+            "Experienced"
+          ]
+
+          // Skills and communication
+
+          && d.skills is string
+
+          && d.skills.size() <= 2000
+
+          && d.communication in [
+            "",
+            "WhatsApp / Text",
+            "Indian Sign Language",
+            "Email",
+            "Written Communication",
+            "Other"
+          ]
+
+          // Consent and verification
+
+          && d.terms == true
+
+          && d.adultConfirmed == true
+
+          && d.verified == false
+
+          && d.whatsappVerified == false
+
+          && d.emailVerified == false
+
+          // Initial management status
+
+          && d.status == "new"
+
+          && d.placementStatus == "not-placed"
+
+          && d.adminNotes == ""
+
+          && d.documentStatus == "not-submitted"
+
+          // Initial documents
+
+          && d.documents is list
+
+          && d.documents.size() == 0
+
+          // Environment and schema
+
+          && d.privacyVersion == "2.0"
+
+          && d.schemaVersion == 2
+
+          && d.source == "development"
+
+          && d.testOnly == true
+
+          // Ownership and timestamps
+
+          && d.createdBy == request.auth.uid
+
+          && d.createdAt == request.time
+
+          && d.updatedAt == request.time
+
+          && d.consentAt == request.time
+
+          // Require a matching duplicate index
+          // in the same atomic database operation.
+
+          && !exists(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          )
+
+          && getAfter(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          ).data.candidateId == candidateId
+
+          && getAfter(
+            /databases/$(database)/documents/candidate_index_test/$(d.whatsapp)
+          ).data.registrationId == d.registrationId;
+      }
+
+
+      // ======================================
+      // DEVELOPMENT TEST CANDIDATES
+      // ======================================
+
+      match /candidates_test/{candidateId} {
+
+        allow get, list: if isAdmin();
+
+        allow create: if isAdmin()
+          && validTestCandidate(candidateId);
+
+        allow update: if isAdmin()
+          && validCandidateUpdate();
+
+        allow delete: if false;
+      }
+
+
+      // ======================================
+      // DEVELOPMENT DUPLICATE INDEX
+      // ======================================
+
+      match /candidate_index_test/{indexId} {
+
+        allow get: if isAdmin();
+
+        allow list: if false;
+
+        allow create: if isAdmin()
+
+          && indexId.matches(
+            '^[6-9][0-9]{9}$'
+          )
+
+          && request.resource.data.keys().hasAll([
+            "candidateId",
+            "registrationId",
+            "schemaVersion",
+            "testOnly",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            "candidateId",
+            "registrationId",
+            "schemaVersion",
+            "testOnly",
+            "createdAt"
+          ])
+
+          && request.resource.data.candidateId is string
+
+          && request.resource.data.candidateId.matches(
+            '^[a-f0-9-]{36}$'
+          )
+
+          && request.resource.data.registrationId.matches(
+            '^DJ-TEST-[A-F0-9-]{36}$'
+          )
+
+          && request.resource.data.schemaVersion == 1
+
+          && request.resource.data.testOnly == true
+
+          && request.resource.data.createdAt == request.time
+
+          // Require a new matching candidate
+          // in the same atomic database operation.
+
+          && !exists(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          )
+
+          && getAfter(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          ).data.whatsapp == indexId
+
+          && getAfter(
+            /databases/$(database)/documents/candidates_test/$(request.resource.data.candidateId)
+          ).data.registrationId
+            == request.resource.data.registrationId;
+
+        allow update, delete: if false;
+      }
+
+
+      // ======================================
+      // DOCUMENT SCHEMA V1 TO V2 MIGRATION
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentLifecycleMigration(documentId) {
+      
+        let d = request.resource.data;
+
+        return validLifecycleEnvironment()
+
+          && validDocumentId(documentId)
+
+          && resource.data.documentId == documentId
+
+          && resource.data.schemaVersion == 1
+
+          && d.schemaVersion == 2
+
+          && d.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              "schemaVersion",
+              "lifecycleStatus",
+              "deletedAt",
+              "deletedBy",
+              "deletionReason",
+              "purgeEligibleAt",
+              "restoredAt",
+              "restoredBy",
+              "purgedAt",
+              "purgedBy",
+              "lifecycleOperationId",
+              "updatedAt",
+              "updatedBy"
+            ])
+
+          && d.lifecycleStatus == "active"
+
+          && d.deletedAt == null
+
+          && d.deletedBy == null
+
+          && d.deletionReason == ""
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == null
+
+          && d.restoredBy == null
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null
+
+          && d.lifecycleOperationId == null
+
+          && d.updatedAt == request.time
+
+          && validLifecycleAdministrator(d.updatedBy);
+      }
+
+      // ======================================
+      // PRIVATE DOCUMENT ID VALIDATION
+      // NEW IN VERSION 2.2
+      // ======================================
+
+      function validDocumentId(id) {
+
+        return id is string
+
+          && id.matches(
+            '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+          );
+      }
+
+
+      // ======================================
+      // PRIVATE TEST DOCUMENT VALIDATION
+      // NEW IN VERSION 2.2
+      // ======================================
+
+      function validTestDocument(documentId) {
+
+        let d = request.resource.data;
+
+        return d.keys().hasAll([
+            "documentId",
+            "candidateId",
+            "category",
+            "driveFileId",
+            "filename",
+            "mimeType",
+            "bytes",
+            "reviewStatus",
+            "reviewNotes",
+            "uploadedAt",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy",
+            "environment",
+            "testOnly",
+            "schemaVersion"
+          ])
+
+          && d.keys().hasOnly([
+            "documentId",
+            "candidateId",
+            "category",
+            "driveFileId",
+            "filename",
+            "mimeType",
+            "bytes",
+            "reviewStatus",
+            "reviewNotes",
+            "uploadedAt",
+            "createdAt",
+            "createdBy",
+            "updatedAt",
+            "updatedBy",
+            "environment",
+            "testOnly",
+            "schemaVersion"
+          ])
+
+          // Document identity
+
+          && validDocumentId(documentId)
+
+          && d.documentId == documentId
+
+          && validDocumentId(d.candidateId)
+
+          // Candidate must exist in the
+          // development candidate collection.
+
+          && exists(
+            /databases/$(database)/documents/candidates_test/$(d.candidateId)
+          )
+
+          && get(
+            /databases/$(database)/documents/candidates_test/$(d.candidateId)
+          ).data.testOnly == true
+
+          // Allowed document categories
+
+          && d.category in [
+            "resume",
+            "education",
+            "disability",
+            "udid"
+          ]
+
+          // Private storage identity
+
+          && d.driveFileId is string
+
+          && d.driveFileId.matches(
+            '^[A-Za-z0-9_-]{10,200}$'
+          )
+
+          && d.filename ==
+            d.category + "_" + documentId + ".pdf"
+
+          // PDF validation
+
+          && d.mimeType == "application/pdf"
+
+          && d.bytes is int
+
+          && d.bytes >= 8
+
+          && d.bytes <= 1048576
+
+          // Initial review status
+
+          && d.reviewStatus == "pending"
+
+          && d.reviewNotes == ""
+
+          // Timestamps
+
+          && d.uploadedAt is timestamp
+
+          && d.uploadedAt <= request.time
+
+          && d.createdAt == request.time
+
+          && d.updatedAt == request.time
+
+          // Administrator ownership
+
+          && d.createdBy == request.auth.uid
+
+          && d.updatedBy == request.auth.uid
+
+          // Development environment only
+
+          && d.environment == "development"
+
+          && d.testOnly == true
+
+          && d.schemaVersion == 1;
+      }
+      
+      // ======================================
+      // DOCUMENT LIFECYCLE VALIDATION HELPERS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validLifecycleStatus(status) {
+
+        return status in [
+          "active",
+          "deleting",
+          "trashed",
+          "restoring",
+          "purging",
+          "purged"
+        ];
+      }
+
+      function validLifecycleAdministrator(uid) {
+
+        return uid is string
+
+          && uid.size() > 0
+
+          && uid.size() <= 128
+
+          && !uid.matches('.*/.*')
+
+          && exists(
+            /databases/$(database)/documents/admins/$(uid)
+          )
+
+          && get(
+            /databases/$(database)/documents/admins/$(uid)
+          ).data.active == true
+
+          && get(
+            /databases/$(database)/documents/admins/$(uid)
+          ).data.role == "superadmin";
+      }
+
+      function validLifecycleEnvironment() {
+
+        return resource.data.testOnly == true
+
+          && resource.data.environment == "development"
+
+          && request.resource.data.testOnly == true
+
+          && request.resource.data.environment == "development";
+      }
+
+      function validLifecycleReason(reason) {
+
+        return reason is string
+
+          && reason.size() >= 5
+
+          && reason.size() <= 500
+
+          && reason.matches('.*[^\\s].*');
+      }
+
+
+      function validLifecycleRetention(deletedAt, eligibleAt) {
+      
+        return deletedAt is timestamp
+
+          && deletedAt <= request.time
+
+          && eligibleAt == null;
+      }
+
+      function isDocumentPurgeEligible(deletedAt) {
+      
+        return deletedAt is timestamp
+
+          && request.time >=
+            deletedAt + duration.value(7, "d");
+      }
+
+
+      // ======================================
+      // DOCUMENT DELETION TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentDeleteStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "active"
+
+          && d.lifecycleStatus == "deleting"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "deletedBy",
+            "deletionReason",
+            "purgeEligibleAt",
+            "restoredAt",
+            "restoredBy",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && d.deletedAt == request.time
+
+          && d.deletedBy == d.updatedBy
+
+          && validLifecycleReason(d.deletionReason)
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == null
+
+          && d.restoredBy == null
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      // ======================================
+      // DOCUMENT RESTORATION TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentRestoreStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "trashed"
+
+          && d.lifecycleStatus == "restoring"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      // ======================================
+      // DOCUMENT PERMANENT PURGE TRANSITIONS
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentPurgeStart() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "trashed"
+
+          && d.lifecycleStatus == "purging"
+
+          && validLifecycleRetention(
+            old.deletedAt,
+            old.purgeEligibleAt
+          )
+
+          && isDocumentPurgeEligible(old.deletedAt)
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "lifecycleOperationId",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(d.lifecycleOperationId)
+
+          && d.lifecycleOperationId != old.lifecycleOperationId;
+      }
+
+      function validDocumentPurgeComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "purging"
+
+          && d.lifecycleStatus == "purged"
+
+          && validLifecycleRetention(
+            old.deletedAt,
+            old.purgeEligibleAt
+          )
+
+          && isDocumentPurgeEligible(old.deletedAt)
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "driveFileId",
+            "filename",
+            "bytes",
+            "reviewNotes",
+            "deletionReason",
+            "purgedAt",
+            "purgedBy",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && d.driveFileId == ""
+
+          && d.filename == ""
+
+          && d.bytes == 0
+
+          && d.reviewNotes == ""
+
+          && d.deletionReason == ""
+
+          && d.purgedAt == request.time
+
+          && d.purgedBy == d.updatedBy;
+      }
+
+      // ======================================
+      // CENTRAL DOCUMENT LIFECYCLE VALIDATION
+      // VERSION 2.4.0
+      // ======================================
+
+      function validDocumentLifecycleUpdate(documentId) {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return validLifecycleEnvironment()
+
+          && validDocumentId(documentId)
+
+          && old.documentId == documentId
+
+          && d.documentId == documentId
+
+          && old.schemaVersion == 2
+
+          && d.schemaVersion == 2
+
+          && validLifecycleStatus(old.lifecycleStatus)
+
+          && validLifecycleStatus(d.lifecycleStatus)
+
+          && d.updatedAt == request.time
+
+          && validLifecycleAdministrator(d.updatedBy)
+
+          
+          && (
+            validDocumentDeleteStart()
+          
+            || validDocumentDeleteComplete()
+          
+            || validDocumentRestoreStart()
+          
+            || validDocumentRestoreComplete()
+          );
+
+      }
+
+      function validDocumentRestoreComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "restoring"
+
+          && d.lifecycleStatus == "active"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "deletedBy",
+            "deletionReason",
+            "purgeEligibleAt",
+            "restoredAt",
+            "restoredBy",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.deletedAt == null
+
+          && d.deletedBy == null
+
+          && d.deletionReason == ""
+
+          && d.purgeEligibleAt == null
+
+          && d.restoredAt == request.time
+
+          && d.restoredBy == d.updatedBy
+
+          && d.purgedAt == null
+
+          && d.purgedBy == null;
+      }
+
+      function validDocumentDeleteComplete() {
+      
+        let old = resource.data;
+        let d = request.resource.data;
+
+        return old.lifecycleStatus == "deleting"
+
+          && d.lifecycleStatus == "trashed"
+
+          && d.diff(old).affectedKeys().hasOnly([
+            "lifecycleStatus",
+            "deletedAt",
+            "purgeEligibleAt",
+            "updatedAt",
+            "updatedBy"
+          ])
+
+          && validDocumentId(old.lifecycleOperationId)
+
+          && d.deletedAt == request.time
+
+          && validLifecycleRetention(
+            d.deletedAt,
+            d.purgeEligibleAt
+          );
+      }
+
+      function validDocumentReview() {
+      
+        let d = request.resource.data;
+      
+        return resource.data.testOnly == true
+      
+          && resource.data.environment == "development"
+      
+          && (
+            resource.data.schemaVersion == 1
+
+            || (
+              resource.data.schemaVersion == 2
+
+              && resource.data.lifecycleStatus == "active"
+            )
+          )    
+          && d.diff(resource.data)
+            .affectedKeys()
+            .hasOnly([
+              "reviewStatus",
+              "reviewNotes",
+              "updatedAt",
+              "updatedBy"
+            ])
+      
+          && d.reviewStatus in [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+      
+          && d.reviewNotes is string
+      
+          && d.reviewNotes.size() <= 2000
+      
+          && d.updatedAt == request.time
+      
+          && d.updatedBy is string
+      
+          && d.updatedBy.size() > 0
+      
+          && d.updatedBy.size() <= 128
+      
+          && !d.updatedBy.matches('.*/.*')
+      
+          && exists(
+            /databases/$(database)/documents/admins/$(d.updatedBy)
+          )
+      
+          && get(
+            /databases/$(database)/documents/admins/$(d.updatedBy)
+          ).data.active == true
+      
+          && get(
+            /databases/$(database)/documents/admins/$(d.updatedBy)
+          ).data.role == "superadmin";
+      }
+      
+
+      // ======================================
+      // PRIVATE TEST DOCUMENTS
+      // VERSION 2.3.0
+      // ======================================
+
+      match /candidate_documents_test/{documentId} {
+
+        // Administrators can read documents.
+
+        allow get, list: if isAdmin();
+
+        // Preserve existing metadata creation.
+
+        allow create: if isAdmin()
+          && validTestDocument(documentId);
+
+    
+        // ======================================
+        // RESTRICTED DOCUMENT UPDATE PERMISSIONS
+        // VERSION 2.4.0
+        // ======================================
+
+        allow update: if (
+        
+          // Restricted review backend
+
+          (
+            isDocumentReviewBackend()
+
+            && validDocumentReview()
+          )
+
+          ||
+
+          // Restricted lifecycle backend
+
+          (
+            isDocumentLifecycleBackend()
+
+            && (
+              validDocumentLifecycleMigration(documentId)
+
+              || validDocumentLifecycleUpdate(documentId)
+            )
+          )
+        );
+
+
+        // Metadata deletion remains disabled.
+
+        allow delete: if false;
+      }
+
+
+      // ======================================
+      // DEFAULT DENY
+      // ======================================
+
+      match /{document=**} {
+
+        allow read, write: if false;
+      }
+
+    }
+  }

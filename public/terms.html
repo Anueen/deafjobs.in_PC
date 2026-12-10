@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://deafjobs.in/terms.html" />
     <link rel="icon" type="image/png" href="img/logo.png" />
 
-    <link rel="stylesheet" href="/css/tailwind.min.css">
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
     <script src="js/script.js" defer></script>
   </head>
@@ -34,7 +34,7 @@
     <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
         <!-- Logo -->
-        <a href="index.html" class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-3">
           <img
             src="img/logo.webp"
             alt=""
@@ -55,26 +55,26 @@
         </a>
 
         <!-- Desktop Navigation -->
-        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
-          <a href="index.html" aria-current="page" class="font-semibold text-blue-700"> Home </a>
+        <nav aria-label="Main navigation" class="hidden items-center gap-6 xl:flex">
+          <a href="/" aria-current="page" class="font-semibold text-blue-700"> Home </a>
 
-          <a href="jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/jobs" class="font-medium text-slate-600 transition hover:text-blue-700">
             Jobs
           </a>
-          <a href="events.html" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+          <a href="/events" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
             Events
           </a>
 
-          <a href="about.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/about" class="font-medium text-slate-600 transition hover:text-blue-700">
             About
           </a>
-          <a href="blog.html" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
-          <a href="contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/blog" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
+          <a href="/contact" class="font-medium text-slate-600 transition hover:text-blue-700">
             Contact
           </a>
 
           <a
-            href="register.html"
+            href="/register"
             class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
           >
             <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
@@ -89,7 +89,7 @@
           aria-label="Open navigation"
           aria-expanded="false"
           aria-controls="mobileMenu"
-          class="rounded-xl border border-slate-200 p-3 lg:hidden"
+          class="rounded-xl border border-slate-200 p-3 xl:hidden"
         >
           <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
         </button>
@@ -99,25 +99,25 @@
       <nav
         id="mobileMenu"
         aria-label="Mobile navigation"
-        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
+        class="hidden border-t border-slate-200 bg-white px-5 py-5 xl:hidden"
       >
         <div class="flex flex-col gap-2">
           <a
-            href="index.html"
+            href="/"
             aria-current="page"
             class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
           >
             Home
           </a>
 
-          <a href="jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
+          <a href="/jobs" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
 
-          <a href="about.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
-          <a href="blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
-          <a href="contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
+          <a href="/about" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
+          <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
+          <a href="/contact" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
 
           <a
-            href="register.html"
+            href="/register"
             class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
           >
             Register Now
@@ -130,7 +130,7 @@
     <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 lg:py-12">
       <!-- BREADCRUMB -->
       <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-sm text-slate-500">
-        <a href="index.html" class="hover:text-blue-700"> Home </a>
+        <a href="/" class="hover:text-blue-700"> Home </a>
 
         <i data-lucide="chevron-right" class="h-4 w-4"></i>
 
@@ -209,7 +209,7 @@
 
           <div class="mt-8 border-t border-slate-200 pt-6">
             <a
-              href="privacy.html"
+              href="/privacy"
               class="flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
             >
               <i data-lucide="shield-check" class="h-4 w-4"></i>
@@ -338,10 +338,7 @@
 
               <p class="mt-3">
                 Please read our
-                <a
-                  href="privacy.html"
-                  class="font-semibold text-blue-700 underline underline-offset-4"
-                >
+                <a href="/privacy" class="font-semibold text-blue-700 underline underline-offset-4">
                   Privacy Policy
                 </a>
                 before submitting personal information or documents.
@@ -472,7 +469,7 @@
               </p>
 
               <a
-                href="privacy.html"
+                href="/privacy"
                 class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline"
               >
                 Read Privacy Policy
@@ -530,7 +527,7 @@
                 </a>
 
                 <a
-                  href="contact.html"
+                  href="/contact"
                   class="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
                 >
                   <i data-lucide="message-square" class="h-4 w-4"></i>
@@ -546,7 +543,7 @@
             class="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6"
           >
             <a
-              href="index.html"
+              href="/"
               class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700"
             >
               <i data-lucide="arrow-left" class="h-4 w-4"></i>
@@ -555,7 +552,7 @@
             </a>
 
             <a
-              href="privacy.html"
+              href="/privacy"
               class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline"
             >
               Privacy Policy
@@ -573,7 +570,7 @@
         class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-7 sm:flex-row lg:px-8"
       >
         <div class="text-center sm:text-left">
-          <a href="index.html" class="text-base font-extrabold tracking-tight">
+          <a href="/" class="text-base font-extrabold tracking-tight">
             DeafJobs<span class="text-blue-700">.in</span>
           </a>
 
@@ -584,17 +581,17 @@
           aria-label="Footer navigation"
           class="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-slate-600"
         >
-          <a href="about.html" class="hover:text-blue-700"> About </a>
+          <a href="/about" class="hover:text-blue-700"> About </a>
 
-          <a href="blog.html" class="hover:text-blue-700"> Blog </a>
+          <a href="/blog" class="hover:text-blue-700"> Blog </a>
 
-          <a href="privacy.html" class="hover:text-blue-700"> Privacy Policy </a>
+          <a href="/privacy" class="hover:text-blue-700"> Privacy Policy </a>
 
-          <a href="terms.html" aria-current="page" class="font-semibold text-blue-700">
+          <a href="/terms" aria-current="page" class="font-semibold text-blue-700">
             Terms of Use
           </a>
 
-          <a href="contact.html" class="hover:text-blue-700"> Contact </a>
+          <a href="/contact" class="hover:text-blue-700"> Contact </a>
         </nav>
       </div>
     </footer>
