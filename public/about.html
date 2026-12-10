@@ -1,17 +1,15 @@
-
 <!doctype html>
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>About Us – Accessible Employment & Career Support | DeafJobs.in</title>
+    <title>About DeafJobs.in | Jobs &amp; Career Support for Deaf People</title>
 
     <meta
       name="description"
-      content="Learn about DeafJobs.in, our founder Anurag Kohli, and our mission to provide accessible job information, career guidance, events and training for Deaf and Hard-of-Hearing individuals."
+      content="DeafJobs.in is an independent job and career information platform for Deaf and Hard-of-Hearing people in India, founded by Anurag Kohli."
     />
-
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1d4ed8" />
 
@@ -29,7 +27,9 @@
     />
 
     <meta property="og:url" content="https://deafjobs.in/about" />
-    <meta property="og:image" content="https://deafjobs.in/img/og-image.png" />
+    <meta property="og:image" content="https://deafjobs.in/img/og-image-about.png" />
+    <meta property="og:image:alt" content="About DeafJobs.in and its founder Anurag Kohli" />
+
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter -->
@@ -39,8 +39,7 @@
       name="twitter:description"
       content="Supporting accessible employment and career opportunities for the Deaf community."
     />
-    <meta name="twitter:image" content="https://deafjobs.in/img/og-image.png" />
-
+    <meta name="twitter:image" content="https://deafjobs.in/img/og-about.png" />
     <!-- Local CSS -->
     <link rel="stylesheet" href="/css/tailwind.min.css" />
 
@@ -48,7 +47,6 @@
     <script src="/js/vendor/lucide.min.js" defer></script>
     <script src="/js/script.js" defer></script>
 
-    <!-- Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -58,8 +56,25 @@
             "@id": "https://deafjobs.in/about#webpage",
             "url": "https://deafjobs.in/about",
             "name": "About DeafJobs.in",
+            "description": "Learn about the mission, founder and employment information services of DeafJobs.in.",
             "inLanguage": "en-IN",
+            "isPartOf": {
+              "@id": "https://deafjobs.in/#website"
+            },
             "about": {
+              "@id": "https://deafjobs.in/#organization"
+            },
+            "publisher": {
+              "@id": "https://deafjobs.in/#organization"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://deafjobs.in/#website",
+            "name": "DeafJobs.in",
+            "url": "https://deafjobs.in/",
+            "inLanguage": "en-IN",
+            "publisher": {
               "@id": "https://deafjobs.in/#organization"
             }
           },
@@ -70,20 +85,17 @@
             "url": "https://deafjobs.in/",
             "logo": "https://deafjobs.in/img/logo.png",
             "email": "contact@deafjobs.in",
-            "description": "An independent employment information and career support platform for Deaf and Hard-of-Hearing individuals, with an initial focus on North India.",
+            "description": "An independent job and career information platform for Deaf and Hard-of-Hearing candidates in India.",
             "founder": {
               "@id": "https://deafjobs.in/about#founder"
             },
-            "sameAs": [
-              "https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
-            ]
+            "sameAs": ["https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"]
           },
           {
             "@type": "Person",
             "@id": "https://deafjobs.in/about#founder",
             "name": "Anurag Kohli",
             "jobTitle": "Founder and Web Developer",
-            "image": "https://deafjobs.in/img/anurag-kohli.jpg",
             "worksFor": {
               "@id": "https://deafjobs.in/#organization"
             }
@@ -94,7 +106,6 @@
   </head>
 
   <body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
-
     <!-- ACCESSIBILITY -->
     <a
       href="#main-content"
@@ -109,7 +120,6 @@
 
     <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-
         <!-- Logo -->
         <a href="/" class="flex items-center gap-3">
           <img
@@ -132,40 +142,34 @@
         </a>
 
         <!-- Desktop Navigation -->
-        <nav aria-label="Main navigation" class="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Main navigation" class="hidden items-center gap-6 xl:flex">
+          <a href="/" class="font-medium text-slate-600 transition hover:text-blue-700"> Home </a>
 
-          <a href="/" class="font-medium text-slate-600 transition hover:text-blue-700">
-            Home
-          </a>
-
-          <a href="/jobs.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/jobs" class="font-medium text-slate-600 transition hover:text-blue-700">
             Jobs
           </a>
 
-          <a href="/events.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/events" class="font-medium text-slate-600 transition hover:text-blue-700">
             Events
           </a>
 
-          <a href="/about.html" aria-current="page" class="font-semibold text-blue-700">
-            About
-          </a>
+          <a href="/about" aria-current="page" class="font-semibold text-blue-700"> About </a>
 
-          <a href="/blog.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/blog" class="font-medium text-slate-600 transition hover:text-blue-700">
             Blog
           </a>
 
-          <a href="/contact.html" class="font-medium text-slate-600 transition hover:text-blue-700">
+          <a href="/contact" class="font-medium text-slate-600 transition hover:text-blue-700">
             Contact
           </a>
 
           <a
-            href="/register.html"
+            href="/register"
             class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
           >
             <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
             Register
           </a>
-
         </nav>
 
         <!-- Mobile Menu Button -->
@@ -175,97 +179,88 @@
           aria-label="Open navigation"
           aria-expanded="false"
           aria-controls="mobileMenu"
-          class="rounded-xl border border-slate-200 p-3 lg:hidden"
+          class="rounded-xl border border-slate-200 p-3 xl:hidden"
         >
           <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
         </button>
-
       </div>
 
       <!-- Mobile Navigation -->
       <nav
         id="mobileMenu"
         aria-label="Mobile navigation"
-        class="hidden border-t border-slate-200 bg-white px-5 py-5 lg:hidden"
+        class="hidden border-t border-slate-200 bg-white px-5 py-5 xl:hidden"
       >
         <div class="flex flex-col gap-2">
+          <a href="/" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Home </a>
 
-          <a href="/" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Home
-          </a>
+          <a href="/jobs" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
 
-          <a href="/jobs.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Jobs
-          </a>
-
-          <a href="/events.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Events
-          </a>
+          <a href="/events" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
 
           <a
-            href="/about.html"
+            href="/about"
             aria-current="page"
             class="rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
           >
             About
           </a>
 
-          <a href="/blog.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Blog
-          </a>
+          <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
 
-          <a href="/contact.html" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Contact
-          </a>
+          <a href="/contact" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
 
           <a
-            href="/register.html"
+            href="/register"
             class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
           >
             Register Now
           </a>
-
         </div>
       </nav>
     </header>
 
     <main id="main-content" class="flex-1">
-
       <!-- ==========================================
            HERO
       =========================================== -->
 
       <section class="border-b border-blue-100 bg-linear-to-br from-blue-50 via-white to-indigo-50">
-
-        <div class="mx-auto grid max-w-7xl items-center gap-8 px-5 py-10 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16">
-
+        <div
+          class="mx-auto grid max-w-7xl items-center gap-8 px-5 py-10 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-16"
+        >
           <div>
-
-            <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-xs font-bold text-blue-700">
+            <div
+              class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-xs font-bold text-blue-700"
+            >
               <i data-lucide="heart-handshake" class="h-4 w-4" aria-hidden="true"></i>
               ABOUT DEAFJOBS.IN
             </div>
 
-            <h1 class="mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
-              Talent deserves
-              <span class="text-blue-700">equal opportunity.</span>
+            <h1
+              class="mt-5 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+            >
+              About
+              <span class="text-blue-700">DeafJobs.in</span>
             </h1>
 
-            <p class="mt-5 max-w-xl text-base leading-relaxed text-slate-600 lg:text-lg">
-              DeafJobs.in is an independent employment information and career
-              support platform for Deaf and Hard-of-Hearing individuals.
+            <p class="mt-4 text-xl font-bold text-slate-800 sm:text-2xl">
+              Talent deserves equal opportunity.
             </p>
 
-            <p class="mt-3 max-w-xl leading-relaxed text-slate-600">
-              We make it easier to discover job vacancies, accessible events,
-              training opportunities and practical career guidance, with an
-              initial focus on North India.
+            <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
+              DeafJobs.in is an independent job and career information platform for Deaf and
+              Hard-of-Hearing candidates in India.
+            </p>
+
+            <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              Discover jobs, events, training and career guidance, with a special focus on North
+              India.
             </p>
 
             <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-
               <a
-                href="/jobs.html"
+                href="/jobs"
                 class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-bold text-white hover:bg-blue-800"
               >
                 <i data-lucide="briefcase-business" class="h-5 w-5" aria-hidden="true"></i>
@@ -274,32 +269,43 @@
               </a>
 
               <a
-                href="/register.html"
+                href="/register"
                 class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold hover:border-blue-600 hover:text-blue-700"
               >
                 <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
                 Register for Free
               </a>
-
             </div>
 
-            <div class="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-slate-600 sm:text-sm">
-
+            <div
+              class="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-xs font-medium text-slate-600 sm:text-sm"
+            >
               <span class="flex items-center gap-2">
-                <i data-lucide="circle-check" class="h-4 w-4 text-emerald-600" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                ></i>
                 Free access
               </span>
 
               <span class="flex items-center gap-2">
-                <i data-lucide="circle-check" class="h-4 w-4 text-emerald-600" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                ></i>
                 No login required
               </span>
 
               <span class="flex items-center gap-2">
-                <i data-lucide="circle-check" class="h-4 w-4 text-emerald-600" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-4 w-4 text-emerald-600"
+                  aria-hidden="true"
+                ></i>
                 Text-based support
               </span>
-
             </div>
           </div>
 
@@ -307,7 +313,7 @@
           <div>
             <div class="overflow-hidden rounded-3xl border border-blue-100 bg-white p-3 shadow-sm">
               <img
-                src="/img/hero-illustration.jpg"
+                src="/img/about-illustration.png"
                 alt="An illustration of inclusive employment opportunities for Deaf professionals"
                 fetchpriority="high"
                 decoding="async"
@@ -315,12 +321,13 @@
               />
             </div>
 
-            <p class="mt-3 flex items-center justify-center gap-2 text-center text-xs font-semibold text-slate-600">
+            <p
+              class="mt-3 flex items-center justify-center gap-2 text-center text-xs font-semibold text-slate-600"
+            >
               <i data-lucide="heart-handshake" class="h-4 w-4 text-blue-700" aria-hidden="true"></i>
               Equal Opportunity. Better Tomorrow.
             </p>
           </div>
-
         </div>
       </section>
 
@@ -329,42 +336,34 @@
       =========================================== -->
 
       <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
         <div class="mb-8 text-center">
+          <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Our Platform</p>
 
-          <p class="text-xs font-bold uppercase tracking-widest text-blue-700">
-            Our Platform
-          </p>
-
-          <h2 class="mt-2 text-3xl font-extrabold tracking-tight">
-            What we offer
-          </h2>
+          <h2 class="mt-2 text-3xl font-extrabold tracking-tight">What we offer</h2>
 
           <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Find useful employment information and career resources in one place.
-            No account is required to browse our public content.
+            Find useful employment information and career resources in one place. No account is
+            required to browse our public content.
           </p>
-
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
           <!-- Jobs -->
           <a
-            href="/jobs.html"
+            href="/jobs"
             class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-300 hover:shadow-md"
           >
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+            >
               <i data-lucide="briefcase-business" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
-            <h3 class="mt-4 text-lg font-extrabold">
-              Job Opportunities
-            </h3>
+            <h3 class="mt-4 text-lg font-extrabold">Job Opportunities</h3>
 
             <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-              Explore government and private job vacancies, internships,
-              apprenticeships and other employment opportunities.
+              Explore government and private job vacancies, internships, apprenticeships and other
+              employment opportunities.
             </p>
 
             <span class="mt-5 flex items-center gap-2 text-sm font-bold text-blue-700">
@@ -375,20 +374,20 @@
 
           <!-- Events -->
           <a
-            href="/events.html"
+            href="/events"
             class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-300 hover:shadow-md"
           >
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-50 text-violet-700"
+            >
               <i data-lucide="calendar-days" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
-            <h3 class="mt-4 text-lg font-extrabold">
-              Events &amp; Training
-            </h3>
+            <h3 class="mt-4 text-lg font-extrabold">Events &amp; Training</h3>
 
             <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-              Discover job fairs, workshops, webinars, skill development
-              programmes and community events.
+              Discover job fairs, workshops, webinars, skill development programmes and community
+              events.
             </p>
 
             <span class="mt-5 flex items-center gap-2 text-sm font-bold text-blue-700">
@@ -399,20 +398,20 @@
 
           <!-- Career Guidance -->
           <a
-            href="/blog.html"
+            href="/blog"
             class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-300 hover:shadow-md"
           >
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-700"
+            >
               <i data-lucide="book-open" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
-            <h3 class="mt-4 text-lg font-extrabold">
-              Career Guidance
-            </h3>
+            <h3 class="mt-4 text-lg font-extrabold">Career Guidance</h3>
 
             <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-              Read practical articles about resumes, interviews, workplace
-              communication, computer skills and job search safety.
+              Read practical articles about resumes, interviews, workplace communication, computer
+              skills and job search safety.
             </p>
 
             <span class="mt-5 flex items-center gap-2 text-sm font-bold text-blue-700">
@@ -428,17 +427,17 @@
             rel="noopener noreferrer"
             class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-emerald-300 hover:shadow-md"
           >
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"
+            >
               <i data-lucide="message-circle" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
-            <h3 class="mt-4 text-lg font-extrabold">
-              WhatsApp Updates
-            </h3>
+            <h3 class="mt-4 text-lg font-extrabold">WhatsApp Updates</h3>
 
             <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">
-              Follow our official WhatsApp Channel for job announcements,
-              events and useful career information.
+              Follow our official WhatsApp Channel for job announcements, events and useful career
+              information.
             </p>
 
             <span class="mt-5 flex items-center gap-2 text-sm font-bold text-emerald-700">
@@ -446,7 +445,6 @@
               <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
             </span>
           </a>
-
         </div>
       </section>
 
@@ -455,71 +453,55 @@
       =========================================== -->
 
       <section class="border-y border-slate-200 bg-white">
-
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
           <div class="mb-7 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">Our Purpose</p>
 
-            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">
-              Our Purpose
-            </p>
-
-            <h2 class="mt-2 text-3xl font-extrabold tracking-tight">
-              Building a better future
-            </h2>
-
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight">Building a better future</h2>
           </div>
 
           <div class="grid gap-5 md:grid-cols-2">
-
             <!-- Mission -->
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:p-8">
-
-              <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+              <div
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-700"
+              >
                 <i data-lucide="target" class="h-7 w-7" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-5 text-2xl font-extrabold">
-                Our Mission
-              </h3>
+              <h3 class="mt-5 text-2xl font-extrabold">Our Mission</h3>
 
               <p class="mt-3 leading-relaxed text-slate-600">
-                To make employment information, career resources and skill
-                development opportunities easier to access for Deaf and
-                Hard-of-Hearing individuals.
+                To make employment information, career resources and skill development opportunities
+                easier to access for Deaf and Hard-of-Hearing individuals.
               </p>
 
               <p class="mt-3 leading-relaxed text-slate-600">
-                We aim to reduce information and communication barriers through
-                clear, practical and accessible digital services.
+                We aim to reduce information and communication barriers through clear, practical and
+                accessible digital services.
               </p>
-
             </article>
 
             <!-- Vision -->
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:p-8">
-
-              <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
+              <div
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700"
+              >
                 <i data-lucide="eye" class="h-7 w-7" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-5 text-2xl font-extrabold">
-                Our Vision
-              </h3>
+              <h3 class="mt-5 text-2xl font-extrabold">Our Vision</h3>
 
               <p class="mt-3 leading-relaxed text-slate-600">
-                A future where Deaf and Hard-of-Hearing individuals have equal
-                access to meaningful employment, professional development and
-                independent career decisions.
+                A future where Deaf and Hard-of-Hearing individuals have equal access to meaningful
+                employment, professional development and independent career decisions.
               </p>
 
               <p class="mt-3 leading-relaxed text-slate-600">
-                We believe every individual should be valued for their
-                abilities, knowledge, experience and potential.
+                We believe every individual should be valued for their abilities, knowledge,
+                experience and potential.
               </p>
-
             </article>
-
           </div>
         </div>
       </section>
@@ -529,43 +511,34 @@
       =========================================== -->
 
       <section id="founder" class="scroll-mt-24">
-
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
-          <div class="grid items-center gap-8 rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 lg:p-10">
-
+          <div
+            class="grid items-center gap-8 rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12 lg:p-10"
+          >
             <!-- Founder Photograph -->
             <div class="mx-auto w-full max-w-72 lg:max-w-none">
-
               <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-2">
-
                 <img
-                  src="/img/anurag-kohli.jpg"
+                  src="/img/anurag-kohli.png"
                   alt="Anurag Kohli, founder of DeafJobs.in"
                   loading="lazy"
                   decoding="async"
                   class="aspect-square w-full rounded-xl object-cover object-top"
                 />
-
               </div>
 
               <div class="mt-4 text-center">
+                <p class="text-lg font-extrabold">Anurag Kohli</p>
 
-                <p class="text-lg font-extrabold">
-                  Anurag Kohli
-                </p>
-
-                <p class="mt-1 text-sm font-medium text-blue-700">
-                  Founder &amp; Web Developer
-                </p>
-
+                <p class="mt-1 text-sm font-medium text-blue-700">Founder &amp; Web Developer</p>
               </div>
             </div>
 
             <!-- Founder Information -->
             <div>
-
-              <div class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800">
+              <div
+                class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-4 py-2 text-xs font-bold text-blue-800"
+              >
                 <i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>
                 MEET THE FOUNDER
               </div>
@@ -576,47 +549,49 @@
               </h2>
 
               <p class="mt-5 leading-relaxed text-slate-600">
-                Anurag Kohli is a Computer Science professional and web developer
-                who founded DeafJobs.in to create a dedicated employment
-                information platform for the Deaf and Hard-of-Hearing community.
+                Anurag Kohli is a Computer Science professional and web developer who founded
+                DeafJobs.in to create a dedicated employment information platform for the Deaf and
+                Hard-of-Hearing community.
               </p>
 
               <p class="mt-4 leading-relaxed text-slate-600">
-                Through technology and accessible communication, he aims to make
-                job opportunities and career information easier to discover,
-                understand and use.
+                Through technology and accessible communication, he aims to make job opportunities
+                and career information easier to discover, understand and use.
               </p>
 
               <div class="mt-6 rounded-r-xl border-l-4 border-blue-600 bg-blue-50 p-4">
-
                 <p class="font-semibold leading-relaxed text-slate-800">
-                  Our goal is to make employment information accessible and
-                  support a more inclusive future of work.
+                  Our goal is to make employment information accessible and support a more inclusive
+                  future of work.
                 </p>
-
               </div>
 
               <div class="mt-6 flex flex-wrap gap-2">
-
-                <span class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">
+                <span
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                >
                   Computer Science
                 </span>
 
-                <span class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">
+                <span
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                >
                   Web Development
                 </span>
 
-                <span class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">
+                <span
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                >
                   Accessibility
                 </span>
 
-                <span class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold">
+                <span
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
+                >
                   Inclusive Employment
                 </span>
-
               </div>
             </div>
-
           </div>
         </div>
       </section>
@@ -626,129 +601,107 @@
       =========================================== -->
 
       <section class="border-y border-slate-200 bg-white">
-
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
           <div class="mb-7 text-center">
+            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">What We Believe</p>
 
-            <p class="text-xs font-bold uppercase tracking-widest text-blue-700">
-              What We Believe
-            </p>
-
-            <h2 class="mt-2 text-3xl font-extrabold tracking-tight">
-              Our core values
-            </h2>
+            <h2 class="mt-2 text-3xl font-extrabold tracking-tight">Our core values</h2>
 
             <p class="mt-3 text-sm text-slate-600 sm:text-base">
               The principles that guide DeafJobs.in.
             </p>
-
           </div>
 
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-blue-700"
+              >
                 <i data-lucide="accessibility" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Accessibility
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Accessibility</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Information should be easy to find, understand and use,
-                regardless of communication needs.
+                Information should be easy to find, understand and use, regardless of communication
+                needs.
               </p>
-
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"
+              >
                 <i data-lucide="scale" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Equal Opportunity
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Equal Opportunity</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Every candidate deserves fair consideration based on skills,
-                qualifications and experience.
+                Every candidate deserves fair consideration based on skills, qualifications and
+                experience.
               </p>
-
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"
+              >
                 <i data-lucide="shield-check" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Trust &amp; Transparency
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Trust &amp; Transparency</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                We aim to provide clear vacancy details, relevant official
-                sources and honest information.
+                We aim to provide clear vacancy details, relevant official sources and honest
+                information.
               </p>
-
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-violet-100 text-violet-700"
+              >
                 <i data-lucide="message-square-text" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Clear Communication
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Clear Communication</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Simple written information and text-based support without
-                requiring voice calls to contact DeafJobs.in.
+                Simple written information and text-based support without requiring voice calls to
+                contact DeafJobs.in.
               </p>
-
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-700"
+              >
                 <i data-lucide="lock-keyhole" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Privacy
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Privacy</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Public information should be accessible without unnecessary
-                registration or collection of personal information.
+                Public information should be accessible without unnecessary registration or
+                collection of personal information.
               </p>
-
             </article>
 
             <article class="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-
-              <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+              <div
+                class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700"
+              >
                 <i data-lucide="users-round" class="h-6 w-6" aria-hidden="true"></i>
               </div>
 
-              <h3 class="mt-4 text-lg font-extrabold">
-                Inclusion
-              </h3>
+              <h3 class="mt-4 text-lg font-extrabold">Inclusion</h3>
 
               <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Encouraging workplaces where Deaf and Hard-of-Hearing
-                individuals can participate, contribute and grow.
+                Encouraging workplaces where Deaf and Hard-of-Hearing individuals can participate,
+                contribute and grow.
               </p>
-
             </article>
-
           </div>
         </div>
       </section>
@@ -758,64 +711,67 @@
       =========================================== -->
 
       <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
         <div class="mb-7 text-center">
-
-          <h2 class="text-3xl font-extrabold tracking-tight">
-            Who can use DeafJobs.in?
-          </h2>
+          <h2 class="text-3xl font-extrabold tracking-tight">Who can use DeafJobs.in?</h2>
 
           <p class="mt-3 text-sm text-slate-600 sm:text-base">
             Supporting job seekers and encouraging inclusive employment.
           </p>
-
         </div>
 
         <div class="grid gap-5 lg:grid-cols-2">
-
           <!-- Candidates -->
           <article class="rounded-2xl border border-blue-200 bg-blue-50 p-6 lg:p-8">
-
             <i data-lucide="users-round" class="h-9 w-9 text-blue-700" aria-hidden="true"></i>
 
-            <h3 class="mt-4 text-xl font-extrabold">
-              Deaf &amp; Hard-of-Hearing Candidates
-            </h3>
+            <h3 class="mt-4 text-xl font-extrabold">Deaf &amp; Hard-of-Hearing Candidates</h3>
 
             <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              Explore jobs, events and career articles for free without
-              creating an account. Optional candidate registration is also
-              available for employment-related support.
+              Explore jobs, events and career articles for free without creating an account.
+              Optional candidate registration is also available for employment-related support.
             </p>
 
             <ul class="mt-5 space-y-3 text-sm text-slate-700">
-
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Freshers and graduates
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Experienced professionals
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Skilled and vocational job seekers
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Individuals seeking career development
               </li>
-
             </ul>
 
             <div class="mt-6 flex flex-wrap gap-3">
-
               <a
-                href="/jobs.html"
+                href="/jobs"
                 class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800"
               >
                 Browse Jobs
@@ -823,65 +779,71 @@
               </a>
 
               <a
-                href="/register.html"
+                href="/register"
                 class="inline-flex min-h-12 items-center justify-center rounded-xl border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-700 hover:bg-blue-100"
               >
                 Free Registration
               </a>
-
             </div>
-
           </article>
 
           <!-- Employers -->
           <article class="rounded-2xl border border-slate-200 bg-white p-6 lg:p-8">
-
             <i data-lucide="building-2" class="h-9 w-9 text-slate-700" aria-hidden="true"></i>
 
-            <h3 class="mt-4 text-xl font-extrabold">
-              Employers &amp; Organisations
-            </h3>
+            <h3 class="mt-4 text-xl font-extrabold">Employers &amp; Organisations</h3>
 
             <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              Employers, recruitment teams and organisations can contact us
-              to share suitable job vacancies, training programmes and
-              inclusive employment initiatives.
+              Employers, recruitment teams and organisations can contact us to share suitable job
+              vacancies, training programmes and inclusive employment initiatives.
             </p>
 
             <ul class="mt-5 space-y-3 text-sm text-slate-700">
-
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
                 Companies and recruitment teams
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
                 Small and medium businesses
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
                 Training and skill development organisations
               </li>
 
               <li class="flex items-center gap-3">
-                <i data-lucide="circle-check" class="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="circle-check"
+                  class="h-5 w-5 shrink-0 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
                 Disability inclusion initiatives
               </li>
-
             </ul>
 
             <a
-              href="/contact.html"
+              href="/contact"
               class="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800"
             >
               Share an Opportunity
               <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
             </a>
-
           </article>
-
         </div>
       </section>
 
@@ -890,98 +852,137 @@
       =========================================== -->
 
       <section class="border-y border-slate-200 bg-white">
-
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
           <div class="grid items-center gap-8 lg:grid-cols-[1fr_1.5fr]">
-
             <div>
-
-              <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+              <div
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"
+              >
                 <i data-lucide="map-pinned" class="h-7 w-7" aria-hidden="true"></i>
               </div>
 
               <h2 class="mt-4 text-3xl font-extrabold tracking-tight">
-                Our regional focus
+                Supporting Candidates Across India
               </h2>
 
               <p class="mt-3 leading-relaxed text-slate-600">
-                DeafJobs.in is starting with a focus on North India, including
-                Chandigarh, Punjab, Haryana and Delhi NCR.
+                DeafJobs.in provides employment information for candidates across India, with a
+                special focus on Chandigarh, Punjab, Haryana and Delhi NCR.
               </p>
 
               <p class="mt-3 text-sm leading-relaxed text-slate-600">
-                Visitors from other regions of India can also browse our public
-                resources and available opportunities.
+                Candidates from other regions can also explore available jobs, events and career
+                resources.
               </p>
 
               <a
-                href="/jobs.html"
+                href="/jobs"
                 class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline"
               >
                 Explore job opportunities
                 <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
               </a>
-
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Chandigarh
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Mohali
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Panchkula
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Patiala
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Ludhiana
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Amritsar
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Jalandhar
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Ambala
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Gurugram
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Faridabad
               </div>
 
               <div class="flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-sm font-semibold">
-                <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true"></i>
+                <i
+                  data-lucide="map-pin"
+                  class="h-4 w-4 shrink-0 text-blue-700"
+                  aria-hidden="true"
+                ></i>
                 Delhi NCR
               </div>
-
             </div>
           </div>
         </div>
@@ -992,58 +993,146 @@
       =========================================== -->
 
       <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
         <div class="rounded-2xl border border-blue-200 bg-blue-50 p-6 lg:p-8">
-
           <div class="flex items-start gap-4">
-
-            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700">
+            <div
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700"
+            >
               <i data-lucide="shield-check" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
             <div>
-
-              <h2 class="text-xl font-extrabold">
-                Independent information. Informed decisions.
-              </h2>
+              <h2 class="text-xl font-extrabold">Independent information. Informed decisions.</h2>
 
               <p class="mt-3 text-sm leading-relaxed text-slate-700 sm:text-base">
-                DeafJobs.in is an independent information and career support
-                platform. We are not a government recruitment authority.
-                Publishing a vacancy does not mean that we are the employer
-                or guarantee employment.
+                DeafJobs.in is an independent information and career support platform. We are not a
+                government recruitment authority. Publishing a vacancy does not mean that we are the
+                employer or guarantee employment.
               </p>
 
               <p class="mt-3 text-sm leading-relaxed text-slate-700">
-                Candidates should confirm eligibility, deadlines, fees and
-                application requirements through the official employer or
-                organiser before applying.
+                Candidates should confirm eligibility, deadlines, fees and application requirements
+                through the official employer or organiser before applying.
               </p>
 
               <p class="mt-3 text-sm leading-relaxed text-slate-700">
-                Be cautious of anyone requesting money in exchange for a
-                guaranteed job. Report suspicious information through our
-                contact page.
+                Be cautious of anyone requesting money in exchange for a guaranteed job. Report
+                suspicious information through our contact page.
               </p>
 
               <div class="mt-5 flex flex-wrap gap-x-5 gap-y-3">
-
-                <a href="/contact.html" class="text-sm font-bold text-blue-700 underline">
+                <a href="/contact" class="text-sm font-bold text-blue-700 underline">
                   Report a concern
                 </a>
 
-                <a href="/privacy.html" class="text-sm font-bold text-blue-700 underline">
+                <a href="/privacy" class="text-sm font-bold text-blue-700 underline">
                   Privacy Policy
                 </a>
 
-                <a href="/terms.html" class="text-sm font-bold text-blue-700 underline">
+                <a href="/terms" class="text-sm font-bold text-blue-700 underline">
                   Terms &amp; Conditions
                 </a>
-
               </div>
             </div>
-
           </div>
+        </div>
+      </section>
+
+      <!-- JOB INFORMATION STANDARDS -->
+      <section
+        aria-labelledby="jobInformationTitle"
+        class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8"
+      >
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 lg:p-8">
+          <div class="flex items-center gap-3">
+            <div class="shrink-0 rounded-xl bg-blue-50 p-3 text-blue-700">
+              <i data-lucide="clipboard-check" class="h-6 w-6" aria-hidden="true"></i>
+            </div>
+
+            <h2 id="jobInformationTitle" class="text-xl font-extrabold sm:text-2xl">
+              How We Present Job Information
+            </h2>
+          </div>
+
+          <p class="mt-4 leading-relaxed text-slate-600">
+            Our goal is to help candidates find clear and useful employment information and make
+            informed decisions.
+          </p>
+
+          <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+            <li class="flex items-start gap-3">
+              <i
+                data-lucide="file-check"
+                class="mt-1 h-5 w-5 shrink-0 text-blue-700"
+                aria-hidden="true"
+              ></i>
+
+              <div>
+                <h3 class="font-bold">Official Sources</h3>
+                <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                  We aim to include official employer or recruitment notification links wherever
+                  available.
+                </p>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <i
+                data-lucide="calendar-days"
+                class="mt-1 h-5 w-5 shrink-0 text-blue-700"
+                aria-hidden="true"
+              ></i>
+
+              <div>
+                <h3 class="font-bold">Application Deadlines</h3>
+                <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                  Job listings include application deadlines when available.
+                </p>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <i
+                data-lucide="accessibility"
+                class="mt-1 h-5 w-5 shrink-0 text-blue-700"
+                aria-hidden="true"
+              ></i>
+
+              <div>
+                <h3 class="font-bold">Disability Eligibility</h3>
+                <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                  We display available Deaf, Hard-of-Hearing and PwBD eligibility information.
+                </p>
+              </div>
+            </li>
+
+            <li class="flex items-start gap-3">
+              <i
+                data-lucide="message-square-text"
+                class="mt-1 h-5 w-5 shrink-0 text-blue-700"
+                aria-hidden="true"
+              ></i>
+
+              <div>
+                <h3 class="font-bold">Report Incorrect Information</h3>
+                <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                  Help us improve by reporting incorrect information through our
+                  <a href="/contact" class="font-semibold text-blue-700 underline"> contact page </a
+                  >.
+                </p>
+              </div>
+            </li>
+          </ul>
+
+          <div class="mt-6 rounded-xl bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
+            Always confirm eligibility, application fees and deadlines through the official
+            recruitment notification before applying.
+          </div>
+
+          <p class="mt-4 text-xs text-slate-500">
+            Page updated:
+            <time datetime="2026-12-10">10 December 2026</time>
+          </p>
         </div>
       </section>
 
@@ -1052,175 +1141,204 @@
       =========================================== -->
 
       <section id="faq" class="scroll-mt-24 border-y border-slate-200 bg-white">
-
-        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:px-8 lg:py-14">
-
+        <div
+          class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:px-8 lg:py-14"
+        >
           <div>
-
-            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+            <div
+              class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700"
+            >
               <i data-lucide="circle-help" class="h-6 w-6" aria-hidden="true"></i>
             </div>
 
-            <h2 class="mt-4 text-3xl font-extrabold tracking-tight">
-              Frequently asked questions
-            </h2>
+            <h2 class="mt-4 text-3xl font-extrabold tracking-tight">Frequently asked questions</h2>
 
             <p class="mt-3 text-sm leading-relaxed text-slate-600">
               Learn how DeafJobs.in works and how to use our services.
             </p>
 
             <a
-              href="/contact.html"
+              href="/contact"
               class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline"
             >
               Need more help?
               <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
             </a>
-
           </div>
 
           <div class="space-y-3">
-
             <!-- FAQ 1 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 What is DeafJobs.in?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                DeafJobs.in is an independent platform providing job information,
-                events, training opportunities and career guidance for Deaf
-                and Hard-of-Hearing individuals.
+                DeafJobs.in is an independent platform providing job information, events, training
+                opportunities and career guidance for Deaf and Hard-of-Hearing individuals.
               </p>
-
             </details>
 
             <!-- FAQ 2 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 Do I need to register or log in?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                No. You can browse jobs, events and career articles without
-                registration or login. Candidate registration is optional
-                and free.
+                No. You can browse jobs, events and career articles without registration or login.
+                Candidate registration is optional and free.
               </p>
-
             </details>
 
             <!-- FAQ 3 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 How do I apply for a job?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
                 Open a vacancy on our
-                <a href="/jobs.html" class="font-semibold text-blue-700 underline">Jobs page</a>,
-                read the eligibility requirements and follow the official
-                application instructions provided by the employer.
+                <a href="/jobs" class="font-semibold text-blue-700 underline">Jobs page</a>, read
+                the eligibility requirements and follow the official application instructions
+                provided by the employer.
               </p>
-
             </details>
 
             <!-- FAQ 4 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 Does registration guarantee employment?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                No. Registration does not guarantee a job, interview or
-                selection. Employment decisions are made by the relevant
-                employers or recruitment authorities.
+                No. Registration does not guarantee a job, interview or selection. Employment
+                decisions are made by the relevant employers or recruitment authorities.
               </p>
-
             </details>
 
             <!-- FAQ 5 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 Is DeafJobs.in free to use?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                Yes. Browsing our public information and candidate registration
-                are free. External employers, recruitment authorities or event
-                organisers may have their own official application or
-                participation fees.
+                Yes. Browsing our public information and candidate registration are free. External
+                employers, recruitment authorities or event organisers may have their own official
+                application or participation fees.
               </p>
-
             </details>
 
             <!-- FAQ 6 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 Can I find training programmes and job fairs?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
                 Yes. Visit our
-                <a href="/events.html" class="font-semibold text-blue-700 underline">Events page</a>
-                for available job fairs, workshops, webinars and skill
-                development opportunities. Check the organiser's information
-                for accessibility arrangements.
+                <a href="/events" class="font-semibold text-blue-700 underline">Events page</a>
+                for available job fairs, workshops, webinars and skill development opportunities.
+                Check the organiser's information for accessibility arrangements.
               </p>
-
             </details>
 
             <!-- FAQ 7 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 Who founded DeafJobs.in?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
-                DeafJobs.in was founded by Anurag Kohli, a Computer Science
-                professional and web developer with a focus on accessibility
-                and inclusive employment.
+                DeafJobs.in was founded by Anurag Kohli, a Computer Science professional and web
+                developer with a focus on accessibility and inclusive employment.
               </p>
-
             </details>
 
             <!-- FAQ 8 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 How can employers share job vacancies?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
                 Employers can share vacancy details through our
-                <a href="/contact.html" class="font-semibold text-blue-700 underline">contact form</a>
+                <a href="/contact" class="font-semibold text-blue-700 underline">contact form</a>
                 or email
-                <a href="mailto:hire@deafjobs.in" class="font-semibold text-blue-700 underline">hire@deafjobs.in</a>.
-                An employer account is not required.
+                <a href="mailto:hire@deafjobs.in" class="font-semibold text-blue-700 underline"
+                  >hire@deafjobs.in</a
+                >. An employer account is not required.
               </p>
-
             </details>
 
             <!-- FAQ 9 -->
             <details class="group rounded-xl border border-slate-200 bg-slate-50">
-
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold">
+              <summary
+                class="flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold"
+              >
                 How can I receive job updates?
-                <i data-lucide="chevron-down" class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180" aria-hidden="true"></i>
+                <i
+                  data-lucide="chevron-down"
+                  class="h-5 w-5 shrink-0 text-slate-500 group-open:rotate-180"
+                  aria-hidden="true"
+                ></i>
               </summary>
 
               <p class="px-4 pb-4 text-sm leading-relaxed text-slate-600">
@@ -1235,9 +1353,7 @@
                 </a>
                 for job announcements, events and career updates.
               </p>
-
             </details>
-
           </div>
         </div>
       </section>
@@ -1247,9 +1363,9 @@
       =========================================== -->
 
       <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-
-        <div class="rounded-3xl bg-linear-to-br from-blue-700 to-indigo-900 px-6 py-10 text-center text-white sm:px-10 lg:py-12">
-
+        <div
+          class="rounded-3xl bg-linear-to-br from-blue-700 to-indigo-900 px-6 py-10 text-center text-white sm:px-10 lg:py-12"
+        >
           <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15">
             <i data-lucide="heart-handshake" class="h-8 w-8" aria-hidden="true"></i>
           </div>
@@ -1259,14 +1375,13 @@
           </h2>
 
           <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
-            Discover employment opportunities, develop your skills and stay
-            informed about accessible career resources.
+            Discover employment opportunities, develop your skills and stay informed about
+            accessible career resources.
           </p>
 
           <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-
             <a
-              href="/jobs.html"
+              href="/jobs"
               class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-blue-800 hover:bg-blue-50"
             >
               Explore Jobs
@@ -1284,16 +1399,14 @@
             </a>
 
             <a
-              href="/contact.html"
+              href="/contact"
               class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"
             >
               Contact Us
             </a>
-
           </div>
         </div>
       </section>
-
     </main>
 
     <!-- ==========================================
@@ -1301,16 +1414,11 @@
     =========================================== -->
 
     <footer class="bg-slate-950 text-white">
-
       <div class="mx-auto max-w-7xl px-5 py-8 sm:px-6 lg:px-8">
-
         <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-
           <!-- Brand -->
           <div>
-
             <a href="/" class="flex items-center gap-3">
-
               <img
                 src="/img/logo.webp"
                 alt=""
@@ -1323,87 +1431,51 @@
               <span class="text-xl font-extrabold">
                 DeafJobs<span class="text-blue-400">.in</span>
               </span>
-
             </a>
 
             <p class="mt-4 max-w-xs text-sm leading-relaxed text-slate-400">
-              Accessible employment information and equal opportunities for
-              Deaf and Hard-of-Hearing individuals.
+              Accessible employment information and equal opportunities for Deaf and Hard-of-Hearing
+              individuals.
             </p>
-
           </div>
 
           <!-- Explore -->
           <div>
-
-            <h2 class="text-sm font-bold">
-              Explore
-            </h2>
+            <h2 class="text-sm font-bold">Explore</h2>
 
             <nav aria-label="Explore" class="mt-4 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="/" class="hover:text-white"> Home </a>
 
-              <a href="/" class="hover:text-white">
-                Home
-              </a>
+              <a href="/jobs" class="hover:text-white"> Jobs </a>
 
-              <a href="/jobs.html" class="hover:text-white">
-                Jobs
-              </a>
+              <a href="/events" class="hover:text-white"> Events &amp; Training </a>
 
-              <a href="/events.html" class="hover:text-white">
-                Events &amp; Training
-              </a>
+              <a href="/about" aria-current="page" class="hover:text-white"> About </a>
 
-              <a href="/about.html" aria-current="page" class="hover:text-white">
-                About
-              </a>
-
-              <a href="/blog.html" class="hover:text-white">
-                Career Blog
-              </a>
-
+              <a href="/blog" class="hover:text-white"> Career Blog </a>
             </nav>
-
           </div>
 
           <!-- Support -->
           <div>
-
-            <h2 class="text-sm font-bold">
-              Support
-            </h2>
+            <h2 class="text-sm font-bold">Support</h2>
 
             <nav aria-label="Support" class="mt-4 flex flex-col gap-3 text-sm text-slate-400">
+              <a href="/register" class="hover:text-white"> Free Registration </a>
 
-              <a href="/register.html" class="hover:text-white">
-                Free Registration
-              </a>
+              <a href="/contact" class="hover:text-white"> Contact Us </a>
 
-              <a href="/contact.html" class="hover:text-white">
-                Contact Us
-              </a>
+              <a href="/privacy" class="hover:text-white"> Privacy Policy </a>
 
-              <a href="/privacy.html" class="hover:text-white">
-                Privacy Policy
-              </a>
-
-              <a href="/terms.html" class="hover:text-white">
-                Terms &amp; Conditions
-              </a>
-
+              <a href="/terms" class="hover:text-white"> Terms &amp; Conditions </a>
             </nav>
-
           </div>
 
           <!-- Contact -->
           <div>
-
-            <h2 class="text-sm font-bold">
-              Get in touch
-            </h2>
+            <h2 class="text-sm font-bold">Get in touch</h2>
 
             <div class="mt-4 space-y-4 text-sm text-slate-400">
-
               <a
                 href="mailto:contact@deafjobs.in"
                 class="flex items-center gap-2 break-all hover:text-white"
@@ -1424,29 +1496,25 @@
                 href="https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white hover:bg-emerald-600"
+                class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 font-semibold text-white hover:bg-emerald-800"
               >
                 <i data-lucide="message-circle" class="h-4 w-4" aria-hidden="true"></i>
                 WhatsApp Channel
               </a>
-
             </div>
           </div>
-
         </div>
 
         <!-- Copyright -->
-        <div class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
-
-          <p>
-            &copy; <span id="year">2026</span> DeafJobs.in. All rights reserved.
-          </p>
+        <div
+          class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-5 text-center text-xs text-slate-400 sm:flex-row sm:text-left"
+        >
+          <p>&copy; <span id="year">2026</span> DeafJobs.in. All rights reserved.</p>
 
           <p class="flex items-center gap-2">
             <i data-lucide="heart-handshake" class="h-4 w-4 text-blue-400" aria-hidden="true"></i>
             Equal Opportunity. Better Tomorrow.
           </p>
-
         </div>
       </div>
     </footer>
@@ -1460,6 +1528,5 @@
     >
       <i data-lucide="arrow-up" class="mx-auto h-6 w-6" aria-hidden="true"></i>
     </button>
-
   </body>
 </html>
