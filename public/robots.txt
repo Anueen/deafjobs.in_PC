@@ -1,6 +1,13 @@
+
+# DeafJobs.in - Crawler Policy
+
 User-agent: *
 Allow: /
+Disallow: /admin$
 Disallow: /admin/
 
+# Production sitemap index
 Sitemap: https://deafjobs.in/sitemap.xml
+
+# Events sitemap
 Sitemap: https://deafjobs-sitemap.deafinjobs.workers.dev/sitemap-events.xml
