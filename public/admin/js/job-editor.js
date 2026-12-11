@@ -2354,10 +2354,11 @@ async function saveJobWithSlug(payload) {
       let available = false;
 
       for (let attempt = 0; attempt < 20; attempt++) {
+        const candidate = attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`;
+
         if (RESERVED_JOB_SLUGS.has(candidate)) {
           continue;
         }
-        const candidate = attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`;
 
         const reservation = doc(db, "job_slugs", candidate);
 
