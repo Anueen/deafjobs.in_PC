@@ -71,3 +71,6 @@ node_modules/
 
 # Local notes
 /public/not.text
+
+# IndexNow local submission history
+/.indexnow/

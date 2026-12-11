@@ -47,9 +47,48 @@ jobs:
           SEO_BUILD_TOKEN: ${{ secrets.SEO_BUILD_TOKEN }}
         run: npm run build
 
+      # ====================================
+      # INDEXNOW - RESTORE HISTORY
+      # ====================================
+
+      - name: Restore IndexNow history
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow/history.json
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            indexnow-production-v1-
+
+      - name: Validate IndexNow manifest
+        run: node build/indexnow-submit.cjs
+
+      # ====================================
+      # FIREBASE PRODUCTION DEPLOYMENT
+      # ====================================
+
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEAFJOB }}
           channelId: live
           projectId: deafjob
+
+      # ====================================
+      # INDEXNOW - PRODUCTION SUBMISSION
+      # ====================================
+
+      - name: Submit changed URLs to IndexNow
+        env:
+          INDEXNOW_DEPLOYMENT_CONFIRMED: "true"
+        run: node build/indexnow-submit.cjs --submit
+
+      # ====================================
+      # INDEXNOW - SAVE HISTORY
+      # ====================================
+
+      - name: Save IndexNow history
+        if: ${{ success() && hashFiles('.indexnow/history.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow/history.json
+          key: indexnow-production-v1-${{ github.run_id }}-${{ github.run_attempt }}
