@@ -7,8 +7,8 @@
       // ======================================
       // DEAFJOBS.IN
       // FIRESTORE SECURITY RULES
-      // VERSION 3.3.2
-      // PERMANENT JOB AND EVENT SLUG SECURITY
+      // VERSION 3.3.3
+      // PERMANENT JOB, EVENT AND ARTICLE SLUG SECURITY
       // CANDIDATE ARCHIVED VERIFICATION PROTECTION
       // RESERVED SEO CATEGORY SLUG PROTECTION
       // ======================================
@@ -17,7 +17,7 @@
       // ADMIN AUTHORIZATION
       // ======================================
       function isRestrictedBackend() {
-      
+
         return request.auth != null
 
           && request.auth.uid in [
@@ -29,7 +29,7 @@
       }
 
       function isAdmin() {
-      
+
         return request.auth != null
 
           && !isRestrictedBackend()
@@ -52,21 +52,21 @@
       // RESTRICTED DOCUMENT REVIEW BACKEND
       // VERSION 2.3.0
       // ======================================
-      
+
       function isDocumentReviewBackend() {
-      
+
         return request.auth != null
-      
+
           && request.auth.uid ==
             "nZT9eW1CyGXQq0GvrjP3UjKonPK2"
-      
+
           && request.auth.token.email ==
             "document-review-dev@deafjobs.in"
-      
+
           && request.auth.token.firebase.sign_in_provider
             == "password";
       }
-      
+
       // ======================================
       // RESTRICTED DOCUMENT LIFECYCLE BACKEND
       // VERSION 2.4.0
@@ -215,16 +215,272 @@
       }
 
 
+
+
       // ======================================
-      // ARTICLES
+      // ARTICLE AEO CONTENT VALIDATION
+      // VERSION 3.3.5
+      // OPTIMIZED EXPRESSION EVALUATION
       // ======================================
+
+      function validArticleAEOText(value, maxLength) {
+        return value.size() <= maxLength
+          && value.matches('[\\s\\S]*\\S[\\s\\S]*');
+      }
+
+      function validArticleAnswerSummary(value) {
+        return value is string
+          && value.size() <= 600;
+      }
+
+      function validArticleTakeaways(items) {
+        let count = items.size();
+
+        return items is list
+          && count <= 6
+
+          && (count < 1 || validArticleAEOText(items[0], 200))
+          && (count < 2 || validArticleAEOText(items[1], 200))
+          && (count < 3 || validArticleAEOText(items[2], 200))
+          && (count < 4 || validArticleAEOText(items[3], 200))
+          && (count < 5 || validArticleAEOText(items[4], 200))
+          && (count < 6 || validArticleAEOText(items[5], 200));
+      }
+
+      function validArticleFAQ(faq) {
+        return faq is map
+          && faq.size() == 2
+
+          && faq.question.size() <= 200
+          && faq.question.matches('[\\s\\S]*\\S[\\s\\S]*')
+
+          && faq.answer.size() <= 1000
+          && faq.answer.matches('[\\s\\S]*\\S[\\s\\S]*');
+      }
+
+      function validArticleFAQs(items) {
+        let count = items.size();
+
+        return items is list
+          && count <= 10
+
+          && (count < 1 || validArticleFAQ(items[0]))
+          && (count < 2 || validArticleFAQ(items[1]))
+          && (count < 3 || validArticleFAQ(items[2]))
+          && (count < 4 || validArticleFAQ(items[3]))
+          && (count < 5 || validArticleFAQ(items[4]))
+          && (count < 6 || validArticleFAQ(items[5]))
+          && (count < 7 || validArticleFAQ(items[6]))
+          && (count < 8 || validArticleFAQ(items[7]))
+          && (count < 9 || validArticleFAQ(items[8]))
+          && (count < 10 || validArticleFAQ(items[9]));
+      }
+
+      function validArticleAEO() {
+        let d = request.resource.data;
+
+        return validArticleAnswerSummary(
+            d.get("answerSummary", "")
+          )
+
+          && validArticleTakeaways(
+            d.get("keyTakeaways", [])
+          )
+
+          && validArticleFAQs(
+            d.get("faqs", [])
+          );
+      }
+
+
+      function validArticleSlug(slug) {
+        return slug is string
+          && slug.size() >= 3
+          && slug.size() <= 120
+          && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
+      }
+
+
+      // ==========================================
+      // ARTICLE PUBLICATION DATE SECURITY
+      // ==========================================
+
+      function articleWasPublished(d) {
+        return d.status == "published"
+          || d.get("hasBeenPublished", false) == true
+          || d.get("publishedAt", null) is timestamp;
+      }
+
+      function validArticleDateFormat(d) {
+        return d.date is string
+          && d.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+      }
+
+      function validArticleDateCreate() {
+        let d = request.resource.data;
+
+        return validArticleDateFormat(d)
+          && !("contentUpdatedAt" in d)
+          && (
+            (
+              d.status == "published"
+              && d.get("hasBeenPublished", false) == true
+              && d.get("publishedAt", null) == request.time
+            )
+            ||
+            (
+              d.status != "published"
+              && !("publishedAt" in d)
+              && d.get("hasBeenPublished", false) == false
+            )
+          );
+      }
+
+      function validArticlePublicationHistory() {
+        let old = resource.data;
+        let next = request.resource.data;
+
+        return validArticleDateFormat(next)
+          && (
+            articleWasPublished(old)
+              ? (
+                  next.date == old.date
+                  && next.get("hasBeenPublished", false) == true
+                  && next.get("publishedAt", null)
+                    == old.get("publishedAt", null)
+                )
+              : (
+                  next.status == "published"
+                    ? (
+                        next.get("hasBeenPublished", false) == true
+                        && next.get("publishedAt", null) == request.time
+                      )
+                    : (
+                        next.date == old.date
+                        && next.get("hasBeenPublished", false) == false
+                        && !("publishedAt" in next)
+                      )
+                )
+          );
+      }
+
+      function validArticleEditorialTimestamp() {
+        let old = resource.data;
+        let next = request.resource.data;
+
+        return (
+          next.get("contentUpdatedAt", null)
+            == old.get("contentUpdatedAt", null)
+
+          && ("contentUpdatedAt" in next)
+            == ("contentUpdatedAt" in old)
+        )
+        || (
+          next.get("contentUpdatedAt", null) == request.time
+
+          && articleWasPublished(old)
+
+          && next.diff(old).affectedKeys().hasAny([
+            "title",
+            "description",
+            "category",
+            "author",
+            "image",
+            "content",
+            "answerSummary",
+            "keyTakeaways",
+            "faqs"
+          ])
+        );
+      }
+
+      function validArticleStatus() {
+
+        return request.resource.data.status in [
+          "draft",
+          "published",
+          "archived"
+        ];
+      }
+
+      function validArticleSlugOwner(articleId) {
+        let slug = request.resource.data.slug;
+
+        return validArticleSlug(slug)
+          && slug == articleId
+          && getAfter(
+            /databases/$(database)/documents/article_slugs/$(slug)
+          ).data.articleId == articleId;
+      }
+
 
       match /articles/{articleId} {
 
         allow get, list: if isAdmin()
           || resource.data.status == "published";
 
-        allow create, update, delete: if isAdmin();
+        allow create: if isAdmin()
+          && validArticleStatus()
+          && validArticleDateCreate()
+          && validArticleAEO()
+          && validArticleSlugOwner(articleId)
+          && !exists(
+            /databases/$(database)/documents/article_slugs/$(articleId)
+          );
+
+        allow update: if isAdmin()
+          && validArticleStatus()
+          && validArticlePublicationHistory()
+          && validArticleEditorialTimestamp()
+          && validArticleAEO()
+          && validArticleSlugOwner(articleId)
+          && request.resource.data.slug
+            == resource.data.slug;
+
+        allow delete: if isAdmin()
+          && validArticleSlug(articleId)
+          && resource.data.slug == articleId
+          && get(
+            /databases/$(database)/documents/article_slugs/$(articleId)
+          ).data.articleId == articleId;
+      }
+
+
+
+      // ======================================
+      // PERMANENT ARTICLE URL RESERVATIONS
+      // ======================================
+
+      match /article_slugs/{slug} {
+
+        allow get: if isAdmin();
+
+        allow list: if false;
+
+        allow create: if isAdmin()
+          && validArticleSlug(slug)
+
+          && request.resource.data.keys().hasAll([
+            "articleId",
+            "createdAt"
+          ])
+
+          && request.resource.data.keys().hasOnly([
+            "articleId",
+            "createdAt"
+          ])
+
+          && request.resource.data.articleId is string
+          && request.resource.data.articleId == slug
+
+          && request.resource.data.createdAt
+            == request.time
+
+          && getAfter(
+            /databases/$(database)/documents/articles/$(slug)
+          ).data.slug == slug;
+
+        allow update, delete: if false;
       }
 
 
@@ -248,7 +504,7 @@
       }
 
       match /events/{eventId} {
-      
+
         allow get, list: if isAdmin()
           || resource.data.status == "published";
 
@@ -271,7 +527,7 @@
       // PERMANENT EVENT URL RESERVATIONS
 
       match /event_slugs/{slug} {
-      
+
         allow get: if isAdmin();
 
         allow list: if false;
@@ -554,7 +810,7 @@
             "updatedAt",
             "consentAt"
           ])
-          
+
           && validCandidateId(candidateId)
 
           && validTestRegistrationId(d.registrationId)
@@ -749,7 +1005,7 @@
           && validCandidateId(
             request.resource.data.candidateId
           )
-          
+
           && validTestRegistrationId(
             request.resource.data.registrationId
           )
@@ -786,7 +1042,7 @@
       // ======================================
 
       function validDocumentLifecycleMigration(documentId) {
-      
+
         let d = request.resource.data;
 
         return validLifecycleEnvironment()
@@ -985,7 +1241,7 @@
 
           && d.schemaVersion == 1;
       }
-      
+
       // ======================================
       // DOCUMENT LIFECYCLE VALIDATION HELPERS
       // VERSION 2.4.0
@@ -1056,7 +1312,7 @@
 
 
       function validLifecycleRetention(deletedAt, eligibleAt) {
-      
+
         return deletedAt is timestamp
 
           && deletedAt <= request.time
@@ -1065,7 +1321,7 @@
       }
 
       function isDocumentPurgeEligible(deletedAt) {
-      
+
         return deletedAt is timestamp
 
           && request.time >=
@@ -1079,7 +1335,7 @@
       // ======================================
 
       function validDocumentDeleteStart() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1127,7 +1383,7 @@
       // ======================================
 
       function validDocumentRestoreStart() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1153,7 +1409,7 @@
       // ======================================
 
       function validDocumentPurgeStart() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1181,7 +1437,7 @@
       }
 
       function validDocumentPurgeComplete() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1232,7 +1488,7 @@
       // ======================================
 
       function validDocumentLifecycleUpdate(documentId) {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1256,21 +1512,21 @@
 
           && validLifecycleAdministrator(d.updatedBy)
 
-          
+
           && (
             validDocumentDeleteStart()
-          
+
             || validDocumentDeleteComplete()
-          
+
             || validDocumentRestoreStart()
-          
+
             || validDocumentRestoreComplete()
           );
 
       }
 
       function validDocumentRestoreComplete() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1310,7 +1566,7 @@
       }
 
       function validDocumentDeleteComplete() {
-      
+
         let old = resource.data;
         let d = request.resource.data;
 
@@ -1337,13 +1593,13 @@
       }
 
       function validDocumentReview() {
-      
+
         let d = request.resource.data;
-      
+
         return resource.data.testOnly == true
-      
+
           && resource.data.environment == "development"
-      
+
           && (
             resource.data.schemaVersion == 1
 
@@ -1352,7 +1608,7 @@
 
               && resource.data.lifecycleStatus == "active"
             )
-          )    
+          )
           && d.diff(resource.data)
             .affectedKeys()
             .hasOnly([
@@ -1361,21 +1617,21 @@
               "updatedAt",
               "updatedBy"
             ])
-      
+
           && d.reviewStatus in [
             "pending",
             "approved",
             "rejected"
           ]
-      
+
           && d.reviewNotes is string
-      
+
           && d.reviewNotes.size() <= 2000
-      
+
           && d.updatedAt == request.time
           && validLifecycleAdministrator(d.updatedBy);
       }
-      
+
 
       // ======================================
       // PRIVATE TEST DOCUMENTS
@@ -1393,14 +1649,14 @@
         allow create: if isAdmin()
           && validTestDocument(documentId);
 
-    
+
         // ======================================
         // RESTRICTED DOCUMENT UPDATE PERMISSIONS
         // VERSION 2.4.0
         // ======================================
 
         allow update: if (
-        
+
           // Restricted review backend
 
           (
@@ -1682,7 +1938,7 @@
       // RESTRICTED CONTACT BACKEND
       // VERSION 2.6.0
       // ======================================
-      
+
       function validTestContactMessage(messageId) {
         return validContactMessage(
           messageId,
@@ -1701,33 +1957,33 @@
 
 function isContactBackend() {
         return request.auth != null
-      
+
           && request.auth.uid ==
             "ePGaYzl1hTNrcxtbNthjY4JXyl2"
-      
+
           && request.auth.token.email ==
             "contact-backend-dev@deafjobs.in"
-      
+
           && request.auth.token.firebase.sign_in_provider
             == "password"
-      
+
           && !exists(
             /databases/$(database)/documents/admins/$(request.auth.uid)
           );
       }
-      
+
       // ======================================
       // DEVELOPMENT CONTACT MESSAGES
       // VERSION 2.6.0
       // ======================================
-      
+
       match /contact_messages_test/{messageId} {
-      
+
         allow get, list: if false;
-      
+
         allow create: if isContactBackend()
           && validTestContactMessage(messageId);
-      
+
         allow update, delete: if false;
       }
 
@@ -1902,7 +2158,7 @@ function isContactBackend() {
       // ======================================
 
       match /contact_messages/{messageId} {
-      
+
         allow get, list: if isContactInboxAdmin();
 
         allow create: if isProductionContactBackend()
@@ -1921,7 +2177,7 @@ function isContactBackend() {
       // ======================================
 
       match /candidate_documents/{documentId} {
-      
+
         allow get, list: if false;
 
         allow create, update, delete: if false;

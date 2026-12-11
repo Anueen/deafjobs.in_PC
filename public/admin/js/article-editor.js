@@ -34,7 +34,7 @@ const steps = [
   {
     title: "Basic information",
     icon: "file-text",
-    description: "Enter the article title, URL and summary.",
+    description: "Enter the article title, URL, summary and quick answer.",
   },
   {
     title: "Category & author",
@@ -72,6 +72,9 @@ const initialData = {
   title: "",
   slug: "",
   description: "",
+  answerSummary: "",
+  keyTakeaways: [],
+  faqs: [],
   category: "Career Guidance",
   author: "DeafJobs Team",
   tags: "",
@@ -154,7 +157,14 @@ function markDirty() {
   renderNavigation();
   renderIcons();
 }
-
+function validArticleSlug(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 3 &&
+    value.length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  );
+}
 function slugify(value) {
   return value
     .toLowerCase()
@@ -316,6 +326,16 @@ function renderBasic(container) {
       required: true,
       full: true,
       help: "Displayed on the public blog listing.",
+    }),
+
+    field({
+      key: "answerSummary",
+      label: "Quick Answer (AEO)",
+      type: "textarea",
+      placeholder: "Provide a clear and direct answer to the main article question...",
+      maxLength: 600,
+      full: true,
+      help: "Optional. Write a useful, accurate answer in 2–4 sentences. Maximum 600 characters.",
     }),
   );
 }
@@ -684,6 +704,162 @@ function moveBlock(index, direction) {
   rerenderBlocks();
 }
 
+// ==========================================
+// AEO EDITOR
+// ==========================================
+
+function aeoButton(label, handler, disabled = false) {
+  const button = element(
+    "button",
+    "rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-40",
+    label,
+  );
+
+  button.type = "button";
+  button.disabled = disabled;
+
+  button.addEventListener("click", () => {
+    if (busy || processing) return;
+
+    handler();
+  });
+
+  return button;
+}
+
+function aeoInput(label, value, maxLength, onChange) {
+  const wrapper = element("label", "block space-y-2");
+
+  const input = element(
+    "textarea",
+    "w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm leading-6 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100",
+  );
+
+  input.rows = maxLength > 200 ? 4 : 2;
+  input.maxLength = maxLength;
+  input.value = value;
+  input.placeholder = label;
+
+  const counter = element("p", "text-right text-xs text-slate-500", `${value.length}/${maxLength}`);
+
+  input.addEventListener("input", () => {
+    onChange(input.value);
+
+    counter.textContent = `${input.value.length}/${maxLength}`;
+
+    markDirty();
+  });
+
+  wrapper.append(element("span", "text-sm font-semibold", label), input, counter);
+
+  return wrapper;
+}
+
+function renderAEOEditor(container) {
+  const wrapper = element("div", "space-y-6 sm:col-span-2");
+
+  // KEY TAKEAWAYS
+
+  const takeaways = element("section", "space-y-4 rounded-xl border border-slate-200 p-4");
+
+  takeaways.append(
+    element("h2", "text-lg font-extrabold text-slate-900", "Key Takeaways"),
+
+    element("p", "text-sm text-slate-500", `Optional. ${data.keyTakeaways.length}/6 takeaways.`),
+  );
+
+  data.keyTakeaways.forEach((value, index) => {
+    const card = element("div", "space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-3");
+
+    card.append(
+      aeoInput(`Takeaway ${index + 1}`, value, 200, (value) => {
+        data.keyTakeaways[index] = value;
+      }),
+
+      aeoButton("Remove takeaway", () => {
+        data.keyTakeaways.splice(index, 1);
+
+        markDirty();
+        rerenderBlocks();
+      }),
+    );
+
+    takeaways.append(card);
+  });
+
+  takeaways.append(
+    aeoButton(
+      "+ Add takeaway",
+      () => {
+        if (data.keyTakeaways.length >= 6) return;
+
+        data.keyTakeaways.push("");
+
+        markDirty();
+        rerenderBlocks();
+      },
+      data.keyTakeaways.length >= 6,
+    ),
+  );
+
+  // FREQUENTLY ASKED QUESTIONS
+
+  const faqs = element("section", "space-y-4 rounded-xl border border-slate-200 p-4");
+
+  faqs.append(
+    element("h2", "text-lg font-extrabold text-slate-900", "Frequently Asked Questions"),
+
+    element("p", "text-sm text-slate-500", `Optional. ${data.faqs.length}/10 questions.`),
+  );
+
+  data.faqs.forEach((faq, index) => {
+    const card = element("div", "space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4");
+
+    card.append(
+      element("h3", "text-sm font-bold text-blue-700", `FAQ ${index + 1}`),
+
+      aeoInput("Question", faq.question, 200, (value) => {
+        faq.question = value;
+      }),
+
+      aeoInput("Answer", faq.answer, 1000, (value) => {
+        faq.answer = value;
+      }),
+
+      aeoButton("Remove FAQ", () => {
+        data.faqs.splice(index, 1);
+
+        markDirty();
+        rerenderBlocks();
+      }),
+    );
+
+    faqs.append(card);
+  });
+
+  faqs.append(
+    aeoButton(
+      "+ Add FAQ",
+      () => {
+        if (data.faqs.length >= 10) return;
+
+        data.faqs.push({
+          question: "",
+          answer: "",
+        });
+
+        markDirty();
+        rerenderBlocks();
+      },
+      data.faqs.length >= 10,
+    ),
+  );
+
+  wrapper.append(takeaways, faqs);
+
+  container.append(wrapper);
+}
+
 function renderContent(container) {
   const wrapper = element("div", "space-y-3 sm:col-span-2");
 
@@ -829,6 +1005,70 @@ function renderContent(container) {
 // CONTENT CLEANUP
 // ==========================================
 
+// ==========================================
+// AEO CLEANUP & VALIDATION
+// ==========================================
+
+function cleanKeyTakeaways() {
+  return data.keyTakeaways.map((item) => item.trim()).filter(Boolean);
+}
+
+function cleanFaqs() {
+  return data.faqs
+    .map((faq) => ({
+      question: faq.question.trim(),
+      answer: faq.answer.trim(),
+    }))
+    .filter((faq) => faq.question && faq.answer);
+}
+
+function validateAEO() {
+  if (!Array.isArray(data.keyTakeaways) || data.keyTakeaways.length > 6) {
+    return "Maximum 6 key takeaways allowed.";
+  }
+
+  for (const item of data.keyTakeaways) {
+    if (typeof item !== "string" || item.length > 200) {
+      return "Each takeaway must not exceed 200 characters.";
+    }
+  }
+
+  if (!Array.isArray(data.faqs) || data.faqs.length > 10) {
+    return "Maximum 10 FAQs allowed.";
+  }
+
+  const questions = new Set();
+
+  for (const faq of data.faqs) {
+    if (!faq || typeof faq.question !== "string" || typeof faq.answer !== "string") {
+      return "Invalid FAQ format.";
+    }
+
+    if (faq.question.length > 200 || faq.answer.length > 1000) {
+      return "FAQ question or answer exceeds its character limit.";
+    }
+
+    const question = faq.question.trim();
+    const answer = faq.answer.trim();
+
+    if (!question && !answer) continue;
+
+    if (!question || !answer) {
+      return "Complete both the FAQ question and answer.";
+    }
+
+    const normalized = question.toLowerCase();
+
+    if (questions.has(normalized)) {
+      return "Duplicate FAQ questions are not allowed.";
+    }
+
+    questions.add(normalized);
+  }
+
+  return "";
+}
+
 function cleanContent() {
   return data.content
     .map((block) => {
@@ -897,11 +1137,7 @@ function renderSEO(container) {
   preview.append(
     element("p", "mb-3 text-xs font-bold text-slate-500", "SEARCH RESULT PREVIEW"),
 
-    element(
-      "p",
-      "break-all text-xs text-emerald-700",
-      `deafjobs.in/article.html?slug=${data.slug}`,
-    ),
+    element("p", "break-all text-xs text-emerald-700", `deafjobs.in/blog/${data.slug}`),
 
     element(
       "p",
@@ -962,6 +1198,53 @@ function renderPreview(container) {
     article.append(image);
   }
 
+  if (data.answerSummary.trim()) {
+    const quickAnswer = element("section", "rounded-xl border border-blue-200 bg-blue-50 p-5");
+
+    const heading = element("div", "mb-3 flex items-center gap-2 text-blue-800");
+
+    heading.append(
+      icon("message-square-text"),
+
+      element("h2", "text-lg font-extrabold", "Quick Answer"),
+    );
+
+    quickAnswer.append(
+      heading,
+
+      element(
+        "p",
+        "whitespace-pre-line break-words leading-7 text-slate-700",
+        data.answerSummary.trim(),
+      ),
+    );
+
+    article.append(quickAnswer);
+  }
+
+  const takeaways = cleanKeyTakeaways();
+
+  if (takeaways.length) {
+    const section = element(
+      "section",
+      "space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5",
+    );
+
+    const list = element("ul", "list-disc space-y-2 pl-5 text-sm leading-7 text-slate-700");
+
+    takeaways.forEach((item) => {
+      list.append(element("li", "break-words", item));
+    });
+
+    section.append(
+      element("h2", "text-lg font-extrabold text-emerald-900", "Key Takeaways"),
+
+      list,
+    );
+
+    article.append(section);
+  }
+
   cleanContent().forEach((block) => {
     switch (block.type) {
       case "heading":
@@ -1005,6 +1288,36 @@ function renderPreview(container) {
       }
     }
   });
+
+  const faqs = cleanFaqs();
+
+  if (faqs.length) {
+    const section = element("section", "space-y-3 border-t border-slate-200 pt-6");
+
+    section.append(element("h2", "text-xl font-extrabold", "Frequently Asked Questions"));
+
+    faqs.forEach((faq) => {
+      const details = element("details", "rounded-xl border border-slate-200 p-4");
+
+      const summary = element(
+        "summary",
+        "cursor-pointer break-words text-sm font-bold text-slate-900",
+        faq.question,
+      );
+
+      const answer = element(
+        "p",
+        "mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700",
+        faq.answer,
+      );
+
+      details.append(summary, answer);
+
+      section.append(details);
+    });
+
+    article.append(section);
+  }
 
   container.append(article);
 }
@@ -1083,6 +1396,9 @@ function validateStep(index) {
         return "Please enter a short summary.";
       }
 
+      if (typeof data.answerSummary !== "string" || data.answerSummary.length > 600) {
+        return "Quick Answer must not exceed 600 characters.";
+      }
       break;
 
     case 1:
@@ -1096,16 +1412,13 @@ function validateStep(index) {
 
       break;
 
-    case 3:
-      if (!cleanContent().some((block) => block.type === "paragraph" || block.type === "list")) {
-        return "Please add article content.";
-      }
+    case 3: {
+      const aeoError = validateAEO();
 
-      if (getWordCount() < 30) {
-        return "Please write at least 30 words before publishing.";
+      if (aeoError) {
+        return aeoError;
       }
-
-      break;
+    }
   }
 
   return "";
@@ -1216,7 +1529,12 @@ function renderStep(focus = true) {
     renderBasic,
     renderCategory,
     renderMedia,
-    renderContent,
+
+    (container) => {
+      renderContent(container);
+      renderAEOEditor(container);
+    },
+
     renderSEO,
     renderPreview,
     renderReview,
@@ -1283,9 +1601,84 @@ function updateStatus() {
 // ==========================================
 // SAVE TO FIRESTORE
 // ==========================================
+// ==========================================
+// EDITORIAL REVISION TRACKING
+// ==========================================
+
+function editorialSnapshot(article) {
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+
+  return {
+    title: text(article.title),
+    description: text(article.description),
+    category: text(article.category),
+    author: text(article.author),
+    image: text(article.image),
+
+    answerSummary: text(article.answerSummary),
+
+    keyTakeaways: Array.isArray(article.keyTakeaways)
+      ? article.keyTakeaways.map(text).filter(Boolean)
+      : [],
+
+    faqs: Array.isArray(article.faqs)
+      ? article.faqs
+          .map((faq) => ({
+            question: text(faq?.question),
+            answer: text(faq?.answer),
+          }))
+          .filter((faq) => faq.question && faq.answer)
+      : [],
+
+    content: Array.isArray(article.content)
+      ? article.content
+          .filter((block) => block && Object.hasOwn(blockTypes, block.type))
+          .map((block) =>
+            block.type === "list"
+              ? {
+                  type: "list",
+                  items: Array.isArray(block.items) ? block.items.map(text).filter(Boolean) : [],
+                }
+              : {
+                  type: block.type,
+                  text: text(block.text),
+                },
+          )
+          .filter((block) => (block.type === "list" ? block.items.length > 0 : Boolean(block.text)))
+      : [],
+  };
+}
+
+function hasEditorialChanges(previous, next) {
+  return JSON.stringify(editorialSnapshot(previous)) !== JSON.stringify(editorialSnapshot(next));
+}
+
+function wasPreviouslyPublished(article) {
+  return (
+    article.hasBeenPublished === true ||
+    article.status === "published" ||
+    typeof article.publishedAt?.toDate === "function"
+  );
+}
 
 async function saveArticle(status) {
   if (!ready || busy || processing) return;
+
+  const aeoError = validateAEO();
+
+  if (aeoError) {
+    goToStep(3);
+    showMessage(aeoError, true);
+    return;
+  }
+
+  if (typeof data.answerSummary !== "string" || data.answerSummary.length > 600) {
+    goToStep(0);
+
+    showMessage("Quick Answer must not exceed 600 characters.", true);
+
+    return;
+  }
 
   clearMessage();
 
@@ -1299,7 +1692,7 @@ async function saveArticle(status) {
 
   data.slug = articleId || slugify(data.slug || data.title);
 
-  if (!data.slug) {
+  if (!validArticleSlug(data.slug)) {
     goToStep(0);
 
     showMessage("Enter a valid URL slug.", true);
@@ -1339,6 +1732,8 @@ async function saveArticle(status) {
 
   const reference = doc(db, "articles", targetId);
 
+  const reservation = doc(db, "article_slugs", targetId);
+
   setBusy(true);
 
   let saved = false;
@@ -1352,6 +1747,30 @@ async function saveArticle(status) {
 
       if (existing.exists()) {
         throw new Error("This article URL already exists. Choose another slug.");
+      }
+    }
+
+    // Check permanent article URL ownership.
+
+    const existing = await getDocFromServer(reference);
+
+    const reserved = await getDocFromServer(reservation);
+
+    if (!articleId) {
+      if (existing.exists() || reserved.exists()) {
+        throw new Error("This article URL is permanently reserved. Choose another slug.");
+      }
+    } else {
+      if (!existing.exists()) {
+        throw new Error("This article no longer exists.");
+      }
+
+      if (existing.data().slug !== targetId) {
+        throw new Error("Article slug ownership mismatch.");
+      }
+
+      if (!reserved.exists() || reserved.data().articleId !== targetId) {
+        throw new Error("Article URL reservation is missing or invalid. Migration required.");
       }
     }
 
@@ -1375,15 +1794,15 @@ async function saveArticle(status) {
 
     $("saveIndicatorText").textContent = "Saving article to Firebase...";
 
-    const date =
-      status === "published" && originalStatus !== "published"
-        ? todayIndia()
-        : originalDate || todayIndia();
+    let date = originalDate || todayIndia();
 
     const payload = {
       title: data.title.trim(),
       slug: targetId,
       description: data.description.trim(),
+      answerSummary: data.answerSummary.trim(),
+      keyTakeaways: cleanKeyTakeaways(),
+      faqs: cleanFaqs(),
       category: data.category,
       author: data.author.trim(),
 
@@ -1415,31 +1834,97 @@ async function saveArticle(status) {
       updatedBy: currentUser.uid,
     };
 
-    // Transaction prevents duplicate slug overwrites.
+    // ======================================
+    // PERMANENT ARTICLE SLUG TRANSACTION
+    // ======================================
 
     await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(reference);
 
-      if (!articleId && snapshot.exists()) {
-        throw new Error("Article URL already exists.");
-      }
+      const reserved = await transaction.get(reservation);
 
-      if (articleId && !snapshot.exists()) {
-        throw new Error("This article no longer exists.");
-      }
+      const articlePayload = {
+        ...payload,
+        slug: targetId,
+      };
 
       if (!articleId) {
-        payload.createdAt = serverTimestamp();
-        payload.createdBy = currentUser.uid;
-      }
+        // CREATE NEW ARTICLE
 
-      if (status === "published" && originalStatus !== "published") {
-        payload.publishedAt = serverTimestamp();
-      }
+        if (snapshot.exists() || reserved.exists()) {
+          throw new Error("This article URL is permanently reserved.");
+        }
 
-      transaction.set(reference, payload, {
-        merge: true,
-      });
+        articlePayload.createdAt = serverTimestamp();
+        articlePayload.createdBy = currentUser.uid;
+
+        if (status === "published") {
+          date = todayIndia();
+
+          articlePayload.date = date;
+          articlePayload.hasBeenPublished = true;
+          articlePayload.publishedAt = serverTimestamp();
+        }
+        // Reserve the URL permanently.
+
+        transaction.set(reservation, {
+          articleId: targetId,
+          createdAt: serverTimestamp(),
+        });
+
+        // Create the article in the same transaction.
+
+        transaction.set(reference, articlePayload);
+      } else {
+        // UPDATE EXISTING ARTICLE
+
+        if (!snapshot.exists()) {
+          throw new Error("This article no longer exists.");
+        }
+
+        if (snapshot.data().slug !== targetId) {
+          throw new Error("Article slug cannot be changed.");
+        }
+
+        if (!reserved.exists() || reserved.data().articleId !== targetId) {
+          throw new Error("Permanent article URL reservation is invalid.");
+        }
+
+        const previous = snapshot.data();
+
+        const previouslyPublished = wasPreviouslyPublished(previous);
+
+        const editorialChanged = hasEditorialChanges(previous, articlePayload);
+
+        // Preserve the original publication date.
+
+        date = previous.date || todayIndia();
+
+        if (previouslyPublished) {
+          if (!previous.date) {
+            throw new Error("Original publication date is missing. Review this article.");
+          }
+
+          articlePayload.hasBeenPublished = true;
+
+          // Track editorial changes after first publication.
+
+          if (editorialChanged) {
+            articlePayload.contentUpdatedAt = serverTimestamp();
+          }
+        } else if (status === "published") {
+          // First publication only.
+
+          date = todayIndia();
+
+          articlePayload.hasBeenPublished = true;
+          articlePayload.publishedAt = serverTimestamp();
+        }
+
+        articlePayload.date = date;
+
+        transaction.update(reference, articlePayload);
+      }
     });
 
     articleId = targetId;
@@ -1489,7 +1974,7 @@ async function saveArticle(status) {
 async function loadArticle() {
   if (!articleId) return;
 
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(articleId) || articleId.length > 100) {
+  if (!validArticleSlug(articleId)) {
     throw new Error("Invalid article ID.");
   }
 
@@ -1500,7 +1985,9 @@ async function loadArticle() {
   }
 
   const article = snapshot.data();
-
+  if (article.slug !== articleId) {
+    throw new Error("Article slug ownership mismatch.");
+  }
   Object.keys(initialData).forEach((key) => {
     if (article[key] !== undefined) {
       data[key] = article[key];
@@ -1510,6 +1997,21 @@ async function loadArticle() {
   data.slug = articleId;
 
   data.tags = Array.isArray(article.tags) ? article.tags.join(", ") : "";
+
+  data.answerSummary = typeof article.answerSummary === "string" ? article.answerSummary : "";
+
+  data.keyTakeaways = Array.isArray(article.keyTakeaways)
+    ? article.keyTakeaways.filter((item) => typeof item === "string")
+    : [];
+
+  data.faqs = Array.isArray(article.faqs)
+    ? article.faqs
+        .filter((faq) => faq && typeof faq.question === "string" && typeof faq.answer === "string")
+        .map((faq) => ({
+          question: faq.question,
+          answer: faq.answer,
+        }))
+    : [];
 
   data.content = Array.isArray(article.content)
     ? article.content.filter((block) => block && Object.hasOwn(blockTypes, block.type))

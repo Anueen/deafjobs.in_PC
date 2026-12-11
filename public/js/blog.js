@@ -1,5 +1,4 @@
-import { loadPublishedArticles } from "./blog-data.js";
-
+// Blog data module is loaded inside loadArticles().
 document.addEventListener("DOMContentLoaded", () => {
   const PAGE_SIZE = 6;
 
@@ -225,8 +224,14 @@ document.addEventListener("DOMContentLoaded", () => {
       createElement("span", "", `${Math.max(1, Number(article.readTime) || 1)} min read`),
     );
 
-    metadata.append(date, readingTime);
+    const author = createElement("span", "flex items-center gap-1.5");
 
+    author.append(
+      createIcon("user-round"),
+      createElement("span", "", article.author || "DeafJobs Team"),
+    );
+
+    metadata.append(author, date, readingTime);
     return metadata;
   }
 
@@ -238,8 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : "group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-blue-300 hover:shadow-md",
     );
 
-    const url = `article.html?slug=${encodeURIComponent(article.slug)}`;
-
+    const url = `/blog/${encodeURIComponent(article.slug)}`;
     const coverLink = createElement("a", "block");
 
     coverLink.href = url;
@@ -424,30 +428,81 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshIcons();
   }
 
+  // ==========================================
+  // STATIC AND DYNAMIC BLOG LOADER
+  // VERSION 2.0.0
+  // ==========================================
+
   async function loadArticles() {
     if (state.loading) return;
 
     state.loading = true;
 
-    setVisible(elements.loading, true);
+    // Detect generated static blog.
+
+    const hasStaticBlog = document.documentElement.dataset.blogRender === "static";
+
+    const hasExistingArticles = hasStaticBlog || state.articles.length > 0;
+
+    // Disable interactive controls while loading.
+
+    const controls = [elements.search, elements.sort, elements.clear, elements.more];
+
+    controls.forEach((element) => {
+      element.disabled = true;
+    });
+
+    elements.filters.querySelectorAll("button").forEach((button) => {
+      button.disabled = true;
+    });
+
     setVisible(elements.error, false);
-    setVisible(elements.section, false);
-    setVisible(elements.featuredSection, false);
+
+    // Preserve existing static content.
+
+    if (hasExistingArticles) {
+      setVisible(elements.loading, false);
+      setVisible(elements.section, true);
+
+      console.info("DeafJobs Blog: Static listing ready.");
+
+      refreshIcons();
+    } else {
+      setVisible(elements.loading, true);
+      setVisible(elements.section, false);
+      setVisible(elements.featuredSection, false);
+    }
 
     try {
+      // Load Firebase module safely.
+
+      const { loadPublishedArticles, isPublicArticle } = await import("./blog-data.js");
+
       const data = await loadPublishedArticles();
 
       if (!Array.isArray(data)) {
-        throw new Error("Invalid blog data");
+        throw new Error("Invalid blog data.");
       }
+
+      // Validate and prevent duplicate articles.
 
       const unique = new Map();
 
-      data.filter(isPublishedArticle).forEach((article) => {
+      for (const article of data) {
+        if (!isPublicArticle(article)) {
+          throw new Error("Invalid published article.");
+        }
+
+        if (unique.has(article.slug)) {
+          throw new Error(`Duplicate article: ${article.slug}`);
+        }
+
         unique.set(article.slug, article);
-      });
+      }
 
       state.articles = [...unique.values()];
+
+      // Reset unavailable category.
 
       if (
         state.category !== "All" &&
@@ -462,8 +517,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
       renderFilters();
       renderArticles();
+
+      // Enable interactive controls.
+
+      controls.forEach((element) => {
+        element.disabled = false;
+      });
+
+      console.info("DeafJobs Blog: Live listing verified.");
+
+      console.info("Published articles:", state.articles.length);
     } catch (error) {
       console.error("Blog loading failed:", error);
+
+      const errorTitle = elements.error.querySelector("h2");
+
+      const errorMessage = elements.error.querySelector("p");
+
+      if (hasExistingArticles) {
+        // Keep static articles visible.
+
+        setVisible(elements.section, true);
+
+        if (errorTitle) {
+          errorTitle.textContent = "Showing saved articles";
+        }
+
+        if (errorMessage) {
+          errorMessage.textContent =
+            "Live updates are temporarily unavailable. You can still browse the existing articles. Try again to enable search and filters.";
+        }
+
+        console.warn("DeafJobs Blog: Using static listing fallback.");
+      } else {
+        if (errorTitle) {
+          errorTitle.textContent = "Unable to load articles";
+        }
+
+        if (errorMessage) {
+          errorMessage.textContent = "Please check your connection and try again.";
+        }
+      }
 
       setVisible(elements.error, true);
     } finally {

@@ -1,4 +1,6 @@
-import { loadPublishedArticles } from "./blog-data.js";
+import { loadPublishedArticles, isPublicArticle, validArticleSlug } from "./blog-data.js";
+
+import { getEditorialModifiedDate, formatArticleDate } from "./blog-dates.js";
 document.addEventListener("DOMContentLoaded", () => {
   const elements = {
     loading: document.getElementById("articleLoading"),
@@ -111,8 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getArticleUrl(article) {
-    return new URL(`article.html?slug=${encodeURIComponent(article.slug)}`, window.location.href)
-      .href;
+    return new URL(`/blog/${encodeURIComponent(article.slug)}`, window.location.origin).href;
   }
 
   function setMeta(selector, value) {
@@ -123,69 +124,293 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // ==========================================
+  // SAFE ARTICLE IMAGE
+  // ==========================================
+
+  function getSafeSchemaImage(value) {
+    try {
+      const url = new URL(value);
+
+      if (
+        url.protocol === "https:" &&
+        url.hostname === "res.cloudinary.com" &&
+        url.pathname.startsWith("/o4qwec2e/image/upload/") &&
+        !url.username &&
+        !url.password &&
+        !url.port
+      ) {
+        return url.href;
+      }
+    } catch {
+      return "";
+    }
+
+    return "";
+  }
+
+  // ==========================================
+  // REMOVE EXISTING ARTICLE SCHEMA
+  // ==========================================
+
+  function removeArticleSchema() {
+    document.head.querySelectorAll('script[type="application/ld+json"]').forEach((script) => {
+      if (script.id === "blogStructuredData") {
+        script.remove();
+        return;
+      }
+
+      try {
+        const schema = JSON.parse(script.textContent);
+
+        const nodes = Array.isArray(schema)
+          ? schema
+          : Array.isArray(schema["@graph"])
+            ? schema["@graph"]
+            : [schema];
+
+        const containsArticle = nodes.some(
+          (node) => node && [node["@type"]].flat().includes("BlogPosting"),
+        );
+
+        if (containsArticle) {
+          script.remove();
+        }
+      } catch {
+        // Preserve unrelated structured data.
+      }
+    });
+  }
+
+  // ==========================================
+  // ARTICLE SEO AND STRUCTURED DATA
+  // VERSION 2.0.0
+  // ==========================================
+
   function updateSEO(article) {
-    const title = `${article.seoTitle || article.title} | DeafJobs.in`;
+    const site = "https://deafjobs.in";
+
+    const organizationId = `${site}/#organization`;
+
+    const websiteId = `${site}/#website`;
+
+    const canonical = `${site}/blog/${encodeURIComponent(article.slug)}`;
+
+    const baseTitle = article.seoTitle || article.title;
+
+    const title = baseTitle.endsWith(" | DeafJobs.in") ? baseTitle : `${baseTitle} | DeafJobs.in`;
 
     const description = article.seoDescription || article.description;
-    const canonical = new URL(
-      `article.html?slug=${encodeURIComponent(article.slug)}`,
-      "https://deafjobs.in/",
-    ).href;
+
+    const image = getSafeSchemaImage(article.image);
+
+    // Update standard SEO metadata.
 
     document.title = title;
 
     elements.canonical.href = canonical;
 
     setMeta('meta[name="description"]', description);
+
     setMeta('meta[property="og:title"]', title);
+
     setMeta('meta[property="og:description"]', description);
+
     setMeta('meta[property="og:url"]', canonical);
 
-    setMeta('meta[property="og:image"]', article.image || "https://deafjobs.in/img/logo.png");
+    setMeta('meta[property="og:image"]', image || `${site}/img/logo.png`);
+
+    // Preserve the dynamic template's noindex.
+
+    const isStatic = document.documentElement.dataset.articleRender === "static";
+
+    setMeta('meta[name="robots"]', isStatic ? "index, follow" : "noindex, follow");
+
+    // Organization identity.
+
+    const organization = {
+      "@type": "Organization",
+      "@id": organizationId,
+
+      name: "DeafJobs.in",
+
+      url: `${site}/`,
+
+      logo: {
+        "@type": "ImageObject",
+        url: `${site}/img/logo.png`,
+      },
+    };
+
+    // Website identity.
+
+    const website = {
+      "@type": "WebSite",
+      "@id": websiteId,
+
+      name: "DeafJobs.in",
+
+      url: `${site}/`,
+
+      inLanguage: "en-IN",
+
+      publisher: {
+        "@id": organizationId,
+      },
+    };
+
+    // Article webpage.
+
+    const webpage = {
+      "@type": "WebPage",
+      "@id": `${canonical}#webpage`,
+
+      url: canonical,
+
+      name: article.title,
+
+      description: article.description,
+
+      inLanguage: "en-IN",
+
+      isPartOf: {
+        "@id": websiteId,
+      },
+
+      breadcrumb: {
+        "@id": `${canonical}#breadcrumb`,
+      },
+
+      mainEntity: {
+        "@id": `${canonical}#article`,
+      },
+    };
+
+    // BlogPosting.
+
+    const posting = {
+      "@type": "BlogPosting",
+      "@id": `${canonical}#article`,
+
+      url: canonical,
+
+      headline: article.title,
+
+      description: article.description,
+
+      datePublished: article.date,
+
+      inLanguage: "en-IN",
+
+      articleSection: article.category,
+
+      publisher: {
+        "@id": organizationId,
+      },
+
+      mainEntityOfPage: {
+        "@id": `${canonical}#webpage`,
+      },
+
+      isPartOf: {
+        "@id": `${site}/blog#webpage`,
+      },
+    };
+
+    // Known organizational authors.
+
+    const authorName = String(article.author || "").trim();
+
+    if (["DeafJobs Team", "DeafJobs.in"].includes(authorName)) {
+      posting.author = {
+        "@type": "Organization",
+        name: authorName,
+        url: `${site}/`,
+      };
+    }
+
+    // Actual article cover.
+
+    if (image) {
+      posting.image = [image];
+    }
+
+
+    // Valid editorial modification date.
+
+    const modified = getEditorialModifiedDate(article);
+
+    if (modified) {
+      posting.dateModified = modified;
+    }
+
+    // Article keywords.
+
+    if (Array.isArray(article.tags)) {
+      const tags = article.tags.filter((tag) => typeof tag === "string" && tag.trim());
+
+      if (tags.length > 0) {
+        posting.keywords = tags.join(", ");
+      }
+    }
+
+    // Breadcrumb navigation.
+
+    const breadcrumb = {
+      "@type": "BreadcrumbList",
+
+      "@id": `${canonical}#breadcrumb`,
+
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${site}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Blog",
+          item: `${site}/blog`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: article.title,
+          item: canonical,
+        },
+      ],
+    };
+
+    // Complete structured data graph.
+
+    const schema = {
+      "@context": "https://schema.org",
+
+      "@graph": [organization, website, webpage, posting, breadcrumb],
+    };
+
     const structuredData = document.createElement("script");
+
+    structuredData.id = "blogStructuredData";
 
     structuredData.type = "application/ld+json";
 
-    structuredData.textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: article.title,
-      description: article.description,
-      datePublished: article.date,
-      url: canonical,
-      inLanguage: "en-IN",
-      articleSection: article.category,
+    structuredData.textContent = JSON.stringify(schema)
+      .replace(/</g, "\\u003c")
+      .replace(/>/g, "\\u003e")
+      .replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028")
+      .replace(/\u2029/g, "\\u2029");
 
-      ...(article.image
-        ? { image: [article.image] }
-        : {}),
+    // Remove old schema before adding new.
 
-      ...(article.updatedAt?.toDate
-        ? {
-          dateModified:
-            article.updatedAt.toDate().toISOString(),
-        }
-        : {}),
-
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": canonical,
-      },
-      author: {
-        "@type": "Organization",
-        name: article.author || "DeafJobs Team",
-      },
-      publisher: {
-        "@type": "Organization",
-        name: "DeafJobs.in",
-        logo: {
-          "@type": "ImageObject",
-          url: "https://deafjobs.in/img/logo.png",
-        },
-      },
-    });
+    removeArticleSchema();
 
     document.head.append(structuredData);
+
+    console.info("DeafJobs Blog: Article schema synchronized.");
   }
 
   function renderCover(article) {
@@ -389,7 +614,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-400",
       );
 
-      card.href = `article.html?slug=${encodeURIComponent(article.slug)}`;
+      card.href = `/blog/${encodeURIComponent(article.slug)}`;
 
       const iconBox = createElement(
         "div",
@@ -459,9 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     percentage = Math.min(100, Math.max(0, percentage));
 
-    const progressClass = `w-[${Math.round(percentage)}%]`;
-
-    elements.progress.className = `h-full bg-blue-600 ${progressClass}`;
+    elements.progress.style.width = `${Math.round(percentage)}%`;
   }
 
   function scheduleProgress() {
@@ -511,6 +734,17 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showError(title, message) {
+    renderAEO({});
+    renderAuthorProfile({});
+    renderEditorialDate({});
+    currentArticle = null;
+
+    removeArticleSchema();
+
+    elements.body.replaceChildren();
+    elements.related.replaceChildren();
+
+    elements.relatedSection.classList.add("hidden");
     elements.loading.classList.add("hidden");
     elements.layout.classList.add("hidden");
     elements.layout.classList.remove("grid");
@@ -525,6 +759,261 @@ document.addEventListener("DOMContentLoaded", () => {
     setMeta('meta[name="robots"]', "noindex, follow");
 
     refreshIcons();
+  }
+
+  // ==========================================
+  // DYNAMIC AEO CONTENT RENDERING
+  // VERSION 1.0.0
+  // ==========================================
+
+  function renderAEO(article) {
+    const quickSection = document.getElementById("articleQuickAnswerSection");
+
+    const quickAnswer = document.getElementById("articleQuickAnswer");
+
+    const takeawaysSection = document.getElementById("articleTakeawaysSection");
+
+    const takeawaysList = document.getElementById("articleTakeaways");
+
+    const faqSection = document.getElementById("articleFaqSection");
+
+    const faqList = document.getElementById("articleFaqs");
+
+    // Support older cached article templates.
+    if (
+      !quickSection ||
+      !quickAnswer ||
+      !takeawaysSection ||
+      !takeawaysList ||
+      !faqSection ||
+      !faqList
+    ) {
+      return;
+    }
+
+    const answerSummary =
+      typeof article.answerSummary === "string" ? article.answerSummary.trim() : "";
+
+    const keyTakeaways = Array.isArray(article.keyTakeaways) ? article.keyTakeaways : [];
+
+    const faqs = Array.isArray(article.faqs) ? article.faqs : [];
+
+    // ==========================================
+    // QUICK ANSWER
+    // ==========================================
+
+    quickAnswer.textContent = answerSummary;
+
+    quickSection.classList.toggle("hidden", !answerSummary);
+
+    // ==========================================
+    // KEY TAKEAWAYS
+    // ==========================================
+
+    takeawaysList.replaceChildren();
+
+    for (const item of keyTakeaways) {
+      const li = createElement("li", "", item);
+
+      takeawaysList.append(li);
+    }
+
+    takeawaysSection.classList.toggle("hidden", keyTakeaways.length === 0);
+
+    // ==========================================
+    // FREQUENTLY ASKED QUESTIONS
+    // ==========================================
+
+    const openedQuestions = new Set(
+      Array.from(faqList.querySelectorAll("details[open] summary > span:first-child"), (node) =>
+        node.textContent.trim(),
+      ),
+    );
+
+    faqList.replaceChildren();
+
+    for (const faq of faqs) {
+      const details = createElement("details", "group rounded-xl border border-slate-200 bg-white");
+
+      const summary = createElement(
+        "summary",
+        "flex cursor-pointer list-none items-center justify-between gap-4 p-4 font-bold text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600",
+      );
+
+      const question = createElement("span", "min-w-0 break-words", faq.question);
+
+      const indicator = createElement(
+        "span",
+        "shrink-0 text-xl text-blue-700 group-open:rotate-45",
+        "+",
+      );
+
+      indicator.setAttribute("aria-hidden", "true");
+
+      const answer = createElement(
+        "p",
+        "whitespace-pre-line break-words px-4 pb-4 leading-relaxed text-slate-700",
+        faq.answer,
+      );
+
+      summary.append(question, indicator);
+
+      details.append(summary, answer);
+
+      details.open = openedQuestions.has(faq.question);
+
+      faqList.append(details);
+    }
+
+    faqSection.classList.toggle("hidden", faqs.length === 0);
+  }
+
+  // ==========================================
+  // DYNAMIC AUTHOR PROFILE
+  // VERSION 1.0.0
+  // ==========================================
+
+  let authorProfileRequest = 0;
+
+  async function renderAuthorProfile(article) {
+    const requestId = ++authorProfileRequest;
+
+    const section = document.getElementById("articleAuthorProfile");
+
+    const image = document.getElementById("articleAuthorImage");
+
+    const name = document.getElementById("articleAuthorName");
+
+    const role = document.getElementById("articleAuthorRole");
+
+    const bio = document.getElementById("articleAuthorBio");
+
+    const profileLink = document.getElementById("articleAuthorLink");
+
+    const contactLink = document.getElementById("articleAuthorContact");
+
+    // Support older cached HTML templates.
+    if (!section || !image || !name || !role || !bio || !profileLink || !contactLink) {
+      return;
+    }
+
+    // Clear stale author information.
+    section.classList.add("hidden");
+
+    name.textContent = "";
+    role.textContent = "";
+    bio.textContent = "";
+
+    image.removeAttribute("src");
+    profileLink.removeAttribute("href");
+    contactLink.removeAttribute("href");
+
+    const authorName =
+      typeof article?.authorSourceName === "string" ? article.authorSourceName.trim() : "";
+
+    if (!authorName) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/data/blog-authors.json", {
+        credentials: "same-origin",
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (!response.ok) {
+        throw new Error("Author configuration unavailable.");
+      }
+
+      const config = await response.json();
+
+      // Prevent an outdated request from rendering.
+      if (requestId !== authorProfileRequest) {
+        return;
+      }
+
+      if (!Array.isArray(config.authors)) {
+        throw new Error("Invalid author configuration.");
+      }
+
+      const author = config.authors.find(
+        (item) =>
+          item &&
+          item.type === "Organization" &&
+          Array.isArray(item.aliases) &&
+          item.aliases.includes(authorName),
+      );
+
+      if (!author) {
+        return;
+      }
+
+      // Allow only trusted local assets and links.
+      const allowedImages = [
+        "/img/logo.webp",
+        "/img/logo.png",
+        "/img/logo.svg",
+        "/img/logo.jpg",
+        "/img/logo.jpeg",
+      ];
+
+      if (
+        !allowedImages.includes(author.image) ||
+        author.profileUrl !== "/about" ||
+        author.contactUrl !== "/contact" ||
+        typeof author.name !== "string" ||
+        typeof author.role !== "string" ||
+        typeof author.bio !== "string"
+      ) {
+        throw new Error("Invalid author profile.");
+      }
+
+      // Safe DOM rendering.
+      name.textContent = author.name;
+      role.textContent = author.role;
+      bio.textContent = author.bio;
+
+      image.src = author.image;
+      profileLink.href = author.profileUrl;
+      contactLink.href = author.contactUrl;
+
+      section.classList.remove("hidden");
+
+      console.info("DeafJobs Blog: Author profile synchronized.");
+    } catch (error) {
+      if (requestId === authorProfileRequest) {
+        console.warn("DeafJobs Blog: Author profile unavailable.", error);
+      }
+    }
+  }
+
+  // ==========================================
+  // DYNAMIC EDITORIAL DATE
+  // ==========================================
+
+  function renderEditorialDate(article) {
+    const row = document.getElementById("articleUpdatedRow");
+
+    const date = document.getElementById("articleUpdatedDate");
+
+    if (!row || !date) return;
+
+    row.classList.add("hidden");
+    row.classList.remove("flex");
+
+    date.textContent = "";
+    date.removeAttribute("datetime");
+
+    const modified = getEditorialModifiedDate(article);
+
+    if (!modified) return;
+
+    date.textContent = formatArticleDate(modified);
+    date.dateTime = modified;
+
+    row.classList.remove("hidden");
+    row.classList.add("flex");
   }
 
   function renderArticle(article, articles) {
@@ -543,6 +1032,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateSEO(article);
     renderCover(article);
+    renderAEO(article);
+    renderAuthorProfile(article);
+    renderEditorialDate(article);
     renderContent(article);
     renderTags(article);
     renderRelated(articles, article);
@@ -565,40 +1057,133 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  // ==========================================
+  // STATIC AND DYNAMIC ARTICLE LOADER
+  // VERSION 2.0.0
+  // ==========================================
+
   async function loadArticle() {
+    const pathname = window.location.pathname;
+
     const params = new URLSearchParams(window.location.search);
 
-    const slug = params.get("slug");
+    let slug = "";
 
-    if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    const cleanRoute = pathname.match(/^\/blog\/([a-z0-9-]+)\/?$/);
+
+    const legacyRoute = pathname === "/article" || pathname === "/article.html";
+
+    if (cleanRoute) {
+      slug = cleanRoute[1];
+    } else if (legacyRoute) {
+      const values = params.getAll("slug");
+
+      if (values.length === 1) {
+        slug = values[0];
+      }
+    }
+
+    if (!validArticleSlug(slug)) {
       showError("Article not found", "Please select an article from our blog.");
 
       return;
     }
 
+    // Legacy URL compatibility
+
+    if (legacyRoute) {
+      window.location.replace(`/blog/${encodeURIComponent(slug)}` + window.location.hash);
+
+      return;
+    }
+
+    // ==========================================
+    // STATIC ARTICLE DETECTION
+    // ==========================================
+
+    const expectedCanonical = `https://deafjobs.in/blog/${slug}`;
+
+    const hasStaticArticle =
+      document.documentElement.dataset.articleRender === "static" &&
+      elements.canonical.href === expectedCanonical &&
+      Boolean(elements.title.textContent.trim()) &&
+      elements.body.children.length > 0;
+
+    if (hasStaticArticle) {
+      currentArticle = {
+        slug,
+        title: elements.title.textContent.trim(),
+        description: elements.description.textContent.trim(),
+        category: elements.category.textContent.trim(),
+        author: elements.author.textContent.trim(),
+        date: elements.date.dateTime,
+      };
+
+      elements.loading.classList.add("hidden");
+      elements.error.classList.add("hidden");
+
+      elements.layout.classList.remove("hidden");
+      elements.layout.classList.add("grid");
+
+      updateTextSize();
+      refreshIcons();
+      scheduleProgress();
+
+      console.info("DeafJobs Blog: Static article ready.");
+    }
+
+    // ==========================================
+    // LIVE ARTICLE VERIFICATION
+    // ==========================================
+
+    let articles;
+
     try {
       const data = await loadPublishedArticles();
 
       if (!Array.isArray(data)) {
-        throw new Error("Invalid article data");
+        throw new Error("Invalid article data.");
       }
 
-      const articles = data.filter(isPublishedArticle);
+      articles = data.filter(isPublicArticle);
+    } catch (error) {
+      console.error("Article verification failed:", error);
 
-      const article = articles.find((item) => item.slug === slug);
+      // Keep existing static content
+      // during a temporary network failure.
 
-      if (!article) {
-        showError("Article not found", "This article is unavailable or has not been published.");
+      if (hasStaticArticle) {
+        console.warn("DeafJobs Blog: Using static article fallback.");
 
         return;
       }
 
-      renderArticle(article, articles);
-    } catch (error) {
-      console.error("Article loading failed:", error);
-
       showError("Unable to load article", "Please check your internet connection and try again.");
+
+      return;
     }
+
+    const article = articles.find((item) => item.slug === slug);
+
+    // Confirmed unavailable article
+
+    if (!article) {
+      currentArticle = null;
+
+      elements.body.replaceChildren();
+      elements.related.replaceChildren();
+      elements.relatedSection.classList.add("hidden");
+
+      showError("Article not found", "This article is unavailable or has not been published.");
+
+      return;
+    }
+
+    // Refresh article using current published data
+
+    renderArticle(article, articles);
+
+    console.info("DeafJobs Blog: Live article verified.");
   }
 
   elements.increase.addEventListener("click", () => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-article-render="dynamic">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,9 +8,9 @@
 
     <meta name="description" content="Career guidance and useful resources from DeafJobs.in." />
     <meta name="theme-color" content="#1d4ed8" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="noindex, follow" />
 
-    <link rel="icon" type="image/png" href="img/logo.png" />
+    <link rel="icon" type="image/png" href="/img/logo.png" />
     <link id="articleCanonical" rel="canonical" href="https://deafjobs.in/article.html" />
 
     <meta property="og:type" content="article" />
@@ -18,12 +18,14 @@
     <meta property="og:description" content="Career guidance for the Deaf community." />
     <meta property="og:url" content="https://deafjobs.in/article.html" />
     <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
+    <!-- ARTICLE SCHEMA START -->
+    <!-- ARTICLE SCHEMA END -->
 
     <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
 
-    <script src="js/script.js" defer></script>
-    <script type="module" src="js/article.js"></script>
+    <script src="/js/script.js" defer></script>
+    <script type="module" src="/js/article.js"></script>
   </head>
 
   <body class="flex min-h-dvh flex-col bg-slate-50 font-sans text-slate-900 antialiased">
@@ -48,7 +50,7 @@
         <!-- Logo -->
         <a href="/" class="flex items-center gap-3">
           <img
-            src="img/logo.webp"
+            src="/img/logo.webp"
             alt=""
             width="48"
             height="48"
@@ -183,8 +185,7 @@
           aria-hidden="true"
         ></i>
 
-        <h1 id="articleErrorTitle" class="mt-5 text-2xl font-extrabold">Article not found</h1>
-
+        <h2 id="articleErrorTitle" class="mt-5 text-2xl font-extrabold">Article not found</h2>
         <p id="articleErrorMessage" class="mt-3 text-sm text-slate-600">
           This article may be unavailable.
         </p>
@@ -240,7 +241,7 @@
             >
               <div class="flex items-center gap-2">
                 <img
-                  src="img/logo.webp"
+                  src="/img/logo.webp"
                   alt=""
                   width="36"
                   height="36"
@@ -253,6 +254,7 @@
               <span class="flex items-center gap-2">
                 <i data-lucide="calendar-days" class="h-4 w-4" aria-hidden="true"></i>
 
+                <span>Published:</span>
                 <time id="articleDate"></time>
               </span>
 
@@ -324,11 +326,167 @@
               ></nav>
             </details>
 
+            <!-- AEO QUICK ANSWER -->
+            <section
+              id="articleQuickAnswerSection"
+              aria-labelledby="articleQuickAnswerHeading"
+              class="mt-8 hidden rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:p-6"
+            >
+              <h2
+                id="articleQuickAnswerHeading"
+                class="flex items-center gap-2 text-xl font-extrabold text-blue-950"
+              >
+                <i data-lucide="zap" class="h-5 w-5 text-blue-700" aria-hidden="true"></i>
+
+                Quick Answer
+              </h2>
+
+              <p
+                id="articleQuickAnswer"
+                class="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-blue-950 sm:text-lg"
+              ></p>
+            </section>
+
+            <!-- AEO KEY TAKEAWAYS -->
+            <section
+              id="articleTakeawaysSection"
+              aria-labelledby="articleTakeawaysHeading"
+              class="mt-6 hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6"
+            >
+              <h2
+                id="articleTakeawaysHeading"
+                class="flex items-center gap-2 text-xl font-extrabold text-emerald-950"
+              >
+                <i
+                  data-lucide="list-checks"
+                  class="h-5 w-5 text-emerald-700"
+                  aria-hidden="true"
+                ></i>
+
+                Key Takeaways
+              </h2>
+
+              <ul
+                id="articleTakeaways"
+                class="mt-4 list-disc space-y-3 break-words pl-5 text-base leading-relaxed text-emerald-950 sm:text-lg"
+              ></ul>
+            </section>
+            <!-- EDITORIAL MODIFICATION DATE -->
+            <div
+              id="articleUpdatedRow"
+              class="mb-5 hidden items-center gap-2 text-sm font-medium text-emerald-700"
+            >
+              <i data-lucide="calendar-clock" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+
+              <span>
+                Updated:
+                <time id="articleUpdatedDate"></time>
+              </span>
+            </div>
+
             <!-- ARTICLE CONTENT -->
+            <!-- STATIC ARTICLE CONTENT START -->
             <div
               id="articleBody"
               class="mt-8 space-y-5 text-base leading-relaxed text-slate-700 sm:text-lg"
             ></div>
+
+            <!-- STATIC ARTICLE CONTENT END -->
+
+            <!-- AEO FREQUENTLY ASKED QUESTIONS -->
+            <section
+              id="articleFaqSection"
+              aria-labelledby="articleFaqHeading"
+              class="mt-10 hidden border-t border-slate-200 pt-8"
+            >
+              <h2
+                id="articleFaqHeading"
+                class="flex items-center gap-2 text-2xl font-extrabold text-slate-900"
+              >
+                <i data-lucide="circle-help" class="h-6 w-6 text-blue-700" aria-hidden="true"></i>
+
+                Frequently Asked Questions
+              </h2>
+
+              <div id="articleFaqs" class="mt-5 space-y-3"></div>
+            </section>
+
+            <!-- AUTHOR PROFILE -->
+            <section
+              id="articleAuthorProfile"
+              aria-labelledby="articleAuthorProfileHeading"
+              class="mt-10 hidden rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
+            >
+              <h2
+                id="articleAuthorProfileHeading"
+                class="mb-5 text-xl font-extrabold text-slate-900"
+              >
+                About the Author
+              </h2>
+
+              <div class="flex flex-col items-start gap-4 sm:flex-row">
+                <!-- AUTHOR IMAGE -->
+                <div
+                  class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white"
+                >
+                  <img
+                    id="articleAuthorImage"
+                    alt=""
+                    width="64"
+                    height="64"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-contain p-2"
+                  />
+                </div>
+
+                <!-- AUTHOR INFORMATION -->
+                <div class="min-w-0 flex-1">
+                  <h3
+                    id="articleAuthorName"
+                    class="break-words text-lg font-extrabold text-slate-900"
+                  ></h3>
+
+                  <p id="articleAuthorRole" class="mt-1 text-sm font-semibold text-blue-700"></p>
+
+                  <p
+                    id="articleAuthorBio"
+                    class="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-slate-600"
+                  ></p>
+
+                  <a
+                    id="articleAuthorLink"
+                    class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600"
+                  >
+                    About the Author
+
+                    <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </div>
+
+              <!-- EDITORIAL FEEDBACK -->
+              <div class="mt-6 flex items-start gap-3 border-t border-slate-200 pt-5">
+                <i
+                  data-lucide="message-square"
+                  class="mt-1 h-5 w-5 shrink-0 text-slate-500"
+                  aria-hidden="true"
+                ></i>
+
+                <div>
+                  <p class="text-sm leading-relaxed text-slate-600">
+                    Have feedback or found incorrect information?
+                  </p>
+
+                  <a
+                    id="articleAuthorContact"
+                    class="mt-1 inline-block text-sm font-bold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600"
+                  >
+                    Contact our team
+                  </a>
+                </div>
+              </div>
+            </section>
 
             <!-- TAGS -->
             <div
@@ -426,11 +584,13 @@
         <div id="relatedArticles" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
       </section>
 
+      <!-- ARTICLE NOSCRIPT START -->
       <noscript>
         <p class="rounded-xl bg-amber-50 p-5 text-sm text-amber-900">
           Please enable JavaScript to read this article.
         </p>
       </noscript>
+      <!-- ARTICLE NOSCRIPT END -->
     </main>
 
     <!-- FOOTER -->

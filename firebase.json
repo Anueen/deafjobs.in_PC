@@ -29,6 +29,10 @@
       {
         "source": "/events/**",
         "destination": "/event.html"
+      },
+      {
+        "source": "/blog/*",
+        "destination": "/article.html"
       }
     ],
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],

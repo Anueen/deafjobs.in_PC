@@ -4,10 +4,14 @@
   "description": "",
   "scripts": {
     "build:css": "tailwindcss -i ./build/tailwind.css -o ./public/css/tailwind.min.css --minify",
-    "build:seo": "node ./build/prerender-jobs.cjs",
-    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:css",
-    "build:categories": "node ./build/generate-job-categories.cjs",
-    "build:home": "node ./build/generate-home-jobs.cjs"
+    "build:seo": "node build/prerender-jobs.cjs",
+    "build:categories": "node build/generate-job-categories.cjs",
+    "build:home": "node build/generate-home-jobs.cjs",
+    "build:blog:articles": "node build/generate-blog.cjs",
+    "build:blog:listing": "node build/generate-blog-listing.cjs",
+    "build:blog": "node build/build-blog.cjs",
+    "verify:blog": "node build/verify-blog-schema.cjs",
+    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:blog && npm run build:css"
   },
   "keywords": [],
   "author": "",

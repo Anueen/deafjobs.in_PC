@@ -8,8 +8,7 @@ import {
   collection,
   doc,
   getDocsFromServer,
-  updateDoc,
-  deleteDoc,
+  runTransaction,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -415,11 +414,60 @@ async function loadArticles() {
 }
 
 // ==========================================
+// PERMANENT ARTICLE SLUG PROTECTION
+// VERSION 1.0.0
+// ==========================================
+
+function validArticleSlug(value) {
+  return (
+    typeof value === "string" &&
+    value.length >= 3 &&
+    value.length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
+  );
+}
+
+async function verifyArticleOwnership(transaction, articleId) {
+  if (!validArticleSlug(articleId)) {
+    throw new Error("Invalid article ID.");
+  }
+
+  const reference = doc(db, "articles", articleId);
+
+  const reservation = doc(db, "article_slugs", articleId);
+
+  const snapshot = await transaction.get(reference);
+  const reserved = await transaction.get(reservation);
+
+  if (!snapshot.exists()) {
+    throw new Error("Article no longer exists.");
+  }
+
+  if (snapshot.data().slug !== articleId) {
+    throw new Error("Article slug ownership mismatch.");
+  }
+
+  if (!reserved.exists() || reserved.data().articleId !== articleId) {
+    throw new Error("Permanent URL reservation is missing or invalid.");
+  }
+
+  return {
+    reference,
+    data: snapshot.data(),
+  };
+}
+
+// ==========================================
 // ARCHIVE / RESTORE
 // ==========================================
 
 async function changeStatus(article, status) {
   if (state.busy) return;
+
+  if (!["draft", "archived"].includes(status)) {
+    showMessage("Invalid article status.", true);
+    return;
+  }
 
   const action =
     status === "archived" ? "Archive this article?" : "Restore this article as a draft?";
@@ -430,10 +478,38 @@ async function changeStatus(article, status) {
   clearMessage();
 
   try {
-    await updateDoc(doc(db, "articles", article.id), {
-      status,
-      updatedAt: serverTimestamp(),
-      updatedBy: state.user.uid,
+    await runTransaction(db, async (transaction) => {
+      const { reference, data } = await verifyArticleOwnership(transaction, article.id);
+
+      if (data.status !== article.status) {
+        throw new Error("Article status has changed. Refresh the list.");
+      }
+
+      if (status === "archived" && !["draft", "published"].includes(data.status)) {
+        throw new Error("Article cannot be archived.");
+      }
+
+      if (status === "draft" && data.status !== "archived") {
+        throw new Error("Only archived articles can be restored.");
+      }
+
+      const updates = {
+        status,
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.uid,
+      };
+
+      // Preserve publication history for legacy articles.
+
+      if (
+        data.status === "published" ||
+        data.hasBeenPublished === true ||
+        typeof data.publishedAt?.toDate === "function"
+      ) {
+        updates.hasBeenPublished = true;
+      }
+
+      transaction.update(reference, updates);
     });
 
     article.status = status;
@@ -445,7 +521,7 @@ async function changeStatus(article, status) {
   } catch (error) {
     console.error(error);
 
-    showMessage("Unable to update the article.", true);
+    showMessage(error.message || "Unable to update the article.", true);
   } finally {
     setBusy(false);
     renderArticles();
@@ -460,7 +536,9 @@ async function removeArticle(article) {
   if (state.busy) return;
 
   const confirmed = window.confirm(
-    `Permanently delete "${article.title}"?\n\nThis cannot be undone.`,
+    `Permanently delete "${article.title}"?\n\n` +
+      "This cannot be undone.\n\n" +
+      "The article URL will remain permanently reserved.",
   );
 
   if (!confirmed) return;
@@ -469,15 +547,26 @@ async function removeArticle(article) {
   clearMessage();
 
   try {
-    await deleteDoc(doc(db, "articles", article.id));
+    await runTransaction(db, async (transaction) => {
+      const { reference, data } = await verifyArticleOwnership(transaction, article.id);
+
+      if (data.status !== article.status) {
+        throw new Error("Article status has changed. Refresh the list.");
+      }
+
+      // Delete only the article.
+      // Never delete its permanent slug reservation.
+
+      transaction.delete(reference);
+    });
 
     state.articles = state.articles.filter((item) => item.id !== article.id);
 
-    showMessage("Article deleted successfully.");
+    showMessage("Article deleted. Its URL remains permanently reserved.");
   } catch (error) {
     console.error(error);
 
-    showMessage("Unable to delete the article.", true);
+    showMessage(error.message || "Unable to delete the article.", true);
   } finally {
     setBusy(false);
     renderArticles();
