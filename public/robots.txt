@@ -3,6 +3,4 @@ Allow: /
 Disallow: /admin/
 
 Sitemap: https://deafjobs.in/sitemap.xml
-Sitemap: https://deafjobs-sitemap.deafinjobs.workers.dev/sitemap-jobs.xml
-Sitemap: https://deafjobs-sitemap.deafinjobs.workers.dev/sitemap-blog.xml
 Sitemap: https://deafjobs-sitemap.deafinjobs.workers.dev/sitemap-events.xml

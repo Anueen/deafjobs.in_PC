@@ -11,7 +11,8 @@
     "build:blog:listing": "node build/generate-blog-listing.cjs",
     "build:blog": "node build/build-blog.cjs",
     "verify:blog": "node build/verify-blog-schema.cjs",
-    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:blog && npm run build:css"
+    "build:sitemap": "node build/generate-sitemaps.cjs",
+    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:blog && npm run build:sitemap && npm run build:css"
   },
   "keywords": [],
   "author": "",
