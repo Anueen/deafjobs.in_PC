@@ -2354,18 +2354,18 @@ async function saveJobWithSlug(payload) {
       let available = false;
 
       for (let attempt = 0; attempt < 20; attempt++) {
-        const candidate = attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`;
+        const candidateSlug = attempt === 0 ? baseSlug : `${baseSlug}-${attempt + 1}`;
 
-        if (RESERVED_JOB_SLUGS.has(candidate)) {
+        if (RESERVED_JOB_SLUGS.has(candidateSlug)) {
           continue;
         }
 
-        const reservation = doc(db, "job_slugs", candidate);
+        const reservation = doc(db, "job_slugs", candidateSlug);
 
         const reserved = await transaction.get(reservation);
 
         if (!reserved.exists()) {
-          slug = candidate;
+          slug = candidateSlug;
 
           transaction.set(reservation, {
             jobId: reference.id,
@@ -2396,6 +2396,7 @@ async function saveJobWithSlug(payload) {
         createdBy: currentUser.uid,
       });
     }
+
     return slug;
   });
 
@@ -2403,7 +2404,6 @@ async function saveJobWithSlug(payload) {
 
   updateJobUrlPreview();
 }
-
 async function saveJob(status) {
   if (busy || !ready) return;
 
