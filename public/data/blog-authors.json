@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "authors": [
+    {
+      "id": "deafjobs-team",
+      "type": "Organization",
+      "name": "DeafJobs Team",
+      "aliases": ["DeafJobs Team", "DeafJobs.in"],
+      "role": "Employment & Career Resources",
+      "bio": "DeafJobs.in provides employment information, career guidance and resources for Deaf and Hard-of-Hearing candidates in India.",
+      "image": "/img/logo.webp",
+      "profileUrl": "/about",
+      "contactUrl": "/contact"
+    }
+  ]
+}
