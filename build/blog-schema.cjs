@@ -8,21 +8,13 @@
 
 const { validArticle, validSlug } = require("./blog-data.cjs");
 
+const { CONFIG, createOrganization, createWebsite, createFounder } = require("./site-schema.cjs");
+
 // ==========================================
 // CONFIGURATION
 // ==========================================
 
-const CONFIG = Object.freeze({
-  SITE_URL: "https://deafjobs.in",
-  SITE_NAME: "DeafJobs.in",
-  LANGUAGE: "en-IN",
-
-  LOGO: "https://deafjobs.in/img/logo.png",
-
-  ORGANIZATION_ID: "https://deafjobs.in/#organization",
-
-  WEBSITE_ID: "https://deafjobs.in/#website",
-});
+// Shared configuration imported from site-schema.cjs.
 
 // ==========================================
 // SAFE JSON-LD SERIALIZATION
@@ -84,44 +76,14 @@ function safeImage(value) {
 // ORGANIZATION
 // ==========================================
 
-function createOrganization() {
-  return {
-    "@type": "Organization",
-
-    "@id": CONFIG.ORGANIZATION_ID,
-
-    name: CONFIG.SITE_NAME,
-
-    url: `${CONFIG.SITE_URL}/`,
-
-    logo: {
-      "@type": "ImageObject",
-      url: CONFIG.LOGO,
-    },
-  };
-}
+// Organization identity imported from site-schema.cjs.
 
 // ==========================================
 // WEBSITE
 // ==========================================
 
-function createWebsite() {
-  return {
-    "@type": "WebSite",
+// Website identity imported from site-schema.cjs.
 
-    "@id": CONFIG.WEBSITE_ID,
-
-    url: `${CONFIG.SITE_URL}/`,
-
-    name: CONFIG.SITE_NAME,
-
-    inLanguage: CONFIG.LANGUAGE,
-
-    publisher: {
-      "@id": CONFIG.ORGANIZATION_ID,
-    },
-  };
-}
 
 // ==========================================
 // BREADCRUMB
@@ -280,7 +242,14 @@ function createArticleSchema(article) {
   return {
     "@context": "https://schema.org",
 
-    "@graph": [createOrganization(), createWebsite(), webpage, posting, breadcrumb],
+    "@graph": [
+      createOrganization(),
+      createWebsite(),
+      createFounder(),
+      webpage,
+      posting,
+      breadcrumb,
+    ],
   };
 }
 
@@ -343,7 +312,7 @@ function createBlogListingSchema(articles) {
     },
   ]);
 
-  const graph = [createOrganization(), createWebsite(), collection, breadcrumb];
+  const graph = [createOrganization(), createWebsite(), createFounder(), collection, breadcrumb];
 
   // Match the featured-first listing order.
 

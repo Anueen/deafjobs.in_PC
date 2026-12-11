@@ -65,59 +65,84 @@
 
     <!-- STRUCTURED DATA -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "ContactPage",
-            "@id": "https://deafjobs.in/contact#webpage",
-            "url": "https://deafjobs.in/contact",
-            "name": "Contact DeafJobs.in",
-            "description": "Candidate support, registration assistance and inclusive hiring enquiries.",
-            "inLanguage": "en-IN",
-            "isPartOf": {
-              "@id": "https://deafjobs.in/#website"
-            },
-            "mainEntity": {
-              "@id": "https://deafjobs.in/#organization"
-            }
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://deafjobs.in/#website",
-            "name": "DeafJobs.in",
-            "url": "https://deafjobs.in/",
-            "inLanguage": "en-IN",
-            "publisher": {
-              "@id": "https://deafjobs.in/#organization"
-            }
-          },
-          {
-            "@type": "Organization",
-            "@id": "https://deafjobs.in/#organization",
-            "name": "DeafJobs.in",
-            "url": "https://deafjobs.in/",
-            "logo": "https://deafjobs.in/img/logo.png",
-            "email": "contact@deafjobs.in",
-            "contactPoint": [
-              {
-                "@type": "ContactPoint",
-                "contactType": "candidate support",
-                "email": "contact@deafjobs.in",
-                "areaServed": "IN"
-              },
-              {
-                "@type": "ContactPoint",
-                "contactType": "employer enquiries",
-                "email": "hire@deafjobs.in",
-                "areaServed": "IN"
-              }
-            ],
-            "sameAs": ["https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"]
-          }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": "https://deafjobs.in/contact#webpage",
+      "url": "https://deafjobs.in/contact",
+      "name": "Contact DeafJobs.in",
+      "description": "Candidate support, registration assistance and inclusive hiring enquiries.",
+      "inLanguage": "en-IN",
+      "isPartOf": {
+        "@id": "https://deafjobs.in/#website"
+      },
+      "mainEntity": {
+        "@id": "https://deafjobs.in/#organization"
       }
-    </script>
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://deafjobs.in/#website",
+      "name": "DeafJobs.in",
+      "url": "https://deafjobs.in/",
+      "inLanguage": "en-IN",
+      "publisher": {
+        "@id": "https://deafjobs.in/#organization"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://deafjobs.in/#organization",
+      "name": "DeafJobs.in",
+      "url": "https://deafjobs.in/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://deafjobs.in/img/logo.png"
+      },
+      "description": "An independent job and career information platform for Deaf and Hard-of-Hearing candidates in India.",
+      "slogan": "Equal Opportunity. Better Tomorrow.",
+      "email": "contact@deafjobs.in",
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "founder": {
+        "@id": "https://deafjobs.in/about#founder"
+      },
+      "sameAs": [
+        "https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "candidate support",
+          "email": "contact@deafjobs.in",
+          "url": "https://deafjobs.in/contact",
+          "areaServed": "IN"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "employer enquiries",
+          "email": "hire@deafjobs.in",
+          "url": "https://deafjobs.in/contact",
+          "areaServed": "IN"
+        }
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://deafjobs.in/about#founder",
+      "name": "Anurag Kohli",
+      "jobTitle": "Founder and Web Developer",
+      "worksFor": {
+        "@id": "https://deafjobs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
   </head>
 
   <body

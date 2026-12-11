@@ -1,6 +1,8 @@
 import { loadPublishedArticles, isPublicArticle, validArticleSlug } from "./blog-data.js";
 
 import { getEditorialModifiedDate, formatArticleDate } from "./blog-dates.js";
+
+import { createOrganization, createWebsite, createFounder } from "./site-schema.js";
 document.addEventListener("DOMContentLoaded", () => {
   const elements = {
     loading: document.getElementById("articleLoading"),
@@ -228,36 +230,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Organization identity.
 
-    const organization = {
-      "@type": "Organization",
-      "@id": organizationId,
+    // Shared site identity.
 
-      name: "DeafJobs.in",
+    const organization = createOrganization();
 
-      url: `${site}/`,
+    const website = createWebsite();
 
-      logo: {
-        "@type": "ImageObject",
-        url: `${site}/img/logo.png`,
-      },
-    };
-
-    // Website identity.
-
-    const website = {
-      "@type": "WebSite",
-      "@id": websiteId,
-
-      name: "DeafJobs.in",
-
-      url: `${site}/`,
-
-      inLanguage: "en-IN",
-
-      publisher: {
-        "@id": organizationId,
-      },
-    };
+    const founder = createFounder();
 
     // Article webpage.
 
@@ -335,7 +314,6 @@ document.addEventListener("DOMContentLoaded", () => {
       posting.image = [image];
     }
 
-
     // Valid editorial modification date.
 
     const modified = getEditorialModifiedDate(article);
@@ -388,7 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const schema = {
       "@context": "https://schema.org",
 
-      "@graph": [organization, website, webpage, posting, breadcrumb],
+      "@graph": [organization, website, founder, webpage, posting, breadcrumb],
     };
 
     const structuredData = document.createElement("script");

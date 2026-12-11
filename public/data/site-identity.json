@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "site": {
+    "name": "DeafJobs.in",
+    "url": "https://deafjobs.in/",
+    "language": "en-IN"
+  },
+  "organization": {
+    "@type": "Organization",
+    "@id": "https://deafjobs.in/#organization",
+    "name": "DeafJobs.in",
+    "url": "https://deafjobs.in/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://deafjobs.in/img/logo.png"
+    },
+    "description": "An independent job and career information platform for Deaf and Hard-of-Hearing candidates in India.",
+    "slogan": "Equal Opportunity. Better Tomorrow.",
+    "email": "contact@deafjobs.in",
+    "areaServed": {
+      "@type": "Country",
+      "name": "India"
+    },
+    "founder": {
+      "@id": "https://deafjobs.in/about#founder"
+    },
+    "sameAs": ["https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"],
+    "contactPoint": [
+      {
+        "@type": "ContactPoint",
+        "contactType": "candidate support",
+        "email": "contact@deafjobs.in",
+        "url": "https://deafjobs.in/contact",
+        "areaServed": "IN"
+      },
+      {
+        "@type": "ContactPoint",
+        "contactType": "employer enquiries",
+        "email": "hire@deafjobs.in",
+        "url": "https://deafjobs.in/contact",
+        "areaServed": "IN"
+      }
+    ]
+  },
+  "founder": {
+    "@type": "Person",
+    "@id": "https://deafjobs.in/about#founder",
+    "name": "Anurag Kohli",
+    "jobTitle": "Founder and Web Developer",
+    "worksFor": {
+      "@id": "https://deafjobs.in/#organization"
+    }
+  }
+}

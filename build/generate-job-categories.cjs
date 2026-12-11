@@ -23,6 +23,13 @@ const path = require("node:path");
 
 const { loadJobs, renderJobCard } = require("./generate-home-jobs.cjs");
 
+const {
+  CONFIG: SITE_CONFIG,
+  createOrganization,
+  createWebsite,
+  createFounder,
+} = require("./site-schema.cjs");
+
 // ======================================================
 // CONFIGURATION
 // ======================================================
@@ -40,9 +47,9 @@ const CONFIG = Object.freeze({
 
   TIMEZONE: "Asia/Kolkata",
 
-  ORGANIZATION_ID: "https://deafjobs.in/#organization",
+  ORGANIZATION_ID: SITE_CONFIG.ORGANIZATION_ID,
 
-  WEBSITE_ID: "https://deafjobs.in/#website",
+  WEBSITE_ID: SITE_CONFIG.WEBSITE_ID,
 
   WHATSAPP_URL: "https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K",
 });
@@ -1178,59 +1185,11 @@ function createSchema(category, matching) {
 
   const selected = matching.slice(0, CONFIG.PAGE_SIZE);
 
-  const organization = {
-    "@type": "Organization",
+  const organization = createOrganization();
 
-    "@id": CONFIG.ORGANIZATION_ID,
+  const website = createWebsite();
 
-    name: "DeafJobs.in",
-
-    url: `${CONFIG.SITE_URL}/`,
-
-    logo: `${CONFIG.SITE_URL}/img/logo.png`,
-
-    slogan: "Equal Opportunity. Better Tomorrow.",
-
-    areaServed: {
-      "@type": "Country",
-      name: "India",
-    },
-
-    sameAs: [CONFIG.WHATSAPP_URL],
-
-    contactPoint: [
-      {
-        "@type": "ContactPoint",
-        contactType: "candidate support",
-        email: "contact@deafjobs.in",
-        url: `${CONFIG.SITE_URL}/contact`,
-        areaServed: "IN",
-      },
-      {
-        "@type": "ContactPoint",
-        contactType: "employer enquiries",
-        email: "hire@deafjobs.in",
-        url: `${CONFIG.SITE_URL}/contact`,
-        areaServed: "IN",
-      },
-    ],
-  };
-
-  const website = {
-    "@type": "WebSite",
-
-    "@id": CONFIG.WEBSITE_ID,
-
-    name: "DeafJobs.in",
-
-    url: `${CONFIG.SITE_URL}/`,
-
-    inLanguage: "en-IN",
-
-    publisher: {
-      "@id": CONFIG.ORGANIZATION_ID,
-    },
-  };
+  const founder = createFounder();
 
   const collection = {
     "@type": "CollectionPage",
@@ -1276,7 +1235,7 @@ function createSchema(category, matching) {
     })),
   };
 
-  const graph = [organization, website, collection, breadcrumbs];
+  const graph = [organization, website, founder, collection, breadcrumbs];
 
   // Only describe jobs actually visible in the
   // generated HTML snapshot.

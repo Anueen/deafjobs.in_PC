@@ -12,7 +12,10 @@
     "build:blog": "node build/build-blog.cjs",
     "verify:blog": "node build/verify-blog-schema.cjs",
     "build:sitemap": "node build/generate-sitemaps.cjs",
-    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:blog && npm run build:sitemap && npm run build:css"
+    "build:site-schema": "node build/generate-site-schema.cjs",
+    "verify:site-schema": "node build/generate-site-schema.cjs --check",
+    "verify:site-identity": "node build/verify-site-identity.cjs",
+    "build": "npm run build:seo && npm run build:categories && npm run build:home && npm run build:blog && npm run build:site-schema && npm run build:sitemap && npm run build:css"
   },
   "keywords": [],
   "author": "",
