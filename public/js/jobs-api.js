@@ -4,9 +4,10 @@ import {
   collection,
   query,
   where,
+  limit,
+  documentId,
   getDocsFromServer,
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
 const RESERVED_JOB_SLUGS = new Set([
   "government",
   "private",
@@ -26,11 +27,15 @@ function validJobSlug(value) {
   );
 }
 // ==========================================
-// DEAFJOBS PUBLIC API v4.1
+// DEAFJOBS PUBLIC API v4.4
+// TARGETED INDIVIDUAL JOB RETRIEVAL
+// BOUNDED RELATED JOB RECOMMENDATIONS
+// ADVANCED APPLICATION DEADLINE PROTECTION
+// ADVANCED DISABILITY ELIGIBILITY
+// DYNAMIC JOB SUMMARY AND FAQ SUPPORT
 // RESERVED SEO SLUG PROTECTION
 // PUBLIC NON-DEMO JOBS ONLY
 // ==========================================
-
 function text(value, fallback = "") {
   return typeof value === "string" ? value.trim() || fallback : fallback;
 }
@@ -80,11 +85,40 @@ export function deadlineIso(job) {
 }
 
 export function hasDeadlineExpired(job) {
-  if ((job.deadline ?? "") === "" && (job.deadlineTime ?? "") === "") return false;
+  const status = getDeadlineStatus(job);
+
+  return ["expired", "invalid", "unavailable"].includes(status);
+}
+
+export function getDeadlineStatus(job, now = Date.now()) {
+  if (!job || job.demo === true) {
+    return "unavailable";
+  }
+
+  const date = job.deadline ?? "";
+  const time = job.deadlineTime ?? "";
+
+  if (date === "" && time === "") {
+    return "unspecified";
+  }
 
   const deadline = deadlineIso(job);
 
-  return !deadline || Date.now() >= Date.parse(deadline);
+  if (!deadline) {
+    return "invalid";
+  }
+
+  const timestamp = Date.parse(deadline);
+
+  if (!Number.isFinite(timestamp)) {
+    return "invalid";
+  }
+
+  if (now >= timestamp) {
+    return "expired";
+  }
+
+  return "recorded-active";
 }
 
 export function formatDeadline(job) {
@@ -210,7 +244,10 @@ function normalizeJob(snapshot) {
 
   let experienceCategory = "";
 
-  if (/fresher|no experience|entry.level/i.test(experience)) {
+  const fresherPattern =
+    /\bfreshers?\b|no (?:prior |work )?experience|entry[-\s]?level|experience is not mandatory|experience (?:is )?not required|without experience|zero experience/i;
+
+  if (fresherPattern.test(experience)) {
     experienceCategory = "Fresher";
   } else if (experience) {
     experienceCategory = "Experienced";
@@ -255,9 +292,31 @@ function normalizeJob(snapshot) {
     responsibilities: stringList(data.responsibilities),
     requirements: stringList(data.requirements),
 
+    // ==========================================
+    // DISABILITY ELIGIBILITY
+    // ==========================================
+
+    deafEligible: typeof data.deafEligible === "boolean" ? data.deafEligible : null,
+
+    hhEligible: typeof data.hhEligible === "boolean" ? data.hhEligible : null,
+
+    pwbdReservationAvailable:
+      typeof data.pwbdReservation === "boolean" ? data.pwbdReservation : null,
+
+    // Preserve existing compatibility
     deafEligibility: eligibility(data),
 
     pwbdReservation: data.pwbdReservation === true ? "Available" : "",
+
+    // ==========================================
+    // ACCESSIBILITY SUPPORT
+    // ==========================================
+
+    writtenInterview: data.writtenInterview === true,
+
+    islSupport: data.islSupport === true,
+
+    textCommunication: data.textCommunication === true,
 
     accessibilityConfirmed: accessibility.length > 0,
 
@@ -302,6 +361,180 @@ function normalizeJob(snapshot) {
 // ==========================================
 // LOAD PUBLISHED JOBS ONLY
 // ==========================================
+
+// ==========================================
+// TARGETED INDIVIDUAL VACANCY API
+// ==========================================
+
+function isValidJobDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T00:00:00Z`);
+
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function isPublicJob(job) {
+  if (!job) return false;
+
+  const today = indiaDate(new Date());
+
+  const validDeadline =
+    ((job.deadline ?? "") === "" && (job.deadlineTime ?? "") === "") ||
+    (Boolean(deadlineIso(job)) && job.deadline >= job.postedDate);
+
+  return (
+    typeof job.id === "string" &&
+    /^[a-zA-Z0-9_-]{1,128}$/.test(job.id) &&
+    job.status === "published" &&
+    job.demo !== true &&
+    Boolean(text(job.title)) &&
+    Boolean(text(job.company)) &&
+    ["Government", "Private"].includes(job.sector) &&
+    isValidJobDate(job.postedDate) &&
+    job.postedDate <= today &&
+    validDeadline
+  );
+}
+
+export async function loadPublishedJob({ slug = "", id = "" } = {}) {
+  if (id && !/^[a-zA-Z0-9_-]{1,128}$/.test(id)) {
+    return null;
+  }
+
+  if (!id && !validJobSlug(slug)) {
+    return null;
+  }
+
+  const jobsQuery = query(
+    collection(db, "jobs"),
+
+    where("status", "==", "published"),
+
+    id ? where(documentId(), "==", id) : where("slug", "==", slug),
+
+    limit(2),
+  );
+
+  const snapshot = await getDocsFromServer(jobsQuery);
+
+  if (snapshot.size > 1) {
+    throw new Error("Duplicate job record");
+  }
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  const job = normalizeJob(snapshot.docs[0]);
+
+  return isPublicJob(job) ? job : null;
+}
+
+// ==========================================
+// BOUNDED RELATED VACANCIES
+// ==========================================
+
+// ==========================================
+// BOUNDED RELATED VACANCIES v2.0
+// ==========================================
+
+export async function loadRelatedPublishedJobs(currentJob, count = 3) {
+  if (!isPublicJob(currentJob)) {
+    return [];
+  }
+
+  const maxResults = Number.isSafeInteger(count) ? Math.max(1, Math.min(count, 6)) : 3;
+
+  const normalize = (value) => text(value).toLowerCase();
+
+  const currentSkills = new Set(stringList(currentJob.skills).map(normalize));
+
+  const jobsQuery = query(collection(db, "jobs"), where("status", "==", "published"), limit(24));
+
+  const snapshot = await getDocsFromServer(jobsQuery);
+
+  const jobs = snapshot.docs
+    .map(normalizeJob)
+    .filter(
+      (job) =>
+        isPublicJob(job) &&
+        Boolean(job.slug) &&
+        job.id !== currentJob.id &&
+        job.slug !== currentJob.slug &&
+        !hasDeadlineExpired(job),
+    );
+
+  function score(job) {
+    let points = 0;
+
+    // Same sector
+    if (normalize(job.sector) === normalize(currentJob.sector)) {
+      points += 5;
+    }
+
+    // Same organization
+    if (normalize(job.company) === normalize(currentJob.company)) {
+      points += 3;
+    }
+
+    // Same employment type
+    if (
+      job.employmentType &&
+      normalize(job.employmentType) === normalize(currentJob.employmentType)
+    ) {
+      points += 3;
+    }
+
+    // Same work mode
+    if (job.workMode && normalize(job.workMode) === normalize(currentJob.workMode)) {
+      points += 2;
+    }
+
+    // Deaf eligibility
+    if (job.deafEligible === true && currentJob.deafEligible === true) {
+      points += 2;
+    }
+
+    // HH eligibility
+    if (job.hhEligible === true && currentJob.hhEligible === true) {
+      points += 2;
+    }
+
+    // Accessibility arrangements
+    if (job.accessibilityConfirmed === true) {
+      points += 1;
+    }
+
+    // Source verification
+    if (job.verified === true) {
+      points += 2;
+    }
+
+    // Matching skills
+    const skills = new Set(stringList(job.skills).map(normalize));
+
+    skills.forEach((skill) => {
+      if (currentSkills.has(skill)) {
+        points += 1;
+      }
+    });
+
+    return points;
+  }
+
+  // Calculate relevance once per candidate.
+  return jobs
+    .map((job) => ({
+      job,
+      score: score(job),
+    }))
+    .sort((a, b) => b.score - a.score || b.job.postedDate.localeCompare(a.job.postedDate))
+    .slice(0, maxResults)
+    .map((item) => item.job);
+}
 
 export async function loadPublishedJobs() {
   const jobsQuery = query(collection(db, "jobs"), where("status", "==", "published"));

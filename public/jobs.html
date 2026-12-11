@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#1d4ed8" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://deafjobs.in/jobs" />
-
+    <link rel="icon" type="image/webp" href="/img/logo.webp" />
     <!-- OPEN GRAPH -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="DeafJobs.in" />
@@ -260,7 +260,7 @@
       </nav>
     </header>
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1">
       <!-- JOB BREADCRUMB START -->
 
     <nav
@@ -335,6 +335,7 @@ DeafJobs.in is a free employment information portal for Deaf and Hard-of-Hearing
 
               <i
                 data-lucide="search"
+                aria-hidden="true"
                 class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"
               ></i>
 
@@ -352,6 +353,7 @@ DeafJobs.in is a free employment information portal for Deaf and Hard-of-Hearing
 
               <i
                 data-lucide="map-pin"
+                aria-hidden="true"
                 class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-slate-400"
               ></i>
 
@@ -563,7 +565,13 @@ DeafJobs.in is a free employment information portal for Deaf and Hard-of-Hearing
           <div>
             <h2 class="text-xl font-extrabold">Job Opportunities</h2>
 
-            <p id="jobCount" aria-live="polite" class="mt-1 text-sm text-slate-600">
+            <p
+              id="jobCount"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              class="mt-1 text-sm text-slate-600"
+            >
               <!-- JOB COUNT START -->
 2 jobs found in this snapshot
 <!-- JOB COUNT END -->
@@ -571,7 +579,7 @@ DeafJobs.in is a free employment information portal for Deaf and Hard-of-Hearing
 
             <p id="jobSnapshotStatus" class="mt-1 text-xs text-slate-600">
               <!-- JOB SNAPSHOT START -->
-Listings generated on 10 Dec 2026, 4:44 pm IST. Confirm current availability before applying.
+Listings generated on 11 Dec 2026, 10:40 am IST. Confirm current availability before applying.
 <!-- JOB SNAPSHOT END -->
             </p>
           </div>

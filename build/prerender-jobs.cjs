@@ -2,14 +2,26 @@
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
-
 const CONFIG = Object.freeze({
+  VERSION: "1.2.0",
+
   SITE_URL: "https://deafjobs.in",
+
   SITEMAP_URL: "https://deafjobs-sitemap.deafinjobs.workers.dev/sitemap-jobs.xml",
+
   WORKER_URL: "https://deafjobs-seo-prod.deafinjobs.workers.dev",
+
   OUTPUT_DIR: path.resolve(__dirname, "../public/jobs"),
+
   MAX_JOBS: 5000,
-  TIMEOUT: 30000,
+
+  TIMEOUT: 60000,
+
+  MAX_ATTEMPTS: 3,
+
+  RETRY_DELAY: 2000,
+
+  MAX_RESPONSE_BYTES: 10 * 1024 * 1024,
 });
 
 const MARKER = "<!-- DEAFJOBS GENERATED JOB PAGE -->";
@@ -22,6 +34,74 @@ const RESERVED_SLUGS = new Set([
   "part-time",
 ]);
 
+// ==========================================
+// SAFE SEO REQUESTS v1.1.0
+// ==========================================
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryable(error) {
+  return (
+    error.retryable === true ||
+    error.name === "TimeoutError" ||
+    error.name === "AbortError" ||
+    error instanceof TypeError
+  );
+}
+
+// ==========================================
+// BOUNDED RESPONSE READER
+// ==========================================
+
+async function readResponseText(response) {
+  const reader = response.body?.getReader();
+
+  if (!reader) {
+    throw new Error("Missing response body");
+  }
+
+  const decoder = new TextDecoder("utf-8", {
+    fatal: true,
+  });
+
+  let bytes = 0;
+  let content = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) break;
+
+      bytes += value.byteLength;
+
+      if (bytes > CONFIG.MAX_RESPONSE_BYTES) {
+        throw new Error("SEO response too large");
+      }
+
+      content += decoder.decode(value, {
+        stream: true,
+      });
+    }
+
+    content += decoder.decode();
+
+    return content;
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// ==========================================
+// FETCH WITH BOUNDED RETRIES
+// ==========================================
+
 async function fetchText(url) {
   const token = process.env.SEO_BUILD_TOKEN;
 
@@ -29,29 +109,85 @@ async function fetchText(url) {
     throw new Error("Missing SEO_BUILD_TOKEN");
   }
 
-  const response = await fetch(url, {
-    redirect: "error",
-    signal: AbortSignal.timeout(CONFIG.TIMEOUT),
-    headers: {
-      "Cache-Control": "no-cache",
-      ...(token ? { "X-SEO-Build-Token": token } : {}),
-    },
-  });
+  for (let attempt = 1; attempt <= CONFIG.MAX_ATTEMPTS; attempt++) {
+    const startedAt = Date.now();
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${url}`);
+    console.log(`Fetching [${attempt}/${CONFIG.MAX_ATTEMPTS}]: ${url}`);
+
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+
+        redirect: "error",
+
+        signal: AbortSignal.timeout(CONFIG.TIMEOUT),
+
+        headers: {
+          Accept: "text/html, application/xml, text/xml",
+
+          "Cache-Control": "no-cache",
+
+          ...(token ? { "X-SEO-Build-Token": token } : {}),
+        },
+      });
+
+      const cacheStatus = response.headers.get("X-SEO-Cache") || "N/A";
+
+      console.log(`HTTP ${response.status} | Cache: ${cacheStatus}`);
+
+      if (!response.ok) {
+        const error = new Error(`HTTP ${response.status}: ${url}`);
+
+        error.retryable = [408, 429, 500, 502, 503, 504].includes(response.status);
+
+        await response.body?.cancel().catch(() => {});
+
+        throw error;
+      }
+
+      // Never bypass production freshness requirements.
+      if (token && cacheStatus !== "BYPASS") {
+        await response.body?.cancel().catch(() => {});
+
+        throw new Error(`Fresh SEO response required: ${url}`);
+      }
+
+      const content = await readResponseText(response);
+
+      if (!content.trim()) {
+        throw new Error(`Empty SEO response: ${url}`);
+      }
+
+      const elapsed = Date.now() - startedAt;
+
+      console.log(`Received: ${Buffer.byteLength(content)} bytes in ${elapsed}ms`);
+
+      return content;
+    } catch (error) {
+      const elapsed = Date.now() - startedAt;
+
+      console.error(
+        `Request failed [${attempt}/${CONFIG.MAX_ATTEMPTS}] ` +
+          `after ${elapsed}ms: ${error.message}`,
+      );
+
+      if (error.cause?.code) {
+        console.error(`Network error code: ${error.cause.code}`);
+      }
+
+      if (!isRetryable(error) || attempt === CONFIG.MAX_ATTEMPTS) {
+        throw new Error(`SEO request failed: ${url} | ${error.message}`, { cause: error });
+      }
+
+      const delay = CONFIG.RETRY_DELAY * 2 ** (attempt - 1);
+
+      console.log(`Retrying in ${delay}ms...`);
+
+      await sleep(delay);
+    }
   }
 
-  if (token && response.headers.get("X-SEO-Cache") !== "BYPASS") {
-    throw new Error(`Fresh SEO response required: ${url}`);
-  }
-  const content = await response.text();
-
-  if (Buffer.byteLength(content) > 10 * 1024 * 1024) {
-    throw new Error("Response too large");
-  }
-
-  return content;
+  throw new Error(`SEO request exhausted: ${url}`);
 }
 
 function extractSlugs(xml) {
@@ -123,11 +259,31 @@ function prepareHtml(html, slug) {
 
   html = html.replace(/<a\b[^>]*>\s*Open interactive job page\s*<\/a>/gi, "");
 
-  // Require fresh job validation before offering application links.
+  // ==========================================
+  // APPLICATION ACTION SAFETY
+  // ==========================================
+
+  const applicationPlaceholder =
+    '<p data-job-apply-placeholder="true" class="text-sm text-slate-600">' +
+    "Enable JavaScript to check current application availability." +
+    "</p>";
+
+  // Remove explicitly marked application actions.
   html = html.replace(
-    /<a\b[^>]*>\s*Apply on Official Website\s*<\/a>/gi,
-    '<p class="text-sm text-slate-600">Enable JavaScript to check current application availability.</p>',
+    /<a\b(?=[^>]*\bdata-job-apply-action(?:\s|=|>))[^>]*>[\s\S]*?<\/a>/gi,
+    applicationPlaceholder,
   );
+
+  // Backward compatibility with older Worker responses.
+  html = html.replace(
+    /<a\b[^>]*>\s*(?:Apply on Official Website|Apply Now|View Official Application)\s*<\/a>/gi,
+    applicationPlaceholder,
+  );
+
+  // Refuse unexpected remaining marked actions.
+  if (/<a\b[^>]*\bdata-job-apply-action\b/i.test(html)) {
+    throw new Error(`Unsafe static application action: ${slug}`);
+  }
 
   if (!indexable && schemaMatch) {
     html = html.replace(schemaMatch[0], "");
@@ -137,8 +293,7 @@ function prepareHtml(html, slug) {
 }
 
 async function main() {
-  console.log("DeafJobs static SEO build started");
-
+  console.log(`DeafJobs static SEO build v${CONFIG.VERSION} started`);
   const xml = await fetchText(CONFIG.SITEMAP_URL);
   const slugs = extractSlugs(xml);
 

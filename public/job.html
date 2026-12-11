@@ -12,8 +12,7 @@
     />
 
     <meta name="theme-color" content="#1d4ed8" />
-    <meta name="robots" content="index, follow" />
-
+    <meta name="robots" content="noindex, follow" />
     <link id="jobCanonical" rel="canonical" href="https://deafjobs.in/job.html" />
 
     <link rel="icon" type="image/png" href="/img/logo.png" />
@@ -22,7 +21,7 @@
     <meta property="og:title" content="Job Opportunity | DeafJobs.in" />
     <meta property="og:description" content="Explore employment opportunities on DeafJobs.in." />
     <meta property="og:url" content="https://deafjobs.in/job.html" />
-    <meta property="og:image" content="https://deafjobs.in/img/logo.png" />
+    <meta property="og:image" content="https://deafjobs.in/img/og-image-jobs.png" />
 
     <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
@@ -135,13 +134,32 @@
       </nav>
     </header>
 
-    <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8"
+    >
+      <!-- JOB BREADCRUMBS -->
+      <nav id="jobBreadcrumb" aria-label="Breadcrumb" class="mb-5 text-sm text-slate-600">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li>
+            <a href="/" class="hover:text-blue-700 hover:underline"> Home </a>
+          </li>
+
+          <li aria-hidden="true">/</li>
+
+          <li>
+            <a href="/jobs" class="hover:text-blue-700 hover:underline"> Jobs </a>
+          </li>
+        </ol>
+      </nav>
+
       <!-- BACK BUTTON -->
       <a
         href="/jobs"
         class="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-50"
       >
-        <i data-lucide="arrow-left" class="h-5 w-5"></i>
+        <i data-lucide="arrow-left" class="h-5 w-5" aria-hidden="true"></i>
         Back to All Jobs
       </a>
 
@@ -164,10 +182,13 @@
         role="alert"
         class="hidden rounded-2xl border border-slate-200 bg-white p-10 text-center"
       >
-        <i data-lucide="briefcase-business" class="mx-auto h-12 w-12 text-slate-400"></i>
+        <i
+          data-lucide="briefcase-business"
+          class="mx-auto h-12 w-12 text-slate-400"
+          aria-hidden="true"
+        ></i>
 
-        <h1 id="singleJobErrorTitle" class="mt-4 text-2xl font-extrabold">Job not found</h1>
-
+        <h2 id="singleJobErrorTitle" class="mt-4 text-2xl font-extrabold">Job not found</h2>
         <p id="singleJobErrorMessage" class="mt-2 text-sm text-slate-600"></p>
 
         <a
@@ -186,9 +207,9 @@
         ></article>
 
         <!-- SIDEBAR -->
-        <aside class="space-y-5 lg:sticky lg:top-28">
+        <aside class="min-w-0 space-y-5 lg:sticky lg:top-28">
           <div class="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-            <i data-lucide="user-round-plus" class="h-8 w-8 text-blue-700"></i>
+            <i data-lucide="user-round-plus" class="h-8 w-8 text-blue-700" aria-hidden="true"></i>
 
             <h2 class="mt-4 text-lg font-extrabold text-blue-950">Join DeafJobs.in</h2>
 
@@ -205,7 +226,7 @@
           </div>
 
           <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-            <i data-lucide="message-circle" class="h-8 w-8 text-emerald-700"></i>
+            <i data-lucide="message-circle" class="h-8 w-8 text-emerald-700" aria-hidden="true"></i>
 
             <h2 class="mt-4 font-extrabold text-emerald-950">Get Job Updates</h2>
 
@@ -220,7 +241,7 @@
               class="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white"
             >
               Follow WhatsApp Channel
-              <i data-lucide="external-link" class="h-4 w-4"></i>
+              <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>
             </a>
           </div>
 
@@ -237,16 +258,16 @@
             >
               Contact Us
 
-              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+              <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
             </a>
           </div>
         </aside>
       </div>
 
       <!-- RELATED JOBS -->
-      <section id="relatedJobsSection" class="mt-8 hidden">
+      <section id="relatedJobsSection" aria-labelledby="relatedJobsHeading" class="mt-8 hidden">
         <div class="mb-5 flex items-center justify-between gap-3">
-          <h2 class="text-xl font-extrabold">More Opportunities</h2>
+          <h2 id="relatedJobsHeading" class="text-xl font-extrabold">Related Job Opportunities</h2>
 
           <a href="/jobs" class="text-sm font-bold text-blue-700 hover:underline">
             View All Jobs
@@ -298,7 +319,7 @@
       aria-label="Back to top"
       class="fixed right-5 bottom-5 z-30 hidden h-12 w-12 rounded-xl bg-blue-700 text-white shadow-lg"
     >
-      <i data-lucide="arrow-up" class="mx-auto h-6 w-6"></i>
+      <i data-lucide="arrow-up" class="mx-auto h-6 w-6" aria-hidden="true"></i>
     </button>
   </body>
 </html>
