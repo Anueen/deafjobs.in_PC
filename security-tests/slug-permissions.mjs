@@ -102,13 +102,14 @@ try {
 
     const reservation = (db, value = slug) => doc(db, reservations, value);
 
+    const missingStatus = Symbol("missing status");
     function createRecord(db, recordId, value, status = "draft") {
       const batch = writeBatch(db);
 
       batch.set(record(db, recordId), {
         title: "Security Test",
         slug: value,
-        status,
+        ...(status === missingStatus ? {} : { status }),
         createdAt: serverTimestamp(),
       });
 
@@ -349,6 +350,39 @@ try {
 
     // Job categories must not restrict the separate event namespace.
     if (name === "EVENT") {
+      const statuses = ["draft", "published", "archived"];
+      for (const initial of statuses) {
+        const key = `status-${initial}`;
+        await test(`EVENT STATUS: create ${initial}`, () =>
+          assertSucceeds(createRecord(admin, key, key, initial)));
+        for (const status of statuses) {
+          await test(`EVENT STATUS: ${initial} to ${status}`, async () => {
+            const ref = record(admin, key);
+            await updateDoc(ref, { status: initial });
+            await assertSucceeds(updateDoc(ref, { status }));
+          });
+        }
+      }
+
+      const target = record(admin, "status-draft");
+      await test("EVENT STATUS: preserve status on title edit", async () => {
+        const before = (await getDoc(target)).data().status;
+        await assertSucceeds(updateDoc(target, { title: "Updated event" }));
+        if ((await getDoc(target)).data().status !== before) {
+          throw new Error("Title edit changed status");
+        }
+      });
+      for (const [label, status] of Object.entries({
+        missing: missingStatus, unknown: "cancelled", uppercase: "PUBLISHED",
+        empty: "", null: null, number: 1, array: ["published"],
+      })) {
+        const key = `status-invalid-${label}`;
+        await test(`EVENT STATUS: reject ${label} on create`, () =>
+          assertFails(createRecord(admin, key, key, status)));
+        await test(`EVENT STATUS: reject ${label} on update`, () =>
+          assertFails(updateDoc(target, { status: status === missingStatus ? deleteField() : status })));
+      }
+
       for (const reservedSlug of reservedCategorySlugs) {
         await test(`EVENT: Job category slug remains allowed (${reservedSlug})`, () =>
           assertSucceeds(createRecord(admin, `event-${reservedSlug}`, reservedSlug)));
@@ -1044,7 +1078,7 @@ try {
     const snap = await assertSucceeds(getDoc(articleRef(admin, legacySlug)));
     const data = snap.data();
     if (data.date !== "2020-01-01" || data.hasBeenPublished !== true || "publishedAt" in data)
-      throw new Error("Legacy publication history mismatch");
+      throw new Error("Legacy publication hiXstory mismatch");
   });
 } finally {
   await env.cleanup();

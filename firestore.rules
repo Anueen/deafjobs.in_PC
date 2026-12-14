@@ -7,7 +7,7 @@
       // ======================================
       // DEAFJOBS.IN
       // FIRESTORE SECURITY RULES
-      // VERSION 3.3.3
+      // VERSION 3.3.4
       // PERMANENT JOB, EVENT AND ARTICLE SLUG SECURITY
       // CANDIDATE ARCHIVED VERIFICATION PROTECTION
       // RESERVED SEO CATEGORY SLUG PROTECTION
@@ -493,7 +493,13 @@
           && slug.size() <= 120
           && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$');
       }
-
+      function validEventStatus() {
+        return request.resource.data.status in [
+          "draft",
+          "published",
+          "archived"
+        ];
+      }
       function validEventSlugOwner(eventId) {
         let slug = request.resource.data.slug;
 
@@ -509,12 +515,14 @@
           || resource.data.status == "published";
 
         allow create: if isAdmin()
+          && validEventStatus()
           && validEventSlugOwner(eventId)
           && !exists(
             /databases/$(database)/documents/event_slugs/$(request.resource.data.slug)
           );
 
         allow update: if isAdmin()
+          && validEventStatus()
           && validEventSlugOwner(eventId)
           && (
             !("slug" in resource.data)
@@ -2179,6 +2187,24 @@ function isContactBackend() {
       match /candidate_documents/{documentId} {
 
         allow get, list: if false;
+
+        allow create, update, delete: if false;
+      }
+      // ======================================
+      // AUDIT LOGS SECURITY
+      // VERSION 3.3.4
+      // ======================================
+
+      match /audit_logs_test/{auditId} {
+
+        allow get, list: if isAdmin();
+
+        allow create, update, delete: if false;
+      }
+
+      match /audit_logs/{auditId} {
+
+        allow get, list: if isAdmin();
 
         allow create, update, delete: if false;
       }

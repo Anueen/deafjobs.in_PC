@@ -2,7 +2,7 @@
 // Contact Firestore Security Tests
 // Version: 1.3.1
 // Stage: 12A.10
-// Rules version: 3.3.2
+// Rules version: 3.3.4
 // EMULATOR ONLY
 
 import { readFileSync } from "node:fs";
@@ -29,7 +29,7 @@ const CONFIG = {
   projectId: "demo-deafjobs-contact",
   host: "127.0.0.1",
   port: 8080,
-  rulesVersion: "3.3.2",
+  rulesVersion: "3.3.4",
   expectedTests: 200,
 };
 const BACKEND_UID = "ePGaYzl1hTNrcxtbNthjY4JXyl2";
