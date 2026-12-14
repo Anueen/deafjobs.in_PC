@@ -1,7 +1,7 @@
 // ==========================================
 // DEAFJOBS.IN
 // ADMIN CONTACT INBOX
-// VERSION 1.0.0
+// VERSION 4.4.0
 // ==========================================
 
 import { db, auth } from "../../js/firebase-config.js";
@@ -101,6 +101,75 @@ const active = (g) =>
   generation === g &&
   !$("adminApp").classList.contains("hidden");
 
+// Presentation only: optional GSAP, reduced-motion safe.
+function animateInbox(nodes) {
+  if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  window.gsap.fromTo(
+    nodes,
+    { opacity: 0, y: 8 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.3,
+      stagger: 0.025,
+      clearProps: "opacity,transform",
+      ease: "power2.out",
+    },
+  );
+}
+function clearMessageViews() {
+  for (const id of ["messageRows", "messageCards"]) {
+    const node = $(id);
+    window.gsap?.killTweensOf(Array.from(node.children));
+    node.replaceChildren();
+  }
+  $("inboxEmpty").classList.add("hidden");
+}
+function statusPill(value) {
+  const node = document.createElement("span");
+  const colors = {
+    new: "bg-blue-50 text-blue-700",
+    read: "bg-amber-50 text-amber-700",
+    replied: "bg-violet-50 text-violet-700",
+    resolved: "bg-emerald-50 text-emerald-700",
+  };
+  node.className =
+    "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold " +
+    (Object.hasOwn(colors, value) ? colors[value] : "bg-slate-100 text-slate-600");
+  node.textContent = label(value);
+  return node;
+}
+function viewButton(id) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className =
+    "rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50";
+  button.textContent = "View message";
+  button.addEventListener("click", () => openMessage(id));
+  return button;
+}
+function messageCard(item) {
+  const d = item.data;
+  const card = document.createElement("article");
+  card.className = "min-w-0 space-y-3 rounded-xl border border-slate-200 p-4";
+  for (const [value, classes] of [
+    [d.name, "font-bold break-words"],
+    [d.subject, "text-sm break-words"],
+    [d.role, "text-xs text-slate-500 break-words"],
+    [date(d.createdAt), "text-xs text-slate-500"],
+  ]) {
+    const line = document.createElement("p");
+    line.className = classes;
+    line.textContent = String(value ?? "—");
+    card.append(line);
+  }
+  const footer = document.createElement("div");
+  footer.className = "flex flex-wrap items-center justify-between gap-2";
+  footer.append(statusPill(d.status), viewButton(item.id));
+  card.append(footer);
+  return card;
+}
+
 // ==========================================
 // CLEAR PRIVATE MESSAGE DETAILS
 // ==========================================
@@ -113,6 +182,7 @@ function clearDetails() {
   }
 
   text("actionStatus", "");
+  controls();
 
   if ($("messageDialog").open) {
     $("messageDialog").close();
@@ -139,7 +209,7 @@ function revoke() {
 
   clearDetails();
 
-  $("messageRows").replaceChildren();
+  clearMessageViews();
 
   for (const id of ["totalCount", "newCount", "readCount", "repliedCount", "resolvedCount"]) {
     text(id, "—");
@@ -149,6 +219,8 @@ function revoke() {
   $("statusFilter").value = "";
   $("subjectFilter").value = "";
 
+  text("inboxStatus", "Session ended.");
+  text("pageInfo", "No page loaded");
   $("adminApp").classList.add("hidden");
 
   controls();
@@ -177,6 +249,9 @@ function controls() {
   const ok = Boolean(uid) && !busy;
 
   $("inboxFilters").disabled = !ok;
+  $("clearInboxFilters").disabled = !ok;
+  for (const button of document.querySelectorAll("#messageRows button, #messageCards button"))
+    button.disabled = !ok;
 
   $("refreshMessages").disabled = !ok;
 
@@ -237,45 +312,35 @@ function render() {
     );
   });
 
-  $("messageRows").replaceChildren();
+  clearMessageViews();
 
   for (const item of filtered) {
     const d = item.data;
 
     const tr = document.createElement("tr");
-
-    for (const value of [d.name, d.subject, d.role, label(d.status), date(d.createdAt)]) {
+    tr.className = "hover:bg-slate-50";
+    for (const value of [d.name, d.subject, d.role]) {
       const td = document.createElement("td");
-
       td.className = "p-3 break-words";
-
       td.textContent = String(value ?? "—");
-
       tr.append(td);
     }
-
-    const td = document.createElement("td");
-
-    td.className = "p-3";
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-
-    button.className = "rounded-lg border px-3 py-2 text-blue-700 font-semibold";
-
-    button.textContent = "View";
-
-    button.addEventListener("click", () => {
-      openMessage(item.id);
-    });
-
-    td.append(button);
-
-    tr.append(td);
-
+    const statusCell = document.createElement("td");
+    statusCell.className = "p-3";
+    statusCell.append(statusPill(d.status));
+    const received = document.createElement("td");
+    received.className = "p-3 text-xs text-slate-500";
+    received.textContent = date(d.createdAt);
+    const action = document.createElement("td");
+    action.className = "p-3";
+    action.append(viewButton(item.id));
+    tr.append(statusCell, received, action);
     $("messageRows").append(tr);
+    $("messageCards").append(messageCard(item));
   }
+  $("inboxEmpty").classList.toggle("hidden", filtered.length !== 0);
+  animateInbox(Array.from($("messageRows").children));
+  animateInbox(Array.from($("messageCards").children));
 
   text(
     "inboxStatus",
@@ -329,7 +394,7 @@ async function load(target = 0, counts = true) {
 
   $("inboxError").classList.add("hidden");
 
-  $("messageRows").replaceChildren();
+  clearMessageViews();
 
   rows = [];
 
@@ -560,6 +625,12 @@ async function transition(from, to, field) {
 // REFRESH AND PAGINATION
 // ==========================================
 
+$("clearInboxFilters").addEventListener("click", () => {
+  if (!uid || busy) return;
+  for (const id of ["messageSearch", "statusFilter", "subjectFilter"]) $(id).value = "";
+  render();
+});
+
 $("refreshMessages").addEventListener("click", () => load(0));
 
 $("previousPage").addEventListener("click", () => load(page - 1, false));
@@ -664,6 +735,7 @@ protectPage(async (user, admin) => {
   generation++;
 
   initializeLayout(user, admin);
+  animateInbox(document.querySelectorAll("[data-inbox-animate]"));
 
   renderIcons();
 
@@ -698,5 +770,5 @@ protectPage(async (user, admin) => {
 });
 
 // ==========================================
-// END OF CONTACT INBOX V1.0.0
+// END OF CONTACT INBOX V4.4.0
 // ==========================================

@@ -405,7 +405,7 @@ async function main() {
     console.log(`${sector}: ${selected.length} jobs selected`);
   }
 
-  await fs.writeFile(CONFIG.HOME_FILE, html, "utf8");
+  await fs.writeFile(CONFIG.HOME_FILE, html.replace(/^[ \t]+$/gm, ""), "utf8");
 
   console.log("SUCCESS: Homepage static job listings generated");
 }

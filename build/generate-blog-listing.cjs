@@ -551,8 +551,7 @@ async function generateBlogListing(suppliedArticles) {
 
   // Write only after successful validation.
 
-  fs.writeFileSync(CONFIG.FILE, html, "utf8");
-
+  fs.writeFileSync(CONFIG.FILE, html.replace(/^[ \t]+$/gm, ""), "utf8");
   console.log("\n================================");
 
   console.log("STATIC BLOG LISTING RESULTS");

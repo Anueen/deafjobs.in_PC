@@ -7,6 +7,7 @@ import {
   formatDate,
   formatEventDates,
   formatTime,
+  watchEventSchedule,
   getEventStatus,
   registrationClosed,
 } from "./events-api.js";
@@ -522,6 +523,11 @@ async function initialize() {
       return;
     }
 
+    watchEventSchedule([event], () => {
+      renderStatus(event);
+      renderRegistration(event);
+      updateSEO(event);
+    });
     renderEvent(event);
   } catch (error) {
     console.error("Event loading failed:", error);

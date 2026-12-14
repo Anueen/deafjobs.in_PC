@@ -127,27 +127,58 @@ export function formatTime(value) {
 // EVENT LIFECYCLE
 // ==========================================
 
-export function getEventStatus(event) {
-  const today = todayIndia();
+function eventSchedule(event) {
+  const endDate = validDate(event.endDate) ? event.endDate : event.startDate;
+  const startTime = formatTime(event.startTime) ? event.startTime : "00:00";
+  const start = Date.parse(event.startDate + "T" + startTime + ":00+05:30");
+  // Without a closing time, include the entire final day in India.
+  const end = formatTime(event.endTime)
+    ? Date.parse(endDate + "T" + event.endTime + ":00+05:30")
+    : Date.parse(endDate + "T00:00:00+05:30") + 86400000;
 
-  const endDate = event.endDate || event.startDate;
+  const deadline = validDate(event.registrationDeadline)
+    ? Date.parse(event.registrationDeadline + "T00:00:00+05:30") + 86400000
+    : Infinity;
+  return { start, end, close: Math.min(end, deadline) };
+}
 
-  if (endDate < today) {
-    return "completed";
-  }
-
-  if (event.startDate > today) {
-    return "upcoming";
-  }
-
+export function getEventStatus(event, now = Date.now()) {
+  const { start, end } = eventSchedule(event);
+  if (now >= end) return "completed";
+  if (now < start) return "upcoming";
   return "ongoing";
 }
 
-export function registrationClosed(event) {
-  return (
-    getEventStatus(event) === "completed" ||
-    (validDate(event.registrationDeadline) && event.registrationDeadline < todayIndia())
-  );
+export function registrationClosed(event, now = Date.now()) {
+  return now >= eventSchedule(event).close;
+}
+
+// Refresh only when a displayed schedule changes, including after a suspended tab resumes.
+export function watchEventSchedule(events, refresh) {
+  const boundaries = events.flatMap((event) => {
+    const { start, end, close } = eventSchedule(event);
+    return [start, end, close];
+  }).filter(Number.isFinite).sort((a, b) => a - b);
+  let timer;
+  let next = 0;
+  function check(initial = false) {
+    clearTimeout(timer);
+    const now = Date.now();
+    const previous = next;
+    while (next < boundaries.length && boundaries[next] <= now) next++;
+    if (next < boundaries.length) {
+      timer = setTimeout(check, Math.min(boundaries[next] - now, 2147483647));
+    }
+    if (initial !== true && previous !== next) refresh();
+  }
+  check(true);
+  document.addEventListener("visibilitychange", check);
+  window.addEventListener("pageshow", check);
+  return () => {
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", check);
+    window.removeEventListener("pageshow", check);
+  };
 }
 
 // ==========================================
@@ -309,11 +340,10 @@ export async function loadEventBySlug(slug) {
 
   return normalizeEvent(snapshot.docs[0]);
 }
-
 export function eventUrl(event) {
   if (validEventSlug(event.slug)) {
     return `/events/${encodeURIComponent(event.slug)}`;
   }
 
-  return `/event.html?id=${encodeURIComponent(event.id)}`;
+  return `/event?id=${encodeURIComponent(event.id)}`;
 }

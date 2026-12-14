@@ -1,0 +1,159 @@
+<!doctype html>
+
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <title>Audit Logs | DeafJobs Admin</title>
+    <link href="../img/logo.png" rel="icon" />
+    <link href="/css/tailwind.min.css" rel="stylesheet" />
+    <script defer="" src="/js/vendor/lucide.min.js"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script src="js/audit-logs.js?v=4.8" type="module"></script>
+  </head>
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+    <div
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+      id="authLoading"
+      role="status"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+    <!-- ADMIN APPLICATION -->
+    <div class="hidden h-full overflow-hidden" id="adminApp">
+      <!-- MOBILE OVERLAY -->
+      <div class="fixed inset-0 z-40 hidden bg-slate-950/60" id="sidebarOverlay"></div>
+      <!-- SIDEBAR -->
+      <aside
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+        id="sidebar"
+      ></aside>
+      <!-- WORKSPACE -->
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+        <header class="z-30 shrink-0 border-b border-slate-200 bg-white" id="topbar"></header>
+        <!-- MAIN CONTENT -->
+        <main class="mx-auto w-full max-w-[1920px] flex-1 overflow-y-auto p-4 lg:p-5 space-y-4">
+          <section
+            class="flex flex-wrap items-center justify-between gap-3"
+            data-animate="dashboard"
+          >
+            <div>
+              <h1 class="text-2xl font-extrabold">Audit Logs</h1>
+              <p class="text-sm text-slate-500">Development workspace · Read-only audit history</p>
+            </div>
+            <button
+              id="refresh"
+              class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            >
+              Refresh
+            </button>
+          </section>
+          <p class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm">
+            Development only. Counts represent audit records, not unique operations. Date filters
+            use UTC; displayed timestamps use IST.
+          </p>
+          <section class="grid grid-cols-2 gap-3 xl:grid-cols-6">
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Total records</p>
+              <p id="total" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Successful</p>
+              <p id="success" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Failed</p>
+              <p id="failed" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Denied</p>
+              <p id="denied" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Unconfirmed</p>
+              <p id="unconfirmed" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+            <article data-animate="dashboard" class="rounded-xl border bg-white p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Started</p>
+              <p id="started" class="mt-2 text-2xl font-bold">—</p>
+            </article>
+          </section>
+          <section class="rounded-xl border bg-white p-4 space-y-4">
+            <h2 class="font-bold">Audit history</h2>
+            <form id="filters" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+              <label class="text-sm font-medium"
+                >Module<select
+                  id="module"
+                  class="mt-1 w-full rounded-lg border border-slate-300 p-2"
+                >
+                  <option value="">All</option>
+                  <option value="authentication">Authentication</option>
+                  <option value="jobs">Jobs</option>
+                  <option value="candidates">Candidates</option>
+                  <option value="articles">Articles</option>
+                  <option value="events">Events</option>
+                  <option value="contact">Contact</option>
+                  <option value="media">Media</option>
+                  <option value="security">Security</option>
+                  <option value="settings">Settings</option>
+                  <option value="documents">Documents</option>
+                </select></label
+              ><label class="text-sm font-medium"
+                >Result<select
+                  id="result"
+                  class="mt-1 w-full rounded-lg border border-slate-300 p-2"
+                >
+                  <option value="">All</option>
+                  <option value="started">Started</option>
+                  <option value="success">Success</option>
+                  <option value="denied">Denied</option>
+                  <option value="failed">Failed</option>
+                  <option value="unconfirmed">Unconfirmed</option>
+                </select></label
+              ><label class="text-sm font-medium"
+                >From (UTC)<input
+                  id="from"
+                  type="date"
+                  class="mt-1 w-full rounded-lg border p-2" /></label
+              ><label class="text-sm font-medium"
+                >To (UTC)<input id="to" type="date" class="mt-1 w-full rounded-lg border p-2"
+              /></label>
+              <div class="flex items-end gap-2">
+                <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+                  Apply</button
+                ><button id="clear" type="button" class="rounded-lg border px-4 py-2 text-sm">
+                  Clear
+                </button>
+              </div>
+            </form>
+            <p id="status" role="status" class="text-sm text-slate-600">Waiting for audit API…</p>
+            <div id="records" class="space-y-2"></div>
+            <div class="flex items-center justify-between gap-2 border-t pt-3">
+              <button
+                id="prev"
+                disabled
+                class="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
+              >
+                Previous</button
+              ><span id="page" class="text-sm">Page 1</span
+              ><button
+                id="next"
+                disabled
+                class="rounded-lg border px-3 py-2 text-sm disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </section>
+          <footer class="py-3 text-center text-xs text-slate-500">DeafJobs Admin · v4.8</footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

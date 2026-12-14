@@ -1,3 +1,11 @@
+import { refreshSystemHealth } from "./dashboard-health.js";
+import {
+  animateDashboard,
+  animateCounter,
+  animateRows,
+  animateRefresh,
+  animateChart,
+} from "./dashboard-animation.js";
 import { db } from "../../js/firebase-config.js";
 
 import { protectPage } from "./guard.js";
@@ -109,7 +117,16 @@ async function loadStatistics() {
   results.forEach((result, index) => {
     const [id] = counters[index];
 
-    setText(id, result.status === "fulfilled" ? formatNumber(result.value) : "—");
+    const value = result.status === "fulfilled" ? result.value : NaN;
+    animateCounter(id, value);
+    if (id === "reviewingCandidateCount") {
+      animateCounter("pipelineReviewCount", value);
+      animateCounter("actionReviewCount", value);
+      setText(
+        "actionReviewLabel",
+        value === 1 ? "candidate under review" : "candidates under review",
+      );
+    }
   });
 
   if (results.some((result) => result.status === "rejected")) {
@@ -320,6 +337,7 @@ async function loadRecentJobs() {
   container.append(fragment);
 
   renderIcons();
+  animateRows(container);
 }
 
 // ==========================================
@@ -486,68 +504,116 @@ async function loadRegistrationActivity() {
 
 function renderRegistrationChart() {
   const container = document.getElementById("registrationChart");
-
   const select = document.getElementById("registrationPeriod");
-
   if (!container || !select) return;
-
-  const period = select.value === "30" ? 30 : 7;
-
-  const data = registrationHistory.slice(-period);
-
+  const data = registrationHistory.slice(select.value === "30" ? -30 : -7);
   container.replaceChildren();
-
   if (!data.length) {
     container.textContent = "Registration data is unavailable.";
-
     return;
   }
 
-  const maximum = Math.max(1, ...data.map((day) => day.count ?? 0));
-
-  const formatter = new Intl.DateTimeFormat("en-IN", {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  const width = data.length === 30 ? 900 : 560;
+  const left = 42,
+    right = width - 24,
+    top = 18,
+    bottom = 115;
+  const step = Math.max(1, Math.ceil(Math.max(0, ...data.map((d) => d.count ?? 0)) / 4));
+  const max = step * 4;
+  const x = (i) => left + (i * (right - left)) / Math.max(1, data.length - 1);
+  const y = (count) => bottom - (count / max) * (bottom - top);
+  const date = new Intl.DateTimeFormat("en-IN", {
     timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "short",
   });
-
-  const chart = createElement("div", "flex items-end gap-2 px-2 pb-2");
-
-  chart.style.minWidth = period === 30 ? "900px" : "280px";
-
-  data.forEach((day) => {
-    const column = createElement("div", "flex min-w-0 flex-1 flex-col items-center");
-
-    const label = formatter.format(new Date(day.start));
-
-    const value = day.count === null ? "\u2014" : formatNumber(day.count);
-
-    const number = createElement("span", "mb-2 text-xs font-bold text-slate-700", value);
-
-    const track = createElement("div", "flex w-full items-end justify-center");
-
-    track.style.height = "140px";
-
-    const bar = createElement("div", "w-full max-w-10 rounded-t-md bg-blue-600 transition-all");
-
-    bar.style.height = day.count === null ? "0px" : `${(day.count / maximum) * 140}px`;
-
-    bar.title = `${label}: ${value}`;
-
-    track.append(bar);
-
-    const baseline = createElement("div", "w-full border-t border-slate-200");
-
-    const date = createElement("span", "mt-2 whitespace-nowrap text-xs text-slate-500", label);
-
-    column.setAttribute("aria-label", `${label}: ${value} registrations`);
-
-    column.append(number, track, baseline, date);
-
-    chart.append(column);
+  svg.setAttribute("viewBox", `0 0 ${width} 149`);
+  svg.setAttribute("role", "img");
+  svg.setAttribute(
+    "aria-label",
+    data.map((d) => `${date.format(new Date(d.start))}: ${d.count ?? "unavailable"}`).join("; "),
+  );
+  svg.style.width = "100%";
+  svg.style.minWidth = data.length === 30 ? "720px" : "320px";
+  svg.style.display = "block";
+  function add(tag, attrs, text, parent = svg) {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    if (text !== undefined) node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const value = i * step;
+    add("line", { x1: left, x2: right, y1: y(value), y2: y(value), stroke: "#e2e8f0" });
+    add(
+      "text",
+      { x: left - 8, y: y(value) + 4, "text-anchor": "end", fill: "#64748b", "font-size": 11 },
+      formatNumber(value),
+    );
+  }
+  const segments = [];
+  let segment = [];
+  data.forEach((day, i) => {
+    if (day.count === null) {
+      if (segment.length) segments.push(segment);
+      segment = [];
+    } else segment.push([x(i), y(day.count)]);
   });
-
-  container.append(chart);
+  if (segment.length) segments.push(segment);
+  const paths = segments
+    .filter((s) => s.length > 1)
+    .map((s) => "M" + s.map((p) => p.join(",")).join(" L"));
+  if (paths.length) {
+    const area = segments
+      .filter((s) => s.length > 1)
+      .map((s, i) => `${paths[i]} L${s.at(-1)[0]},${bottom} L${s[0][0]},${bottom} Z`)
+      .join(" ");
+    add("path", { d: area, fill: "#dbeafe", "fill-opacity": 0.65, "data-chart-area": "" });
+    add("path", {
+      d: paths.join(" "),
+      fill: "none",
+      stroke: "#2563eb",
+      "stroke-width": 2.5,
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "data-chart-line": "",
+    });
+  }
+  data.forEach((day, i) => {
+    const label = date.format(new Date(day.start));
+    if (data.length <= 7 || i % 5 === 0 || i === data.length - 1) {
+      add(
+        "text",
+        { x: x(i), y: bottom + 23, "text-anchor": "middle", fill: "#64748b", "font-size": 11 },
+        label,
+      );
+    }
+    if (day.count === null) return;
+    const point = add("circle", {
+      cx: x(i),
+      cy: y(day.count),
+      r: 3.5,
+      fill: "#2563eb",
+      stroke: "white",
+      "stroke-width": 1.5,
+      "data-chart-point": "",
+    });
+    add("title", {}, `${label}: ${formatNumber(day.count)} registrations`, point);
+  });
+  container.append(svg);
+  if (data.every((d) => d.count === 0)) {
+    container.append(
+      createElement("p", "text-center text-xs text-slate-500", "No registrations in this period."),
+    );
+  } else if (data.some((d) => d.count === null)) {
+    container.append(
+      createElement("p", "text-center text-xs text-slate-500", "Missing data is shown as gaps."),
+    );
+  }
+  animateChart(container);
 }
 
 // ==========================================
@@ -809,14 +875,11 @@ const DASHBOARD_REFRESH_COOLDOWN = 15000;
 // ==========================================
 
 async function refreshDashboard() {
-  const app =
-    document.getElementById("adminApp");
+  const app = document.getElementById("adminApp");
 
-  const button =
-    document.getElementById("refreshDashboardBtn");
+  const button = document.getElementById("refreshDashboardBtn");
 
-  const errorBox =
-    document.getElementById("dashboardError");
+  const errorBox = document.getElementById("dashboardError");
 
   if (!app || app.classList.contains("hidden")) {
     return;
@@ -824,14 +887,12 @@ async function refreshDashboard() {
 
   if (dashboardLoading) return;
 
-  if (
-    Date.now() - dashboardLastRefresh <
-    DASHBOARD_REFRESH_COOLDOWN
-  ) {
+  if (Date.now() - dashboardLastRefresh < DASHBOARD_REFRESH_COOLDOWN) {
     return;
   }
 
   dashboardLoading = true;
+  animateRefresh(button, true);
 
   dashboardLastRefresh = Date.now();
 
@@ -839,15 +900,9 @@ async function refreshDashboard() {
 
   errorBox?.classList.add("hidden");
 
-  setText(
-    "dashboardLastUpdated",
-    "Refreshing dashboard..."
-  );
+  setText("dashboardLastUpdated", "Refreshing dashboard...");
 
-  setText(
-    "databaseStatus",
-    "Checking database..."
-  );
+  setText("databaseStatus", "Checking database...");
 
   try {
     const results = await Promise.allSettled([
@@ -855,21 +910,17 @@ async function refreshDashboard() {
       loadRecentJobs(),
       loadDeadlineStatistics(),
       loadRegistrationActivity(),
+      refreshSystemHealth(),
     ]);
 
     if (app.classList.contains("hidden")) {
       return;
     }
 
-    const failures = results.filter(
-      (result) => result.status === "rejected"
-    );
+    const failures = results.filter((result) => result.status === "rejected");
 
     if (results[1].status === "rejected") {
-      setText(
-        "recentJobs",
-        "Unable to load recent jobs."
-      );
+      setText("recentJobs", "Unable to load recent jobs.");
     }
 
     if (failures.length > 0) {
@@ -881,60 +932,41 @@ async function refreshDashboard() {
         errorBox.classList.remove("hidden");
       }
 
-      setText(
-        "databaseStatus",
-        "Some data unavailable"
-      );
+      setText("databaseStatus", "Some data unavailable");
     } else {
-      setText(
-        "databaseStatus",
-        "Dashboard queries completed"
-      );
+      setText("databaseStatus", "Dashboard queries completed");
     }
 
-    const hasPartialActivity =
-      registrationHistory.some(
-        (day) => day.count === null
-      );
+    const hasPartialActivity = registrationHistory.some((day) => day.count === null);
 
     if (hasPartialActivity) {
-      setText(
-        "databaseStatus",
-        "Some data unavailable"
-      );
+      setText("databaseStatus", "Some data unavailable");
     }
 
-    const updatedAt = new Date().toLocaleString(
-      "en-IN",
-      {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      }
-    );
+    const updatedAt = new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
 
     setText(
       "dashboardLastUpdated",
 
       failures.length > 0 || hasPartialActivity
         ? `Last refresh attempt: ${updatedAt} IST — Partial data`
-        : `Last updated: ${updatedAt} IST`
+        : `Last updated: ${updatedAt} IST`,
     );
-
   } catch (error) {
     showDashboardError(error);
 
-    setText(
-      "dashboardLastUpdated",
-      "Dashboard refresh failed."
-    );
-
+    setText("dashboardLastUpdated", "Dashboard refresh failed.");
   } finally {
     dashboardLoading = false;
+    animateRefresh(button, false);
 
     if (button) button.disabled = false;
 
@@ -948,40 +980,27 @@ async function refreshDashboard() {
 
 protectPage(async (user, admin) => {
   initializeLayout(user, admin);
+  animateDashboard();
 
-  setText(
-    "welcomeName",
-    admin.name || "Administrator"
-  );
+  setText("welcomeName", admin.name || "Administrator");
 
   setText(
     "dashboardEnvironment",
 
     CANDIDATE_CONFIG.isDevelopment
       ? "Development — Test candidate data"
-      : "Production — Live candidate data"
+      : "Production — Live candidate data",
   );
 
-  document
-    .getElementById("refreshDashboardBtn")
-    ?.addEventListener(
-      "click",
-      refreshDashboard
-    );
+  document.getElementById("refreshDashboardBtn")?.addEventListener("click", refreshDashboard);
 
   document
     .getElementById("registrationPeriod")
-    ?.addEventListener(
-      "change",
-      renderRegistrationChart
-    );
+    ?.addEventListener("change", renderRegistrationChart);
 
   document
     .getElementById("loadCandidateInsights")
-    ?.addEventListener(
-      "click",
-      loadCandidateInsights
-    );
+    ?.addEventListener("click", loadCandidateInsights);
   await refreshDashboard();
   renderIcons();
 });

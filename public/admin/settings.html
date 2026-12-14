@@ -1,0 +1,171 @@
+<!doctype html>
+
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <title>Settings | DeafJobs Admin</title>
+    <link href="../img/logo.png" rel="icon" />
+    <link href="/css/tailwind.min.css" rel="stylesheet" />
+    <script defer="" src="/js/vendor/lucide.min.js"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script src="js/settings.js?v=5.0" type="module"></script>
+  </head>
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+    <div
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+      id="authLoading"
+      role="status"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+    <!-- ADMIN APPLICATION -->
+    <div class="hidden h-full overflow-hidden" id="adminApp">
+      <!-- MOBILE OVERLAY -->
+      <div class="fixed inset-0 z-40 hidden bg-slate-950/60" id="sidebarOverlay"></div>
+      <!-- SIDEBAR -->
+      <aside
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+        id="sidebar"
+      ></aside>
+      <!-- WORKSPACE -->
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+        <header class="z-30 shrink-0 border-b border-slate-200 bg-white" id="topbar"></header>
+        <!-- MAIN CONTENT -->
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <section>
+            <h1 class="text-2xl font-extrabold">Settings</h1>
+            <p class="text-sm text-slate-500">
+              Manage your account and view workspace information.
+            </p>
+          </section>
+          <div class="grid gap-4 xl:grid-cols-2">
+            <section class="rounded-xl border bg-white p-5 shadow-sm" data-animate="dashboard">
+              <h2 class="flex items-center gap-2 font-bold">
+                <i data-lucide="user-round" class="h-5 w-5"></i> Account profile
+              </h2>
+              <dl class="mt-4 space-y-3 text-sm">
+                <div>
+                  <dt class="text-slate-500">Name</dt>
+                  <dd id="accountName" class="break-all font-semibold">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Email</dt>
+                  <dd id="accountEmail" class="break-all font-semibold">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Role</dt>
+                  <dd id="accountRole">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Account status</dt>
+                  <dd id="accountStatus">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Email verification</dt>
+                  <dd id="emailStatus">—</dd>
+                </div>
+              </dl>
+            </section>
+            <section class="rounded-xl border bg-white p-5 shadow-sm" data-animate="dashboard">
+              <h2 class="flex items-center gap-2 font-bold">
+                <i data-lucide="lock-keyhole" class="h-5 w-5"></i> Change password
+              </h2>
+              <p class="mt-2 text-sm text-slate-500" id="passwordHint">
+                Available on the production website only. Local hosting uses live Firebase.
+              </p>
+              <form id="passwordForm" class="mt-4 space-y-3">
+                <fieldset id="passwordFields" disabled class="space-y-3 disabled:opacity-50">
+                  <label class="block text-sm font-medium"
+                    >Current password<input
+                      id="currentPassword"
+                      type="password"
+                      autocomplete="current-password"
+                      required
+                      class="mt-1 w-full rounded-lg border p-2.5"
+                  /></label>
+                  <label class="block text-sm font-medium"
+                    >New password<input
+                      id="newPassword"
+                      type="password"
+                      autocomplete="new-password"
+                      minlength="12"
+                      required
+                      class="mt-1 w-full rounded-lg border p-2.5"
+                  /></label>
+                  <label class="block text-sm font-medium"
+                    >Confirm new password<input
+                      id="confirmPassword"
+                      type="password"
+                      autocomplete="new-password"
+                      minlength="12"
+                      required
+                      class="mt-1 w-full rounded-lg border p-2.5"
+                  /></label>
+                  <button
+                    type="submit"
+                    class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    Change password
+                  </button>
+                </fieldset>
+                <p id="passwordStatus" role="status" class="text-sm text-slate-600"></p>
+              </form>
+            </section>
+            <section class="rounded-xl border bg-white p-5 shadow-sm" data-animate="dashboard">
+              <h2 class="flex items-center gap-2 font-bold">
+                <i data-lucide="globe" class="h-5 w-5"></i> Website information
+              </h2>
+              <p class="mt-3 text-sm">Website: DeafJobs.in</p>
+              <a
+                href="https://deafjobs.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 inline-block text-sm font-semibold text-blue-700"
+                >Visit public website</a
+              >
+            </section>
+            <section class="rounded-xl border bg-white p-5 shadow-sm" data-animate="dashboard">
+              <h2 class="flex items-center gap-2 font-bold">
+                <i data-lucide="server" class="h-5 w-5"></i> System information
+              </h2>
+              <dl class="mt-3 space-y-2 text-sm">
+                <div>
+                  <dt class="text-slate-500">Workspace origin</dt>
+                  <dd id="environment">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Firebase project</dt>
+                  <dd id="project">—</dd>
+                </div>
+                <div>
+                  <dt class="text-slate-500">Admin UI version</dt>
+                  <dd>5.0</dd>
+                </div>
+              </dl>
+            </section>
+          </div>
+          <section class="rounded-xl border bg-white p-5">
+            <h2 class="font-bold">Privacy &amp; protection</h2>
+            <p class="mt-2 text-sm text-slate-500">
+              Account roles are managed separately. No database or security configuration can be
+              changed here.
+            </p>
+            <a href="security.html" class="mt-3 inline-block text-sm font-semibold text-blue-700"
+              >Open Security &amp; Privacy</a
+            >
+          </section>
+          <footer class="py-3 text-center text-xs text-slate-500">DeafJobs Admin · v5.0</footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

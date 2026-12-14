@@ -1,0 +1,194 @@
+<!doctype html>
+
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <title>Analytics | DeafJobs Admin</title>
+    <link href="../img/logo.png" rel="icon" />
+    <link href="/css/tailwind.min.css" rel="stylesheet" />
+    <script defer="" src="/js/vendor/lucide.min.js"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script src="js/analytics.js?v=4.6" type="module"></script>
+  </head>
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+    <div
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+      id="authLoading"
+      role="status"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+    <!-- ADMIN APPLICATION -->
+    <div class="hidden h-full overflow-hidden" id="adminApp">
+      <!-- MOBILE OVERLAY -->
+      <div class="fixed inset-0 z-40 hidden bg-slate-950/60" id="sidebarOverlay"></div>
+      <!-- SIDEBAR -->
+      <aside
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+        id="sidebar"
+      ></aside>
+      <!-- WORKSPACE -->
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+        <header class="z-30 shrink-0 border-b border-slate-200 bg-white" id="topbar"></header>
+        <!-- MAIN CONTENT -->
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <section class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold">Analytics overview</h1>
+              <p class="text-sm text-slate-500">Aggregate statistics · Read only</p>
+            </div>
+            <button
+              id="refresh"
+              class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            >
+              <i data-lucide="refresh-cw" class="inline h-4 w-4"></i> Refresh
+            </button>
+          </section>
+          <div class="rounded-xl border bg-white p-4">
+            <p id="environment" class="text-sm font-semibold text-blue-700"></p>
+            <p id="status" role="status" class="text-sm text-slate-500"></p>
+            <p class="text-xs text-slate-500">
+              Overview counts are all-time. Only registration activity uses the date filter.
+            </p>
+          </div>
+          <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <p class="text-sm text-slate-500">Candidates</p>
+              <p id="candidateTotal" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <p class="text-sm text-slate-500">Published jobs (all)</p>
+              <p id="jobTotal" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <p class="text-sm text-slate-500">Events</p>
+              <p id="eventTotal" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <p class="text-sm text-slate-500">Enquiries</p>
+              <p id="contactTotal" class="mt-2 text-3xl font-bold tabular-nums">—</p>
+            </article>
+          </section>
+          <section
+            data-animate="dashboard"
+            class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold">Candidate registration activity (IST)</h2>
+              <label class="text-sm"
+                >Period
+                <select id="period" class="rounded-lg border p-2">
+                  <option value="7">7 days</option>
+                  <option value="30">30 days</option>
+                  <option value="90">90 days</option>
+                </select></label
+              >
+            </div>
+            <p id="registrationChartStatus" role="status" class="my-2 text-xs text-slate-500"></p>
+            <div id="registrationChart" class="overflow-x-auto"></div>
+          </section>
+          <section class="grid gap-4 xl:grid-cols-2">
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Candidate status</h2>
+              <div id="pipeline" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Placement status</h2>
+              <div id="placement" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Job sectors (all statuses)</h2>
+              <div id="jobs" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Job status (stored)</h2>
+              <div id="jobStatus" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Event publication status</h2>
+              <div id="events" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Contact status</h2>
+              <div id="contacts" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Candidate states</h2>
+              <div id="stateAnalytics" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Candidate education</h2>
+              <div id="educationAnalytics" class="space-y-3 text-sm text-slate-600">Not loaded</div>
+            </article>
+            <article
+              data-animate="dashboard"
+              class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            >
+              <h2 class="mb-4 font-bold">Candidate job preferences</h2>
+              <div id="jobPreferenceAnalytics" class="space-y-3 text-sm text-slate-600">
+                Not loaded
+              </div>
+            </article>
+          </section>
+          <section class="rounded-xl border bg-white p-4">
+            <button
+              id="insights"
+              class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+            >
+              Load candidate demographics
+            </button>
+            <p id="insightStatus" role="status" class="mt-2 text-xs text-slate-500">
+              On demand to reduce database queries.
+            </p>
+          </section>
+          <footer class="py-3 text-center text-xs text-slate-500">DeafJobs Admin · v4.6</footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

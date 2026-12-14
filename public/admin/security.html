@@ -1,0 +1,182 @@
+<!doctype html>
+
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <title>Security &amp; Privacy | DeafJobs Admin</title>
+    <link href="../img/logo.png" rel="icon" />
+    <link href="/css/tailwind.min.css" rel="stylesheet" />
+    <script defer="" src="/js/vendor/lucide.min.js"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script src="js/security.js?v=4.7" type="module"></script>
+  </head>
+  <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
+    <!-- AUTHENTICATION LOADING -->
+    <div
+      class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+      id="authLoading"
+      role="status"
+    >
+      <div
+        class="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+      ></div>
+      <p class="text-sm font-medium text-slate-500">Opening your workspace...</p>
+    </div>
+    <!-- ADMIN APPLICATION -->
+    <div class="hidden h-full overflow-hidden" id="adminApp">
+      <!-- MOBILE OVERLAY -->
+      <div class="fixed inset-0 z-40 hidden bg-slate-950/60" id="sidebarOverlay"></div>
+      <!-- SIDEBAR -->
+      <aside
+        class="fixed inset-y-0 left-0 z-50 w-60 -translate-x-full overflow-hidden bg-slate-950 transition-transform duration-200 lg:translate-x-0"
+        id="sidebar"
+      ></aside>
+      <!-- WORKSPACE -->
+      <div class="flex h-full min-h-0 min-w-0 flex-col lg:pl-60">
+        <!-- TOPBAR -->
+        <header class="z-30 shrink-0 border-b border-slate-200 bg-white" id="topbar"></header>
+        <!-- MAIN CONTENT -->
+        <main
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+        >
+          <section class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold">Security &amp; Privacy</h1>
+              <p class="text-sm text-slate-500">
+                Read-only checks · No security settings are changed
+              </p>
+            </div>
+            <button
+              class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
+              id="refresh"
+            >
+              Refresh checks
+            </button>
+          </section>
+          <p class="rounded-xl border bg-white p-4 text-sm" id="checkStatus" role="status">
+            Not checked
+          </p>
+          <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="rounded-xl border bg-white p-4 shadow-sm" data-animate="dashboard">
+              <h2 class="font-bold">Admin session</h2>
+              <p class="mt-2 text-lg font-semibold" id="session">Not checked</p>
+              <p class="text-xs text-slate-500">Server-side administrator record</p>
+            </article>
+            <article class="rounded-xl border bg-white p-4 shadow-sm" data-animate="dashboard">
+              <h2 class="font-bold">Database access</h2>
+              <p class="mt-2 text-lg font-semibold" id="database">Not checked</p>
+              <p class="text-xs text-slate-500">Own administrator record only</p>
+            </article>
+            <article class="rounded-xl border bg-white p-4 shadow-sm" data-animate="dashboard">
+              <h2 class="font-bold">Worker checks</h2>
+              <p class="mt-2 text-lg font-semibold" id="origin">Not checked</p>
+              <p class="text-xs text-slate-500">Production origin restriction</p>
+            </article>
+            <article class="rounded-xl border bg-white p-4 shadow-sm" data-animate="dashboard">
+              <h2 class="font-bold">Privacy review</h2>
+              <p class="mt-2 text-lg font-semibold" id="privacy">Not checked</p>
+              <p class="text-xs text-slate-500">Manual verification required</p>
+            </article>
+          </section>
+          <section class="rounded-xl border bg-white p-4" data-animate="dashboard">
+            <h2 class="font-bold">Worker health and configuration</h2>
+            <p class="text-sm text-slate-500">
+              Reachability and configuration are not proof of successful mail delivery or challenge
+              verification.
+            </p>
+            <div class="mt-3 divide-y">
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Contact API</span
+                ><span class="text-slate-500" id="health-contact">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Registration API</span
+                ><span class="text-slate-500" id="health-registration">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Media API</span
+                ><span class="text-slate-500" id="health-media">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>SEO automation</span
+                ><span class="text-slate-500" id="health-seo">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Sitemap API</span
+                ><span class="text-slate-500" id="health-sitemap">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Zoho Mail</span
+                ><span class="text-slate-500" id="health-zoho">Not checked</span>
+              </div>
+              <div class="flex flex-wrap justify-between gap-2 py-3 text-sm">
+                <span>Turnstile</span
+                ><span class="text-slate-500" id="health-turnstile">Not checked</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500" id="healthChecked"></p>
+          </section>
+          <section class="rounded-xl border bg-white p-4" data-animate="dashboard">
+            <h2 class="font-bold">Security controls — source review</h2>
+            <p class="text-sm text-slate-500">
+              Based on supplied rules and guard source. Deployment and regression tests not
+              verified.
+            </p>
+            <div class="mt-3 divide-y">
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Administrator accounts</h3>
+                <p class="text-sm text-slate-500">
+                  Own record read only; client writes and listing denied.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Candidate privacy</h3>
+                <p class="text-sm text-slate-500">
+                  Admin-only reads; limited management updates; client deletion denied.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Development separation</h3>
+                <p class="text-sm text-slate-500">
+                  Separate candidate collections; does not prove emulator connection.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Contact inbox</h3>
+                <p class="text-sm text-slate-500">
+                  Restricted administrator access; validated lifecycle updates.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Permanent URLs</h3>
+                <p class="text-sm text-slate-500">
+                  Job, event and article slug reservations cannot be updated or deleted by clients.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Private documents</h3>
+                <p class="text-sm text-slate-500">
+                  Production document collection denied; test document lifecycle restricted.
+                </p>
+              </div>
+              <div class="py-3">
+                <h3 class="text-sm font-semibold">Default deny</h3>
+                <p class="text-sm text-slate-500">Unmatched document paths denied.</p>
+              </div>
+            </div>
+          </section>
+          <section class="rounded-xl border bg-white p-4">
+            <h2 class="font-bold">Manual verification required</h2>
+            <p class="text-sm text-slate-500">
+              Run isolated emulator permission tests, confirm deployed rules, review retention and
+              consent, verify MFA and mail delivery. This page does not certify compliance.
+            </p>
+          </section>
+          <footer class="py-3 text-center text-xs text-slate-500">DeafJobs Admin · v4.7</footer>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

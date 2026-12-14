@@ -9,9 +9,10 @@
 
     <link rel="icon" href="../img/logo.png" />
 
-    <link rel="stylesheet" href="/css/tailwind.min.css">
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
 
+    <script src="/js/vendor/gsap.min.js"></script>
     <script type="module" src="js/events.js"></script>
   </head>
 
@@ -44,7 +45,10 @@
         >
           <!-- PAGE HEADER -->
 
-          <section class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+          <section
+            data-animate="dashboard"
+            class="flex shrink-0 flex-wrap items-center justify-between gap-3"
+          >
             <div>
               <h1 class="text-xl font-extrabold tracking-tight sm:text-2xl">Events & Training</h1>
 
@@ -65,9 +69,10 @@
 
           <!-- STATISTICS -->
 
-          <section class="grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-4">
+          <section class="grid shrink-0 grid-cols-2 gap-2.5 xl:grid-cols-5">
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+              data-animate="dashboard"
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm"
             >
               <div class="rounded-xl bg-blue-50 p-2.5 text-blue-600">
                 <i data-lucide="calendar-days" class="h-5 w-5"></i>
@@ -81,7 +86,8 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+              data-animate="dashboard"
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm"
             >
               <div class="rounded-xl bg-emerald-50 p-2.5 text-emerald-600">
                 <i data-lucide="calendar-check" class="h-5 w-5"></i>
@@ -95,7 +101,8 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+              data-animate="dashboard"
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm"
             >
               <div class="rounded-xl bg-amber-50 p-2.5 text-amber-600">
                 <i data-lucide="file-pen-line" class="h-5 w-5"></i>
@@ -109,7 +116,8 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4"
+              data-animate="dashboard"
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm"
             >
               <div class="rounded-xl bg-slate-100 p-2.5 text-slate-600">
                 <i data-lucide="check-check" class="h-5 w-5"></i>
@@ -119,6 +127,18 @@
                 <p class="text-xs text-slate-500">Completed</p>
 
                 <p id="completedCount" class="mt-0.5 text-2xl font-extrabold">0</p>
+              </div>
+            </div>
+            <div
+              data-animate="dashboard"
+              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm"
+            >
+              <div class="rounded-xl bg-slate-100 p-2.5 text-slate-600">
+                <i data-lucide="archive" class="h-5 w-5"></i>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">Archived</p>
+                <p id="archivedCount" class="mt-0.5 text-2xl font-extrabold">0</p>
               </div>
             </div>
           </section>
@@ -140,7 +160,7 @@
             <!-- FILTERS -->
 
             <div
-              class="grid shrink-0 grid-cols-1 gap-2.5 border-b border-slate-200 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(200px,1fr)_180px_160px_auto]"
+              class="grid shrink-0 grid-cols-1 gap-2.5 border-b border-slate-200 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(160px,1fr)_160px_140px_auto_auto]"
             >
               <div class="relative">
                 <i
@@ -186,6 +206,13 @@
                 <option value="archived">Archived</option>
               </select>
 
+              <button
+                id="clearFilters"
+                type="button"
+                class="h-10 rounded-lg border border-slate-200 px-3 text-sm font-semibold hover:bg-slate-50"
+              >
+                Clear filters
+              </button>
               <button
                 id="refreshButton"
                 type="button"
@@ -241,7 +268,7 @@
 
             <div
               id="eventList"
-              class="hidden min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto"
+              class="hidden min-h-0 flex-1 space-y-2 overflow-y-auto bg-slate-50 p-3"
             ></div>
 
             <!-- PAGINATION -->
@@ -285,7 +312,7 @@
         >
           <p>&copy; DeafJobs.in — Administration</p>
 
-          <span>Events CMS v1.0</span>
+          <span>Events CMS v4.5</span>
         </footer>
       </div>
     </div>

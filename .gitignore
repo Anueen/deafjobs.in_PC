@@ -18,6 +18,10 @@ data/
 firebase-export*/
 
 # Environment and credentials
+.wrangler/
+.npmrc
+.secrets
+.secrets.*
 .env
 *.env
 .env.*
@@ -31,6 +35,7 @@ firebase-export*/
 *serviceAccount*.json
 *credentials*.json
 *secret*.json
+gha-creds-*.json
 
 # Testing
 coverage/
@@ -54,15 +59,6 @@ build/Release/
 # Legacy frontend
 legacy/
 
-# Local backups
-backups/
-
-# Firebase cache
-.firebase/
-
-# Dependencies
-node_modules/
-
 # Generated SEO pages
 /public/jobs/
 
@@ -74,3 +70,7 @@ node_modules/
 
 # IndexNow local submission history
 /.indexnow/
+
+# Local design source files
+*.psd
+*.psb

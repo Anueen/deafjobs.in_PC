@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
@@ -15,7 +15,8 @@
 
     <script src="/js/vendor/lucide.min.js" defer></script>
 
-    <script type="module" src="js/candidate.js?v=1.6.0"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script type="module" src="js/candidate.js?v=4.3.1"></script>
   </head>
 
   <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
@@ -39,7 +40,7 @@
         <header id="topbar" class="z-30 shrink-0 border-b border-slate-200 bg-white"></header>
 
         <main
-          class="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
+          class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-5"
         >
           <a
             href="candidates.html"
@@ -66,8 +67,13 @@
 
           <div
             id="profileLoading"
-            class="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500"
+            role="status"
+            class="rounded-xl border border-slate-200 bg-white shadow-sm p-10 text-center text-sm text-slate-500"
           >
+            <i
+              data-lucide="loader-circle"
+              class="mx-auto mb-3 h-7 w-7 animate-spin text-blue-600"
+            ></i>
             Loading candidate profile...
           </div>
 
@@ -75,15 +81,19 @@
             <!-- Profile header -->
 
             <section
-              class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-5"
+              data-profile-animate
+              class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5"
             >
               <div
                 id="profileAvatar"
-                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700"
+                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-2xl font-bold text-blue-700"
               ></div>
 
               <div class="min-w-0 flex-1">
-                <h1 id="profileName" class="text-xl font-bold"></h1>
+                <h1
+                  id="profileName"
+                  class="break-words text-2xl font-extrabold tracking-tight"
+                ></h1>
 
                 <p id="profileSubtitle" class="mt-1 text-sm text-slate-500"></p>
 
@@ -113,7 +123,10 @@
               <!-- Candidate information -->
 
               <div class="space-y-4 xl:col-span-2">
-                <section class="rounded-xl border border-slate-200 bg-white">
+                <section
+                  data-profile-animate
+                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
+                >
                   <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
                     <i data-lucide="user-round" class="h-5 w-5 text-blue-600"></i>
 
@@ -123,7 +136,10 @@
                   <dl id="personalFields" class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2"></dl>
                 </section>
 
-                <section class="rounded-xl border border-slate-200 bg-white">
+                <section
+                  data-profile-animate
+                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
+                >
                   <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
                     <i data-lucide="graduation-cap" class="h-5 w-5 text-blue-600"></i>
 
@@ -133,7 +149,10 @@
                   <dl id="careerFields" class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2"></dl>
                 </section>
 
-                <section class="rounded-xl border border-slate-200 bg-white">
+                <section
+                  data-profile-animate
+                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
+                >
                   <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
                     <i data-lucide="shield-check" class="h-5 w-5 text-blue-600"></i>
 
@@ -151,7 +170,8 @@
 
               <form
                 id="managementForm"
-                class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 xl:sticky xl:top-0"
+                data-profile-animate
+                class="space-y-4 rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 xl:sticky xl:top-0"
               >
                 <div class="flex items-center gap-2">
                   <i data-lucide="settings-2" class="h-5 w-5 text-blue-600"></i>
@@ -170,7 +190,7 @@
                   >
                     <option value="new">New</option>
 
-                    <option value="reviewing">Reviewing</option>
+                    <option value="reviewing">Under review</option>
 
                     <option value="verified">Verified</option>
 
@@ -243,6 +263,7 @@
                   <span id="saveText">Save changes</span>
                 </button>
 
+                <p id="dirtyNotice" role="status" class="text-center text-xs text-slate-500"></p>
                 <p id="lastUpdated" class="text-center text-xs text-slate-500"></p>
               </form>
             </div>
@@ -254,7 +275,7 @@
         >
           <p>&copy; DeafJobs.in &mdash; Administration</p>
 
-          <span>Candidate Profile v1.6.0</span>
+          <span>Candidate Profile v4.3.1</span>
         </footer>
       </div>
     </div>

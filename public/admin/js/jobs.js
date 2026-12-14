@@ -1,12 +1,15 @@
 import { auth, db } from "../../js/firebase-config.js";
 
-import {
-  hasDeadlineExpired,
-  formatDeadline,
-} from "../../js/jobs-api.js";
+import { hasDeadlineExpired, formatDeadline } from "../../js/jobs-api.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
+import {
+  animateDashboard,
+  animateCounter,
+  animateRows,
+  animateRefresh,
+} from "./dashboard-animation.js";
 
 import {
   collection,
@@ -240,7 +243,7 @@ async function loadStatistics() {
   ]);
 
   ["totalCount", "publishedCount", "draftCount", "archivedCount"].forEach((id, index) => {
-    $(id).textContent = counts[index].toLocaleString("en-IN");
+    animateCounter(id, counts[index]);
   });
 }
 
@@ -254,10 +257,14 @@ async function loadJobs() {
   state.loading = true;
 
   $("refreshJobs").disabled = true;
+  animateRefresh($("refreshJobs"), true);
   $("jobsLoading").classList.remove("hidden");
   $("jobsEmpty").classList.add("hidden");
 
   $("jobsTableBody").replaceChildren();
+  $("jobsMobile").replaceChildren();
+  $("closingCount").textContent = "—";
+  $("expiredCount").textContent = "—";
 
   clearMessage();
 
@@ -272,7 +279,26 @@ async function loadJobs() {
     }));
 
     state.page = 1;
-
+    const today = todayIndia();
+    const end = new Date(today + "T00:00:00Z");
+    end.setUTCDate(end.getUTCDate() + 7);
+    const cutoff = end.toISOString().slice(0, 10);
+    animateCounter(
+      "closingCount",
+      state.jobs.filter(
+        (job) =>
+          job.status === "published" &&
+          !isExpired(job) &&
+          typeof job.deadline === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(job.deadline) &&
+          job.deadline >= today &&
+          job.deadline <= cutoff,
+      ).length,
+    );
+    animateCounter(
+      "expiredCount",
+      state.jobs.filter((job) => effectiveStatus(job) === "expired").length,
+    );
     applyFilters();
 
     if (snapshot.size > LOAD_LIMIT) {
@@ -288,12 +314,16 @@ async function loadJobs() {
 
     showMessage("Unable to load jobs. Check your connection and Firestore permissions.", true);
 
+    state.page = 1;
+    $("jobsMobile").replaceChildren();
+    $("jobsEmpty").classList.add("hidden");
     $("paginationInfo").textContent = "Unable to load records";
   } finally {
     state.loading = false;
 
     $("jobsLoading").classList.add("hidden");
     $("refreshJobs").disabled = false;
+    animateRefresh($("refreshJobs"), false);
 
     updatePagination();
   }
@@ -303,6 +333,9 @@ async function loadJobs() {
   } catch (error) {
     console.error(error);
 
+    ["totalCount", "publishedCount", "draftCount", "archivedCount"].forEach((id) =>
+      animateCounter(id, NaN),
+    );
     showMessage("Unable to refresh job statistics.", true);
   }
 }
@@ -548,6 +581,32 @@ function createJobRow(job) {
 // RENDER TABLE
 // ==========================================
 
+function createMobileJob(job) {
+  const card = createElement("article", "min-w-0 rounded-xl border border-slate-200 bg-white p-4");
+  const row = createJobRow(job);
+  const cells = Array.from(row.children);
+  const heading = createElement("div", "flex flex-wrap items-start justify-between gap-2");
+  heading.append(cells[0].firstElementChild, createStatus(job));
+  const info = createElement("div", "mt-3 grid grid-cols-2 gap-2 text-xs text-slate-600");
+  [
+    ["Sector", capitalize(job.sector)],
+    ["Location", job.location || "—"],
+    ["Deadline", formatDeadline(job)],
+    ["Type", capitalize(job.employmentType)],
+  ].forEach(([label, value]) => {
+    const item = createElement("div", "min-w-0 break-words");
+    item.append(
+      createElement("p", "font-semibold text-slate-500", label),
+      createElement("p", "mt-1", value),
+    );
+    info.append(item);
+  });
+  const actions = cells[5].firstElementChild;
+  actions.className = "mt-3 flex flex-wrap items-center gap-1 border-t border-slate-100 pt-2";
+  card.append(heading, info, actions);
+  return card;
+}
+
 function renderJobs() {
   const body = $("jobsTableBody");
 
@@ -572,9 +631,12 @@ function renderJobs() {
   });
 
   body.append(fragment);
+  $("jobsMobile").replaceChildren(...jobs.map(createMobileJob));
 
   updatePagination();
   renderIcons();
+  animateRows(body);
+  animateRows($("jobsMobile"));
 }
 
 // ==========================================
@@ -706,6 +768,7 @@ async function executeAction() {
 
 protectPage(async (user, admin) => {
   initializeLayout(user, admin);
+  animateDashboard();
 
   const sector = params.get("sector");
   const type = params.get("type");
@@ -726,23 +789,25 @@ protectPage(async (user, admin) => {
   }
 
   $("jobSearch").addEventListener("input", () => {
-    applyFilters();
+    if (!state.loading) applyFilters();
   });
 
   ["sectorFilter", "statusFilter", "typeFilter"].forEach((id) => {
     $(id).addEventListener("change", () => {
-      applyFilters();
+      if (!state.loading) applyFilters();
     });
   });
 
-  $("clearFilters").addEventListener("click", () => {
+  function resetFilters() {
     $("jobSearch").value = "";
     $("sectorFilter").value = "all";
     $("statusFilter").value = "all";
     $("typeFilter").value = "all";
 
     applyFilters();
-  });
+  }
+  $("clearFilters").addEventListener("click", resetFilters);
+  $("resetFilters").addEventListener("click", resetFilters);
 
   $("refreshJobs").addEventListener("click", loadJobs);
 

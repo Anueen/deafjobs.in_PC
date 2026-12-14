@@ -1,5 +1,11 @@
+import {
+  animateDashboard,
+  animateCounter,
+  animateRows,
+  animateRefresh,
+} from "./dashboard-animation.js";
 import { db } from "../../js/firebase-config.js";
-import { eventUrl } from "../../js/events-api.js";
+import { eventUrl, getEventStatus as scheduleStatus } from "../../js/events-api.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
@@ -111,19 +117,6 @@ function capitalize(value) {
 // DATE HELPERS
 // ==========================================
 
-function todayIndia() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
 function validDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -180,19 +173,7 @@ function getEventStatus(event) {
     return "published";
   }
 
-  const today = todayIndia();
-
-  const endDate = validDate(event.endDate) ? event.endDate : event.startDate;
-
-  if (endDate < today) {
-    return "completed";
-  }
-
-  if (event.startDate > today) {
-    return "upcoming";
-  }
-
-  return "ongoing";
+  return scheduleStatus(event);
 }
 
 // ==========================================
@@ -230,17 +211,17 @@ function safeImage(value) {
 function renderStatistics() {
   const events = state.events;
 
-  $("totalCount").textContent = events.length;
-
-  $("upcomingCount").textContent = events.filter((event) =>
-    ["upcoming", "ongoing"].includes(getEventStatus(event)),
-  ).length;
-
-  $("draftCount").textContent = events.filter((event) => event.status === "draft").length;
-
-  $("completedCount").textContent = events.filter(
-    (event) => getEventStatus(event) === "completed",
-  ).length;
+  animateCounter("totalCount", events.length);
+  animateCounter(
+    "upcomingCount",
+    events.filter((event) => ["upcoming", "ongoing"].includes(getEventStatus(event))).length,
+  );
+  animateCounter("draftCount", events.filter((event) => event.status === "draft").length);
+  animateCounter(
+    "completedCount",
+    events.filter((event) => getEventStatus(event) === "completed").length,
+  );
+  animateCounter("archivedCount", events.filter((event) => event.status === "archived").length);
 }
 
 // ==========================================
@@ -365,7 +346,10 @@ function actionButton(label, symbol, handler, danger = false) {
 // ==========================================
 
 function createEventRow(event) {
-  const row = element("article", "flex flex-col gap-3 p-3 sm:p-4 xl:flex-row xl:items-center");
+  const row = element(
+    "article",
+    "flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4 xl:flex-row xl:items-center",
+  );
 
   const content = element("div", "flex min-w-0 flex-1 items-start gap-3");
 
@@ -434,14 +418,12 @@ function createEventRow(event) {
   if (event.status === "published") {
     actions.append(
       actionButton("View Event", "external-link", () => {
-        window.open(
-          eventUrl(event),
-          "_blank",
-          "noopener,noreferrer",
-        );
+        window.open(eventUrl(event), "_blank", "noopener,noreferrer");
       }),
     );
+  }
 
+  if (event.status === "published" || event.status === "draft") {
     actions.append(actionButton("Archive", "archive", () => changeStatus(event, "archived")));
   }
   if (event.status === "archived") {
@@ -525,6 +507,7 @@ function renderEvents() {
   $("nextPage").disabled = state.page >= totalPages || state.busy;
 
   renderIcons();
+  if (visible.length && !state.busy) animateRows(list);
 }
 
 // ==========================================
@@ -553,6 +536,7 @@ async function loadEvents(preserveMessage = false) {
   $("previousPage").disabled = true;
   $("nextPage").disabled = true;
 
+  animateRefresh($("refreshButton"), true);
   setVisible($("listLoading"), true, "flex");
   setVisible($("eventList"), false);
   setVisible($("emptyState"), false, "flex");
@@ -574,12 +558,22 @@ async function loadEvents(preserveMessage = false) {
     console.error("Events loading failed:", error);
 
     state.failed = true;
+    for (const id of [
+      "totalCount",
+      "upcomingCount",
+      "draftCount",
+      "completedCount",
+      "archivedCount",
+    ]) {
+      animateCounter(id, null);
+    }
 
     showMessage(
       "Unable to load events. Check your Firebase permissions and internet connection.",
       true,
     );
   } finally {
+    animateRefresh($("refreshButton"), false);
     state.loading = false;
 
     $("refreshButton").disabled = state.busy;
@@ -683,6 +677,14 @@ async function removeEvent(event) {
 // ==========================================
 
 function bindEvents() {
+  $("clearFilters").addEventListener("click", () => {
+    state.search = "";
+    state.category = state.status = "all";
+    state.page = 1;
+    $("searchInput").value = "";
+    $("categoryFilter").value = $("statusFilter").value = "all";
+    renderEvents();
+  });
   $("searchInput").addEventListener("input", (event) => {
     state.search = event.target.value;
     state.page = 1;
@@ -746,6 +748,7 @@ protectPage(async (user, admin) => {
   initializeLayout(user, admin);
 
   bindEvents();
+  requestAnimationFrame(() => animateDashboard());
 
   await loadEvents();
 

@@ -3,6 +3,7 @@ import {
   EVENT_CATEGORIES,
   CATEGORY_ICONS,
   formatEventDates,
+  watchEventSchedule,
   getEventStatus,
   registrationClosed,
   eventUrl,
@@ -395,6 +396,8 @@ function renderEvents() {
 // FIREBASE LOADING
 // ==========================================
 
+let stopWatching;
+
 async function loadEvents() {
   if (state.loading) return;
 
@@ -406,6 +409,8 @@ async function loadEvents() {
 
   try {
     state.events = await loadPublishedEvents();
+    stopWatching?.();
+    stopWatching = watchEventSchedule(state.events, renderEvents);
 
     state.visible = PAGE_SIZE;
 

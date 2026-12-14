@@ -1,4 +1,10 @@
 import { auth, db } from "../../js/firebase-config.js";
+import {
+  animateDashboard,
+  animateCounter,
+  animateRows,
+  animateRefresh,
+} from "./dashboard-animation.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
@@ -56,6 +62,7 @@ protectPage(async (user, admin) => {
     ? "Development — fictional candidate records only."
     : "Production — confidential candidate information.";
   initializeEvents();
+  animateDashboard();
 
   await loadCandidates();
 
@@ -143,6 +150,13 @@ async function loadCandidates() {
   loading = true;
 
   $("refreshBtn").disabled = true;
+  animateRefresh($("refreshBtn"), true);
+  $("candidateLoading").classList.remove("hidden");
+  $("candidateRows").replaceChildren();
+  $("candidateCards").replaceChildren();
+  $("emptyState").classList.add("hidden");
+  $("prevBtn").disabled = true;
+  $("nextBtn").disabled = true;
 
   $("pageError").classList.add("hidden");
 
@@ -174,7 +188,8 @@ async function loadCandidates() {
 
     populateFilters();
 
-    resetFilters();
+    currentPage = 1;
+    applyFilters();
   } catch (error) {
     console.error("Candidate loading failed:", error.code);
 
@@ -182,9 +197,10 @@ async function loadCandidates() {
     filteredCandidates = [];
     currentPage = 1;
 
-    renderStatistics();
+    renderStatistics(true);
     populateFilters();
     renderCandidates();
+    $("emptyState").classList.add("hidden");
 
     $("pageError").textContent =
       "Unable to load candidates. Check your connection and administrator permissions.";
@@ -196,6 +212,8 @@ async function loadCandidates() {
     loading = false;
 
     $("refreshBtn").disabled = false;
+    $("candidateLoading").classList.add("hidden");
+    animateRefresh($("refreshBtn"), false);
 
     renderIcons();
   }
@@ -269,16 +287,16 @@ function maskPhone(value) {
 // STATISTICS
 // ==========================================
 
-function renderStatistics() {
-  $("totalCount").textContent = candidates.length;
-
-  $("newCount").textContent = candidates.filter((item) => item.status === "new").length;
-
-  $("verifiedCount").textContent = candidates.filter((item) => item.verified === true).length;
-
-  $("placedCount").textContent = candidates.filter(
-    (item) => item.placementStatus === "placed",
-  ).length;
+function renderStatistics(failed = false) {
+  const counts = {
+    totalCount: candidates.length,
+    newCount: candidates.filter((item) => item.status === "new").length,
+    reviewingCount: candidates.filter((item) => item.status === "reviewing").length,
+    verifiedCount: candidates.filter((item) => item.verified === true).length,
+    placedCount: candidates.filter((item) => item.placementStatus === "placed").length,
+    archivedCount: candidates.filter((item) => item.status === "archived").length,
+  };
+  Object.entries(counts).forEach(([id, value]) => animateCounter(id, failed ? null : value));
 }
 
 // ==========================================
@@ -330,6 +348,7 @@ function populateSelect(id, field) {
 // ==========================================
 
 function resetFilters() {
+  if (loading) return;
   currentPage = 1;
 
   applyFilters();
@@ -454,7 +473,7 @@ function statusBadge(value) {
       "px-2.5 py-1 text-xs font-medium " +
       (colors[value] || "bg-slate-100 text-slate-600"),
 
-    formatLabel(value),
+    value === "reviewing" ? "Under review" : formatLabel(value),
   );
 }
 
@@ -476,9 +495,12 @@ function renderCandidates() {
   const tbody = $("candidateRows");
 
   tbody.replaceChildren();
+  const cards = $("candidateCards");
+  cards.replaceChildren();
 
   visibleCandidates.forEach((candidate) => {
     tbody.append(createCandidateRow(candidate));
+    cards.append(createCandidateCard(candidate));
   });
 
   $("emptyState").classList.toggle("hidden", total > 0);
@@ -494,6 +516,10 @@ function renderCandidates() {
   $("nextBtn").disabled = currentPage >= totalPages;
 
   renderIcons();
+  if (visibleCandidates.length) {
+    animateRows(tbody);
+    animateRows(cards);
+  }
 }
 
 // ==========================================
@@ -590,4 +616,39 @@ function createCandidateRow(candidate) {
     actionCell,
   );
   return row;
+}
+
+function createCandidateCard(candidate) {
+  const card = element(
+    "article",
+    "min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm",
+  );
+  const row = createCandidateRow(candidate);
+  const cells = Array.from(row.children);
+  const header = element("div", "mb-3 flex flex-wrap items-center justify-between gap-2");
+  header.append(cells[0].firstElementChild, statusBadge(candidate.status));
+  card.append(header);
+  const details = element("dl", "grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-sm");
+  const registered = formatRegistrationDate(candidate.createdAt);
+  for (const [label, value] of [
+    ["Education", candidate.education || "—"],
+    ["Experience", candidate.experience || "—"],
+    ["Location", [candidate.city, candidate.state].filter(Boolean).join(", ") || "—"],
+    ["Registered (IST)", `${registered.date} ${registered.time}`],
+  ]) {
+    const group = element("div", "min-w-0 break-words");
+    group.append(
+      element("dt", "text-xs text-slate-500", label),
+      element("dd", "mt-1 font-medium text-slate-700", value),
+    );
+    details.append(group);
+  }
+  card.append(details);
+  const footer = element(
+    "div",
+    "mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3",
+  );
+  footer.append(statusBadge(candidate.placementStatus), cells[6].firstElementChild);
+  card.append(footer);
+  return card;
 }

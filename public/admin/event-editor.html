@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="/css/tailwind.min.css" />
     <script src="/js/vendor/lucide.min.js" defer></script>
 
-    <script type="module" src="/admin/js/event-editor.js"></script>
+    <script src="/js/vendor/gsap.min.js"></script>
+    <script type="module" src="/admin/js/event-editor.js?v=4.5.1"></script>
   </head>
 
   <body class="h-dvh overflow-hidden bg-slate-100 font-sans text-slate-900 antialiased">
@@ -45,8 +46,12 @@
         <main class="mx-auto flex min-h-0 w-full max-w-[1920px] flex-1 flex-col gap-3 p-2.5 sm:p-4">
           <!-- PAGE HEADER -->
 
-          <section class="flex shrink-0 items-center justify-between gap-3">
+          <section
+            data-animate="dashboard"
+            class="flex shrink-0 flex-wrap items-center justify-between gap-3"
+          >
             <div class="min-w-0">
+              <p class="mb-1 text-xs font-medium text-slate-500">Workspace / Events / Editor</p>
               <div class="flex flex-wrap items-center gap-2">
                 <h1 id="editorTitle" class="text-xl font-extrabold tracking-tight sm:text-2xl">
                   Create event
@@ -66,7 +71,7 @@
             </div>
 
             <a
-              href="/events"
+              href="/admin/events.html"
               class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold hover:bg-slate-50"
             >
               <i data-lucide="arrow-left" class="h-4 w-4"></i>
@@ -79,7 +84,8 @@
           <!-- EDITOR CARD -->
 
           <section
-            class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white"
+            data-animate="dashboard"
+            class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           >
             <!-- PROGRESS -->
 
@@ -95,7 +101,9 @@
 
             <!-- EDITOR BODY -->
 
-            <div class="grid min-h-0 flex-1 xl:grid-cols-[minmax(0,1fr)_245px]">
+            <div
+              class="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_245px]"
+            >
               <form id="eventForm" novalidate class="flex min-h-0 min-w-0 flex-col">
                 <!-- SCROLLABLE CONTENT -->
 
@@ -214,7 +222,7 @@
             <span id="saveIndicatorText"> Not saved yet </span>
           </div>
 
-          <span>Event Editor v1.0</span>
+          <span>Event Editor v4.5.1</span>
         </footer>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { openMediaPicker } from "./media-picker.js";
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
+import { animateDashboard } from "./dashboard-animation.js";
 
 import { compressImage, formatBytes } from "./media.js";
 
@@ -162,9 +163,10 @@ function showMessage(text, error = false) {
 
   node.className = `
     max-h-24 shrink-0 overflow-y-auto border-t p-3 text-sm
-    ${error
-      ? "border-red-200 bg-red-50 text-red-700"
-      : "border-emerald-200 bg-emerald-50 text-emerald-700"
+    ${
+      error
+        ? "border-red-200 bg-red-50 text-red-700"
+        : "border-emerald-200 bg-emerald-50 text-emerald-700"
     }
   `;
 
@@ -261,10 +263,32 @@ function generateEventSlug(title) {
   return slug.length >= 3 ? slug : "event";
 }
 
+function editorialSnapshot(event) {
+  const snapshot = {};
+
+  const excludedFields = ["imagePublicId", "imageBytes"];
+
+  Object.keys(initialData).forEach((key) => {
+    if (excludedFields.includes(key)) {
+      return;
+    }
+
+    const value = event[key];
+
+    if (typeof initialData[key] === "boolean") {
+      snapshot[key] = value === true;
+    } else if (typeof initialData[key] === "number") {
+      snapshot[key] = Number(value) || 0;
+    } else {
+      snapshot[key] = String(value || "").trim();
+    }
+  });
+
+  return JSON.stringify(snapshot);
+}
+
 async function saveEventWithSlug(payload) {
-  const reference = eventId
-    ? doc(db, "events", eventId)
-    : doc(collection(db, "events"));
+  const reference = eventId ? doc(db, "events", eventId) : doc(collection(db, "events"));
 
   savedEventSlug = await runTransaction(db, async (transaction) => {
     const existing = await transaction.get(reference);
@@ -277,9 +301,7 @@ async function saveEventWithSlug(payload) {
       throw new Error("Event ID already exists. Please retry.");
     }
 
-    const previousSlug = existing.exists()
-      ? existing.data().slug
-      : undefined;
+    const previousSlug = existing.exists() ? existing.data().slug : undefined;
 
     let slug = "";
 
@@ -290,28 +312,18 @@ async function saveEventWithSlug(payload) {
 
       slug = previousSlug;
 
-      const reservation = await transaction.get(
-        doc(db, "event_slugs", slug),
-      );
+      const reservation = await transaction.get(doc(db, "event_slugs", slug));
 
-      if (
-        !reservation.exists() ||
-        reservation.data().eventId !== reference.id
-      ) {
+      if (!reservation.exists() || reservation.data().eventId !== reference.id) {
         throw new Error("Event slug reservation is invalid.");
       }
     } else {
       const base = generateEventSlug(payload.title);
 
       for (let index = 1; index <= 20; index++) {
-        const candidate =
-          index === 1 ? base : `${base}-${index}`;
+        const candidate = index === 1 ? base : `${base}-${index}`;
 
-        const slugReference = doc(
-          db,
-          "event_slugs",
-          candidate,
-        );
+        const slugReference = doc(db, "event_slugs", candidate);
 
         const reservation = await transaction.get(slugReference);
 
@@ -332,10 +344,29 @@ async function saveEventWithSlug(payload) {
       throw new Error("Unable to reserve a unique event URL.");
     }
 
+    const previousEvent = existing.exists() ? existing.data() : null;
+
     const eventPayload = {
       ...payload,
       slug,
     };
+
+    const contentChanged =
+      !previousEvent || editorialSnapshot(previousEvent) !== editorialSnapshot(eventPayload);
+
+    if (contentChanged) {
+      eventPayload.contentUpdatedAt = serverTimestamp();
+    }
+
+    const firstPublication =
+      eventPayload.status === "published" &&
+      !previousEvent?.publishedAt &&
+      previousEvent?.status !== "published";
+
+    if (firstPublication) {
+      eventPayload.publishedAt = serverTimestamp();
+      eventPayload.contentUpdatedAt = serverTimestamp();
+    }
 
     if (existing.exists()) {
       transaction.update(reference, eventPayload);
@@ -374,6 +405,16 @@ function validDate(value) {
 
 function validTime(value) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+function eventDateTimeIndia(date, time) {
+  if (!validDate(date) || !validTime(time)) {
+    return null;
+  }
+
+  const timestamp = Date.parse(`${date}T${time}:00+05:30`);
+
+  return Number.isFinite(timestamp) ? timestamp : null;
 }
 
 function validHttps(value) {
@@ -473,15 +514,28 @@ function createField(key, label, options = {}) {
   }
 
   input.addEventListener("input", () => {
+    const previousValue = data[key];
+
     data[key] = input.value;
 
     if (key === "title") {
       updateEventUrlPreview();
     }
 
+    if (["sourceUrl", "registrationUrl"].includes(key) && previousValue !== input.value) {
+      data.sourceVerified = false;
+
+      const verification = $("checkbox-sourceVerified");
+
+      if (verification) {
+        verification.checked = false;
+      }
+
+      completedSteps.delete(5);
+    }
+
     markDirty();
   });
-
   wrapper.append(fieldLabel, input);
 
   if (options.help) {
@@ -498,10 +552,10 @@ function createCheckbox(key, label, description = "") {
   );
 
   const checkbox = element("input", "mt-0.5 h-5 w-5 shrink-0 accent-blue-600");
-
   checkbox.type = "checkbox";
+  checkbox.id = `checkbox-${key}`;
+  checkbox.name = key;
   checkbox.checked = data[key] === true;
-
   checkbox.addEventListener("change", () => {
     data[key] = checkbox.checked;
 
@@ -548,20 +602,13 @@ function updateEventUrlPreview() {
 function createEventUrlPreview() {
   const wrapper = element("div", "sm:col-span-2");
 
-  const label = element(
-    "label",
-    "mb-1.5 block text-sm font-semibold",
-    "Permanent event URL",
-  );
+  const label = element("label", "mb-1.5 block text-sm font-semibold", "Permanent event URL");
 
   label.htmlFor = "eventUrlPreview";
 
   const row = element("div", "flex items-center gap-2");
 
-  const input = element(
-    "input",
-    `${inputClass} min-w-0 flex-1 bg-slate-50 text-slate-600`,
-  );
+  const input = element("input", `${inputClass} min-w-0 flex-1 bg-slate-50 text-slate-600`);
 
   input.id = "eventUrlPreview";
   input.type = "text";
@@ -574,10 +621,7 @@ function createEventUrlPreview() {
 
   copy.type = "button";
 
-  copy.append(
-    icon("copy", "h-4 w-4"),
-    element("span", "", "Copy"),
-  );
+  copy.append(icon("copy", "h-4 w-4"), element("span", "", "Copy"));
 
   copy.classList.toggle("hidden", !savedEventSlug);
 
@@ -604,8 +648,7 @@ function createEventUrlPreview() {
 
   wrapper.append(label, row, help);
 
-  input.value = `https://deafjobs.in/events/${savedEventSlug || generateEventSlug(data.title)
-    }`;
+  input.value = `https://deafjobs.in/events/${savedEventSlug || generateEventSlug(data.title)}`;
 
   return wrapper;
 }
@@ -657,6 +700,7 @@ function renderDates() {
 
     createField("endTime", "End time (IST)", {
       type: "time",
+      help: "Optional. Enter a start time first. For overnight events, select the correct end date.",
     }),
 
     createField("registrationDeadline", "Registration deadline", {
@@ -726,7 +770,7 @@ function renderLocation() {
     }),
 
     notice(
-      "Enter verified venue details for in-person events. Leave these fields empty for online-only events. Never publish private meeting passwords or restricted joining links.",
+      "Offline and hybrid events require a verified venue name, street address, city, state and country. PIN code is optional. For online-only events, leave the physical address fields empty. Never publish private meeting passwords or restricted joining links.",
     ),
   );
 }
@@ -806,7 +850,7 @@ function renderDetails() {
     element(
       "h3",
       "mt-4 text-sm font-bold text-slate-900 sm:col-span-2",
-      "Search Engine Optimization (SEO)"
+      "Search Engine Optimization (SEO)",
     ),
 
     createField("seoTitle", "SEO title (optional)", {
@@ -823,9 +867,7 @@ function renderDetails() {
       placeholder: "Automatically generated if empty",
     }),
 
-    notice(
-      "SEO is automatic. Enter custom SEO text only when needed."
-    ),
+    notice("SEO is automatic. Enter custom SEO text only when needed."),
   );
 }
 
@@ -854,8 +896,8 @@ function renderRegistration() {
 
     createCheckbox(
       "sourceVerified",
-      "I have verified the official source",
-      "Confirm that the event information and registration links are accurate.",
+      "I have verified the official event source",
+      "I checked the organizer, event dates, location, fees, accessibility information and registration links against the official announcement.",
     ),
 
     notice(
@@ -1207,48 +1249,38 @@ function renderReview() {
 
   const seoPreview = element(
     "div",
-    "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2"
+    "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2",
   );
 
-  const seoTitle =
-    data.seoTitle.trim() ||
-    `${data.title} | DeafJobs.in`;
+  const seoTitle = data.seoTitle.trim() || `${data.title} | DeafJobs.in`;
 
-  const seoDescription = (
-    data.seoDescription.trim() ||
-    data.description.trim()
-  ).replace(/\s+/g, " ").slice(0, 160);
+  const seoDescription = (data.seoDescription.trim() || data.description.trim())
+    .replace(/\s+/g, " ")
+    .slice(0, 160);
 
   seoPreview.append(
-    element(
-      "p",
-      "mb-3 text-xs font-bold text-slate-500",
-      "GOOGLE SEARCH PREVIEW"
-    ),
+    element("p", "mb-3 text-xs font-bold text-slate-500", "GOOGLE SEARCH PREVIEW"),
 
     element(
       "p",
-      "text-xs text-slate-600",
-      "https://deafjobs.in › event"
+      "break-all text-xs text-slate-600",
+      `https://deafjobs.in/events/${savedEventSlug || generateEventSlug(data.title)}`,
     ),
-
-    element(
-      "h3",
-      "mt-1 break-words text-lg font-medium text-blue-800",
-      seoTitle
-    ),
+    element("h3", "mt-1 break-words text-lg font-medium text-blue-800", seoTitle),
 
     element(
       "p",
       "mt-1 break-words text-sm leading-6 text-slate-600",
-      seoDescription || "Event description not entered."
+      seoDescription || "Event description not entered.",
     ),
 
     element(
       "p",
-      "mt-3 text-xs text-slate-400",
-      "Preview only. Google may display different text."
-    )
+      "mt-3 text-xs text-slate-500",
+      savedEventSlug
+        ? "Permanent URL locked. Changing the event title will not change this URL."
+        : "Suggested URL. The final URL is reserved when you save and may include a number if already taken.",
+    ),
   );
 
   fields.append(
@@ -1280,8 +1312,25 @@ function renderReview() {
     reviewSection(
       "Location & mode",
       [
-        ["Mode", data.mode],
+        [
+          "Mode",
+          {
+            online: "Online",
+            offline: "Offline / In person",
+            hybrid: "Hybrid",
+          }[data.mode] || "Not specified",
+        ],
         ["Location", data.location],
+        ...(data.mode !== "online"
+          ? [
+              ["Venue name", data.venueName],
+              ["Street address", data.streetAddress],
+              ["City", data.venueCity],
+              ["State", data.venueState],
+              ["PIN code", data.venuePostalCode],
+              ["Country", data.venueCountry === "IN" ? "India" : ""],
+            ]
+          : []),
       ],
       2,
     ),
@@ -1334,7 +1383,8 @@ function renderReview() {
 
   const checklist = element(
     "div",
-    `rounded-xl border p-4 sm:col-span-2 ${errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
+    `rounded-xl border p-4 sm:col-span-2 ${
+      errors.length ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"
     }`,
   );
 
@@ -1411,16 +1461,16 @@ function validateStep(index) {
         return "End date cannot be before the start date.";
       }
 
-      if (originalStatus !== "published" && endDate < todayIndia()) {
-        return "A new event cannot end in the past.";
-      }
-
       if (data.startTime && !validTime(data.startTime)) {
         return "Enter a valid start time.";
       }
 
       if (data.endTime && !validTime(data.endTime)) {
         return "Enter a valid end time.";
+      }
+
+      if (data.endTime && !data.startTime) {
+        return "Enter the start time before adding an end time.";
       }
 
       if (
@@ -1430,6 +1480,20 @@ function validateStep(index) {
         data.endTime <= data.startTime
       ) {
         return "End time must be after the start time.";
+      }
+
+      if (originalStatus !== "published") {
+        if (endDate < todayIndia()) {
+          return "A new event cannot end in the past.";
+        }
+
+        if (data.endTime) {
+          const endTimestamp = eventDateTimeIndia(endDate, data.endTime);
+
+          if (endTimestamp !== null && endTimestamp <= Date.now()) {
+            return "This event has already ended.";
+          }
+        }
       }
 
       if (data.registrationDeadline) {
@@ -1445,16 +1509,58 @@ function validateStep(index) {
       return "";
     }
 
-    case 2:
+    case 2: {
       if (!["online", "offline", "hybrid"].includes(data.mode)) {
         return "Select a valid event mode.";
       }
 
-      if (data.mode !== "online" && !data.location.trim()) {
+      const physicalFields = [
+        data.venueName,
+        data.streetAddress,
+        data.venueCity,
+        data.venueState,
+        data.venuePostalCode,
+        data.venueCountry,
+      ];
+
+      if (data.mode === "online") {
+        if (physicalFields.some((value) => value.trim())) {
+          return "Clear the physical venue address for an online-only event.";
+        }
+
+        return "";
+      }
+
+      if (!data.location.trim()) {
         return "Enter the physical event location.";
       }
 
+      if (!data.venueName.trim()) {
+        return "Enter the venue name.";
+      }
+
+      if (!data.streetAddress.trim()) {
+        return "Enter the street address.";
+      }
+
+      if (!data.venueCity.trim()) {
+        return "Enter the venue city.";
+      }
+
+      if (!data.venueState.trim()) {
+        return "Enter the venue state.";
+      }
+
+      if (data.venuePostalCode.trim() && !/^[1-9]\d{5}$/.test(data.venuePostalCode.trim())) {
+        return "Enter a valid six-digit Indian PIN code.";
+      }
+
+      if (data.venueCountry !== "IN") {
+        return "Select India as the venue country.";
+      }
+
       return "";
+    }
 
     case 3:
       return "";
@@ -1518,7 +1624,8 @@ function renderNavigation() {
 
     const segment = element(
       "button",
-      `h-1.5 rounded-full transition ${active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
+      `h-3 rounded-full transition focus-visible:ring-2 focus-visible:ring-blue-500 ${
+        active ? "bg-blue-600" : complete ? "bg-emerald-500" : "bg-slate-200"
       }`,
     );
 
@@ -1526,6 +1633,7 @@ function renderNavigation() {
     segment.disabled = busy || processing || !ready;
 
     segment.setAttribute("aria-label", `Step ${index + 1}: ${step.title}`);
+    if (active) segment.setAttribute("aria-current", "step");
 
     segment.addEventListener("click", () => {
       goToStep(index);
@@ -1535,7 +1643,8 @@ function renderNavigation() {
 
     const button = element(
       "button",
-      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
+      `flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-xs font-semibold transition disabled:opacity-50 ${
+        active ? "bg-blue-100 text-blue-700" : "text-slate-600 hover:bg-slate-100"
       }`,
     );
 
@@ -1548,17 +1657,18 @@ function renderNavigation() {
 
     const symbol = element(
       "div",
-      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${complete
-        ? "bg-emerald-100 text-emerald-600"
-        : active
-          ? "bg-white text-blue-600"
-          : "bg-slate-200 text-slate-500"
+      `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+        complete
+          ? "bg-emerald-100 text-emerald-600"
+          : active
+            ? "bg-white text-blue-600"
+            : "bg-slate-200 text-slate-500"
       }`,
     );
 
     symbol.append(icon(complete ? "check" : step.icon, "h-4 w-4"));
 
-    button.append(symbol, element("span", "flex-1", step.title));
+    button.append(symbol, element("span", "flex-1", `${index + 1}. ${step.title}`));
 
     button.addEventListener("click", () => {
       goToStep(index);
@@ -1608,6 +1718,23 @@ function renderStep(scrollTop = true) {
   updateButtons();
   renderStatus();
   renderIcons();
+
+  const gsap = window.gsap;
+  const fields = $("stepFields");
+  if (gsap && scrollTop && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.killTweensOf(fields);
+    gsap.fromTo(
+      fields,
+      { opacity: 0, y: 8 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.25,
+        ease: "power2.out",
+        clearProps: "opacity,transform",
+      },
+    );
+  }
 }
 
 function goToStep(index) {
@@ -1693,10 +1820,6 @@ function buildPayload(status) {
   if (!eventId) {
     payload.createdAt = serverTimestamp();
     payload.createdBy = currentUser.uid;
-  }
-
-  if (status === "published" && originalStatus !== "published") {
-    payload.publishedAt = serverTimestamp();
   }
 
   return payload;
@@ -1822,9 +1945,7 @@ async function loadEvent() {
   }
   const event = snapshot.data();
 
-  savedEventSlug = validEventSlug(event.slug)
-    ? event.slug
-    : "";
+  savedEventSlug = validEventSlug(event.slug) ? event.slug : "";
 
   Object.keys(initialData).forEach((key) => {
     const value = event[key];
@@ -1911,6 +2032,7 @@ protectPage(async (user, admin) => {
     ready = true;
 
     renderStep();
+    animateDashboard();
   } catch (error) {
     console.error(error);
 

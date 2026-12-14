@@ -1,5 +1,5 @@
 ﻿import { auth, db } from "../../js/firebase-config.js";
-
+import { auditLogoutRequest } from "./security-audit.js";
 import {
   onAuthStateChanged,
   signOut,
@@ -173,9 +173,16 @@ export function protectPage(onReady) {
 // ==========================================
 // LOGOUT
 // ==========================================
-
 export async function logout() {
-  await signOut(auth);
+  const user = auth.currentUser;
 
-  location.replace("index.html");
+  try {
+    if (user) {
+      await auditLogoutRequest(user);
+    }
+  } finally {
+    await signOut(auth);
+
+    location.replace("index.html");
+  }
 }

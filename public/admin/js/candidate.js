@@ -53,6 +53,27 @@ function requireSession() {
 
 let dirty = false;
 
+// Presentation only: no animation may block profile loading.
+function animateProfile() {
+  if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try {
+    window.gsap.fromTo(
+      "[data-profile-animate]",
+      { opacity: 0, y: 12 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.4,
+        stagger: 0.07,
+        ease: "power2.out",
+        clearProps: "opacity,transform",
+      },
+    );
+  } catch {
+    /* Keep the profile usable if animation is unavailable. */
+  }
+}
+
 // ==========================================
 // INITIALIZE
 // ==========================================
@@ -86,6 +107,8 @@ function initializeEvents() {
       $("candidateVerified").checked = true;
     } else if (status !== "archived") {
       $("candidateVerified").checked = false;
+    } else {
+      $("candidateVerified").checked = candidate?.verified === true;
     }
 
     updateDirtyState();
@@ -152,6 +175,7 @@ async function loadCandidate() {
     $("profileLoading").classList.add("hidden");
 
     $("profileContent").classList.remove("hidden");
+    animateProfile();
   } catch {
     showPageError("Unable to load this candidate profile.");
   }
@@ -230,7 +254,7 @@ function renderStatusBadge(id, value) {
     "px-3 py-1.5 text-xs font-semibold " +
     (Object.hasOwn(colors, value) ? colors[value] : "bg-slate-100 text-slate-600");
 
-  badge.textContent = formatLabel(value);
+  badge.textContent = value === "reviewing" ? "Under review" : formatLabel(value);
 }
 function yesNo(value) {
   return value === true ? "Yes" : "No";
@@ -249,7 +273,7 @@ function initials(name) {
 function addField(container, label, value, fullWidth = false) {
   const wrapper = document.createElement("div");
 
-  wrapper.className = fullWidth ? "min-w-0 sm:col-span-2" : "min-w-0";
+  wrapper.className = "min-w-0 rounded-lg bg-slate-50 p-3 " + (fullWidth ? "sm:col-span-2" : "");
 
   const term = document.createElement("dt");
 
@@ -411,6 +435,12 @@ function updateDirtyState() {
   $("notesCount").textContent = `${$("adminNotes").value.length} / 5000`;
 
   $("saveBtn").disabled = saving || !dirty || !candidate || !isSessionActive();
+  $("candidateVerified").disabled = saving || $("candidateStatus").value === "archived";
+  $("dirtyNotice").textContent = saving
+    ? "Saving changes…"
+    : dirty
+      ? "Unsaved changes"
+      : "No unsaved changes";
 }
 
 // ==========================================

@@ -1530,14 +1530,16 @@ async function main() {
   }
 
   // Write the main listing page.
-  await fs.writeFile(CONFIG.TEMPLATE, mainPage.html, "utf8");
-
+  await fs.writeFile(CONFIG.TEMPLATE, mainPage.html.replace(/^[ \t]+$/gm, ""), "utf8");
   console.log("Generated: /jobs");
 
   // Write six category pages.
   for (const [filename, html] of pages) {
-    await fs.writeFile(path.join(CONFIG.OUTPUT_DIR, filename), html, "utf8");
-
+    await fs.writeFile(
+      path.join(CONFIG.OUTPUT_DIR, filename),
+      html.replace(/^[ \t]+$/gm, ""),
+      "utf8",
+    );
     console.log(`Generated: /jobs/${filename.replace(/\.html$/, "")}`);
   }
 

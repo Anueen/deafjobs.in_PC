@@ -1,5 +1,5 @@
 import { auth, db } from "../../js/firebase-config.js";
-
+import { auditAdminSession } from "./security-audit.js";
 import {
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -198,6 +198,8 @@ form.addEventListener("submit", async (event) => {
 
     showStatus("Login successful. Opening dashboard...");
 
+    await auditAdminSession(credential.user);
+
     window.location.replace("/admin/dashboard.html");
   } catch (error) {
     if (auth.currentUser) {
@@ -257,7 +259,7 @@ forgotPassword.addEventListener("click", async () => {
   } catch (error) {
     if (error.code === "auth/user-not-found") {
       showStatus(
-        "If an account exists for this email, " + "password reset instructions will be sent.",
+        "If an account exists for this email, " + "password reset instructions will be sent."
       );
     } else {
       showError(getErrorMessage(error));
