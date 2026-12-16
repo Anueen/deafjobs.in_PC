@@ -67,12 +67,20 @@ function readSchema(html, page) {
 
   const blocks = [...html.matchAll(pattern)];
 
-  assert.equal(blocks.length, 1, `${page.file}: Expected exactly one JSON-LD block.`);
+  const parsedBlocks = blocks.map((block) => ({
+    block,
+    schema: JSON.parse(block[2]),
+  }));
 
-  const block = blocks[0];
+  const identityBlocks = parsedBlocks.filter(
+    ({ schema }) =>
+      Array.isArray(schema?.["@graph"]) &&
+      schema["@graph"].some((node) => node?.["@id"] === `${page.url}#webpage`),
+  );
 
-  const schema = JSON.parse(block[2]);
+  assert.equal(identityBlocks.length, 1, `${page.file}: Expected exactly one site identity graph.`);
 
+  const { block, schema } = identityBlocks[0];
   assert.equal(schema["@context"], "https://schema.org");
 
   assert.ok(Array.isArray(schema["@graph"]), `${page.file}: Missing schema graph.`);
