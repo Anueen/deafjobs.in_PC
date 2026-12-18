@@ -1,6 +1,6 @@
 // ==========================================
 // DEAFJOBS.IN - STATIC ARTICLE GENERATOR
-// VERSION 1.4.0
+// VERSION 1.5.0
 // BUILD TIME ONLY
 // STATIC AEO CONTENT RENDERING
 // ==========================================
@@ -440,7 +440,88 @@ function renderCover(article) {
     />
   `;
 }
+// ==========================================
+// STATIC RELATED ARTICLES
+// ==========================================
 
+function getRelatedArticles(articles, current) {
+  const currentTags = new Set((current.tags || []).map((tag) => tag.trim().toLowerCase()));
+
+  return articles
+    .filter((article) => validArticle(article) && article.slug !== current.slug)
+    .map((article) => {
+      const tags = new Set((article.tags || []).map((tag) => tag.trim().toLowerCase()));
+
+      const categoryMatch = article.category.toLowerCase() === current.category.toLowerCase();
+
+      const sharedTags = [...tags].filter((tag) => currentTags.has(tag)).length;
+
+      return {
+        article,
+        score: (categoryMatch ? 5 : 0) + sharedTags * 2,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.article.date.localeCompare(a.article.date) ||
+        a.article.slug.localeCompare(b.article.slug),
+    )
+    .slice(0, 3)
+    .map(({ article }) => article);
+}
+
+function renderRelatedArticles(html, articles, current) {
+  const related = getRelatedArticles(articles, current);
+
+  const cards = related
+    .map(
+      (article) => `
+        <a
+          href="/blog/${escapeHtml(article.slug)}"
+          class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-blue-600"
+        >
+          <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+            <i
+              data-lucide="book-open"
+              class="h-6 w-6"
+              aria-hidden="true"
+            ></i>
+          </div>
+
+          <span class="text-xs font-bold text-blue-700">
+            ${escapeHtml(article.category)}
+          </span>
+
+          <h3 class="mt-2 text-lg font-extrabold">
+            ${escapeHtml(article.title)}
+          </h3>
+
+          <p class="mt-2 mb-4 text-sm leading-relaxed text-slate-600">
+            ${escapeHtml(article.description)}
+          </p>
+
+          <span class="mt-auto flex items-center gap-2 text-sm font-bold text-blue-700">
+            Read Article
+            <i
+              data-lucide="arrow-right"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></i>
+          </span>
+        </a>
+      `,
+    )
+    .join("\n");
+
+  html = setElementContent(html, "relatedArticles", cards);
+
+  return changeClasses(html, "relatedSection", (classes) => {
+    const visible = classes.filter((name) => name !== "hidden");
+
+    return related.length ? visible : [...visible, "hidden"];
+  });
+}
 // ==========================================
 // ARTICLE TAGS
 // ==========================================
@@ -698,8 +779,10 @@ function cleanupStaleArticles(publishedSlugs) {
 // ARTICLE STRUCTURED DATA INTEGRATION
 // ==========================================
 
-function renderArticle(template, article) {
+function renderArticle(template, article, articles = []) {
   let html = renderArticleWithoutSchema(template, article);
+
+  html = renderRelatedArticles(html, articles, article);
 
   const schema = createArticleSchema(article);
 
@@ -727,7 +810,7 @@ function renderArticle(template, article) {
 }
 
 async function generateBlog(suppliedArticles) {
-  console.log("\nDEAFJOBS STATIC ARTICLE GENERATOR v1.4.0");
+  console.log("\nDEAFJOBS STATIC ARTICLE GENERATOR v1.5.0");
 
   console.log("Loading article template...");
 
@@ -764,8 +847,7 @@ async function generateBlog(suppliedArticles) {
 
     seen.add(article.slug);
 
-    const html = renderArticle(template, article);
-
+    const html = renderArticle(template, article, articles);
     validateGeneratedHtml(html, article);
 
     const filename = `${article.slug}.html`;

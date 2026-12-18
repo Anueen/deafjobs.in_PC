@@ -572,15 +572,35 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderRelated(articles, current) {
-    const related = articles
-      .filter((article) => article.slug !== current.slug)
-      .sort((a, b) => {
-        const aMatch = Number(a.category === current.category);
-        const bMatch = Number(b.category === current.category);
+    const normalize = (value) =>
+      String(value ?? "")
+        .trim()
+        .toLowerCase();
 
-        return bMatch - aMatch || new Date(b.date) - new Date(a.date);
+    const currentTags = new Set((current.tags || []).map(normalize).filter(Boolean));
+
+    const related = articles
+      .filter((article) => isPublicArticle(article) && article.slug !== current.slug)
+      .map((article) => {
+        const tags = new Set((article.tags || []).map(normalize).filter(Boolean));
+
+        const categoryMatch = normalize(article.category) === normalize(current.category);
+
+        const sharedTags = [...tags].filter((tag) => currentTags.has(tag)).length;
+
+        return {
+          article,
+          score: (categoryMatch ? 5 : 0) + sharedTags * 2,
+        };
       })
-      .slice(0, 3);
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          b.article.date.localeCompare(a.article.date) ||
+          a.article.slug.localeCompare(b.article.slug),
+      )
+      .slice(0, 3)
+      .map(({ article }) => article);
 
     elements.related.replaceChildren();
 

@@ -20,7 +20,6 @@ const PAGES = [
   "/about",
   "/blog",
   "/contact",
-  "/register",
   "/privacy",
   "/terms",
 ];
