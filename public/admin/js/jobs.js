@@ -719,7 +719,7 @@ async function executeAction() {
 
   const previousJob = state.jobs.find((job) => job.id === id);
 
-  const requiresSeo = !previousJob || previousJob.status === "published";
+  const requiresSeo = !previousJob || previousJob.status === "published" || action === "published";
   try {
     const reference = doc(db, "jobs", id);
 

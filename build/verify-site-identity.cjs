@@ -1,6 +1,6 @@
 // ======================================================
 // DEAFJOBS.IN - SHARED SITE IDENTITY VERIFICATION
-// VERSION: 1.0.0
+// VERSION: 1.0.1
 //
 // Read-only verification of generated public pages.
 // ======================================================
@@ -65,9 +65,39 @@ function verifyPage(file) {
     ),
   ];
 
-  assert.equal(blocks.length, 1, "Expected exactly one JSON-LD block.");
+  assert.ok(blocks.length > 0, "Missing JSON-LD structured data.");
 
-  const schema = JSON.parse(blocks[0][1]);
+  // Parse all structured data blocks.
+  const schemas = blocks.map((block) => JSON.parse(block[1]));
+
+  // Identify the shared site identity graph.
+  const identitySchemas = schemas.filter(
+    (schema) =>
+      Array.isArray(schema?.["@graph"]) &&
+      schema["@graph"].some((node) => node?.["@id"] === CONFIG.ORGANIZATION_ID),
+  );
+
+  assert.equal(identitySchemas.length, 1, "Expected exactly one site identity graph.");
+
+  const schema = identitySchemas[0];
+
+  // Collect entities across all structured data blocks.
+  const allNodes = schemas.flatMap((item) =>
+    Array.isArray(item["@graph"]) ? item["@graph"] : [item],
+  );
+
+  // Prevent duplicate top-level entity definitions.
+  const allIds = allNodes
+    .map((node) => node["@id"])
+    .filter((id) => typeof id === "string" && id.length > 0);
+
+  assert.equal(new Set(allIds).size, allIds.length, "Duplicate entity IDs across JSON-LD blocks.");
+
+  // Prevent JobPosting on listing, homepage and blog pages.
+  assert.ok(
+    !allNodes.some((node) => [node["@type"]].flat().includes("JobPosting")),
+    "Unexpected JobPosting entity.",
+  );
 
   assert.equal(schema["@context"], "https://schema.org");
 
@@ -127,7 +157,7 @@ function verifyPage(file) {
 
 console.log("========================================");
 console.log("DEAFJOBS SITE IDENTITY VERIFICATION");
-console.log("Version: 1.0.0");
+console.log("Version: 1.0.1");
 console.log("Mode: READ ONLY");
 console.log(`Pages discovered: ${pages.length}`);
 console.log("========================================");

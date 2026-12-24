@@ -35,10 +35,6 @@
     ],
     "rewrites": [
       {
-        "source": "/jobs/**",
-        "destination": "/job.html"
-      },
-      {
         "source": "/events/**",
         "destination": "/event.html"
       },
