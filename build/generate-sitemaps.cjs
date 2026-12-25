@@ -18,6 +18,7 @@ const PAGES = [
   "/jobs/part-time",
   "/events",
   "/about",
+  "/employers",
   "/blog",
   "/contact",
   "/privacy",

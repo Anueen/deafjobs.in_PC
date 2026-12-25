@@ -1,7 +1,7 @@
 // ==================================================
 // DEAFJOBS.IN — CONTACT PAGE
 // File: js/contact.js
-// Version: 2.0.3
+// Version: 2.0.4
 // Stage: 8A.9.12 - Production Frontend
 // Environment: Production
 //
@@ -25,7 +25,7 @@
   // ==================================================
 
   const CONFIG = Object.freeze({
-    version: "2.0.3",
+    version: "2.0.4",
 
     environment: "production",
 
@@ -289,7 +289,36 @@
 
       return selected ? selected.value : "";
     }
+    // EMPLOYER ENQUIRY EXPERIENCE
 
+    function updateRoleExperience() {
+      const isEmployer = getSelectedRole() === "Employer";
+
+      elements.message.placeholder = isEmployer
+        ? [
+            "Company name:",
+            "Job role:",
+            "Job location:",
+            "Number of vacancies:",
+            "Hiring requirements:",
+          ].join("\n")
+        : "Tell us how we can help you...";
+    }
+
+    function initializeEmployerEnquiry() {
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("role") === "employer") {
+        const employerInput = roleInputs.find((input) => input.value === "Employer");
+
+        if (employerInput) {
+          employerInput.checked = true;
+          elements.subject.value = "Employer Hiring Enquiry";
+        }
+      }
+
+      updateRoleExperience();
+    }
     // ==================================================
     // 11. CHARACTER COUNTER
     // ==================================================
@@ -951,7 +980,17 @@
       if (!validationFields.includes(field)) {
         return;
       }
+      if (roleInputs.includes(field)) {
+        if (getSelectedRole() === "Employer") {
+          elements.subject.value = "Employer Hiring Enquiry";
+        } else if (
+          ["Employer Hiring Enquiry", "Share a Job Vacancy"].includes(elements.subject.value)
+        ) {
+          elements.subject.value = "";
+        }
 
+        updateRoleExperience();
+      }
       // Previous validation results are no longer current.
 
       clearStatus();
@@ -1043,7 +1082,7 @@
           clearStatus();
 
           clearAllFieldErrors();
-
+          updateRoleExperience();
           updateMessageCounter();
         });
       },
@@ -1085,7 +1124,7 @@
     clearAllFieldErrors();
 
     updateMessageCounter();
-
+    initializeEmployerEnquiry();
     // Enable only after successful initialization.
 
     elements.fields.disabled = !canSubmit;

@@ -32,10 +32,34 @@
     </a>
 
     <!-- HEADER -->
+    <!-- HEADER -->
     <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-        <!-- Logo -->
-        <a href="/" class="flex items-center gap-3">
+      <!-- TOP INFORMATION BAR -->
+      <div class="hidden border-b border-slate-100 bg-slate-50 lg:block">
+        <div
+          class="mx-auto flex max-w-7xl items-center justify-between px-8 py-2 text-xs font-medium text-slate-600"
+        >
+          <span class="flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="h-4 w-4 text-blue-600" aria-hidden="true"></i>
+            Equal Opportunity. Better Tomorrow.
+          </span>
+
+          <a
+            href="mailto:hire@deafjobs.in"
+            class="flex items-center gap-2 transition hover:text-emerald-700"
+          >
+            <i data-lucide="mail" class="h-4 w-4" aria-hidden="true"></i>
+            Employer Enquiries: hire@deafjobs.in
+          </a>
+        </div>
+      </div>
+
+      <!-- MAIN HEADER -->
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8"
+      >
+        <!-- LOGO -->
+        <a href="/" class="flex shrink-0 items-center gap-3">
           <img
             src="/img/logo.webp"
             alt=""
@@ -44,90 +68,204 @@
             class="h-12 w-12 rounded-xl object-contain"
           />
 
-          <div>
-            <span class="block text-2xl font-extrabold tracking-tight">
-              DeafJobs<span class="text-blue-600">.in</span>
-            </span>
-
-            <span class="hidden text-xs font-medium text-slate-600 sm:block">
-              Equal Opportunity. Better Tomorrow.
-            </span>
-          </div>
+          <span class="text-2xl font-extrabold tracking-tight text-slate-900">
+            DeafJobs<span class="text-blue-600">.in</span>
+          </span>
         </a>
 
-        <!-- Desktop Navigation -->
+        <!-- DESKTOP NAVIGATION -->
         <nav aria-label="Main navigation" class="hidden items-center gap-6 xl:flex">
-          <a href="/" class="font-medium text-slate-600 transition hover:text-blue-700"> Home </a>
+          <a href="/" aria-current="page" class="font-semibold text-blue-700"> Home </a>
 
           <a href="/jobs" class="font-medium text-slate-600 transition hover:text-blue-700">
             Jobs
           </a>
-          <a href="/events" class="text-sm font-semibold text-slate-600 hover:text-blue-700">
+
+          <a href="/events" class="font-medium text-slate-600 transition hover:text-blue-700">
             Events
           </a>
 
           <a
             href="/learn-english"
-            class="group inline-flex items-center gap-2 font-semibold text-blue-700 transition hover:text-blue-900"
+            class="inline-flex items-center gap-2 font-semibold text-indigo-700 transition hover:text-indigo-900"
           >
             <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
             Learn English
           </a>
-          <a href="/about" class="font-medium text-slate-600 transition hover:text-blue-700">
-            About
-          </a>
-          <a href="/blog" class="font-medium text-slate-600 hover:text-blue-700"> Blog </a>
-          <a href="/contact" class="font-medium text-slate-600 transition hover:text-blue-700">
-            Contact
+
+          <!-- MORE DROPDOWN -->
+          <details id="desktopMoreMenu" class="group relative">
+            <summary
+              class="flex cursor-pointer list-none items-center gap-1.5 font-medium text-slate-600 transition hover:text-blue-700 [&::-webkit-details-marker]:hidden"
+            >
+              More
+
+              <i
+                data-lucide="chevron-down"
+                class="h-4 w-4 transition group-open:rotate-180"
+                aria-hidden="true"
+              ></i>
+            </summary>
+
+            <div
+              class="absolute right-0 top-full mt-4 w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+            >
+              <a
+                href="/about"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <i data-lucide="info" class="h-4 w-4" aria-hidden="true"></i>
+                About Us
+              </a>
+
+              <a
+                href="/blog"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <i data-lucide="newspaper" class="h-4 w-4" aria-hidden="true"></i>
+                Blog
+              </a>
+
+              <a
+                href="/contact"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <i data-lucide="mail" class="h-4 w-4" aria-hidden="true"></i>
+                Contact
+              </a>
+            </div>
+          </details>
+        </nav>
+
+        <!-- DESKTOP ACTION BUTTONS -->
+        <div class="hidden shrink-0 items-center gap-3 xl:flex">
+          <a
+            href="/employers"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-100"
+          >
+            <i data-lucide="building-2" class="h-5 w-5" aria-hidden="true"></i>
+            Hire Talent
           </a>
 
           <a
             href="/register"
-            class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 motion-safe:hover:-translate-y-0.5"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
           >
             <i data-lucide="user-round-plus" class="h-5 w-5" aria-hidden="true"></i>
             Register
           </a>
-        </nav>
+        </div>
 
-        <!-- Mobile Menu Button -->
+        <!-- MOBILE MENU BUTTON -->
         <button
           id="menuButton"
           type="button"
           aria-label="Open navigation"
           aria-expanded="false"
           aria-controls="mobileMenu"
-          class="rounded-xl border border-slate-200 p-3 xl:hidden"
+          class="rounded-xl border border-slate-200 p-3 text-slate-700 transition hover:bg-slate-100 xl:hidden"
         >
           <i data-lucide="menu" class="h-6 w-6" aria-hidden="true"></i>
         </button>
       </div>
 
-      <!-- Mobile Navigation -->
+      <!-- MOBILE QUICK ACTIONS -->
+      <div class="grid grid-cols-2 gap-3 border-t border-slate-100 px-4 py-3 sm:px-6 xl:hidden">
+        <a
+          href="/employers"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
+        >
+          <i data-lucide="building-2" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+          Hire Talent
+        </a>
+
+        <a
+          href="/register"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          <i data-lucide="user-round-plus" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
+          Register
+        </a>
+      </div>
+
+      <!-- MOBILE NAVIGATION -->
       <nav
         id="mobileMenu"
         aria-label="Mobile navigation"
-        class="hidden border-t border-slate-200 bg-white px-5 py-5 xl:hidden"
+        class="hidden max-h-[65dvh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 xl:hidden"
       >
         <div class="flex flex-col gap-2">
-          <a href="/" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Home </a>
-
-          <a href="/jobs" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
-
-          <a href="/events" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
-          <a href="/learn-english" class="rounded-xl px-4 py-3 hover:bg-slate-100">
-            Learn English
+          <a
+            href="/"
+            aria-current="page"
+            class="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
+          >
+            <i data-lucide="house" class="h-5 w-5" aria-hidden="true"></i>
+            Home
           </a>
-          <a href="/about" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
-          <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
-          <a href="/contact" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
 
           <a
-            href="/register"
-            class="mt-2 rounded-xl bg-blue-600 px-5 py-4 text-center font-semibold text-white"
+            href="/jobs"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
           >
-            Register Now
+            <i data-lucide="briefcase-business" class="h-5 w-5" aria-hidden="true"></i>
+            Explore Jobs
           </a>
+
+          <a
+            href="/events"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <i data-lucide="calendar-days" class="h-5 w-5" aria-hidden="true"></i>
+            Events
+          </a>
+
+          <a
+            href="/learn-english"
+            class="flex items-center gap-3 rounded-xl bg-indigo-50 px-4 py-3 font-semibold text-indigo-700"
+          >
+            <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
+            Learn English
+          </a>
+
+          <div class="my-1 border-t border-slate-100"></div>
+
+          <a
+            href="/about"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <i data-lucide="info" class="h-5 w-5" aria-hidden="true"></i>
+            About Us
+          </a>
+
+          <a
+            href="/blog"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <i data-lucide="newspaper" class="h-5 w-5" aria-hidden="true"></i>
+            Blog
+          </a>
+
+          <a
+            href="/contact"
+            class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-slate-100"
+          >
+            <i data-lucide="mail" class="h-5 w-5" aria-hidden="true"></i>
+            Contact
+          </a>
+
+          <!-- EMPLOYER CONTACT -->
+          <div class="mt-2 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+            <p class="text-sm font-bold text-emerald-900">Looking to hire Deaf talent?</p>
+
+            <a
+              href="mailto:hire@deafjobs.in"
+              class="mt-2 flex items-center gap-2 break-all text-sm font-medium text-emerald-700"
+            >
+              <i data-lucide="mail" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+              hire@deafjobs.in
+            </a>
+          </div>
         </div>
       </nav>
     </header>
