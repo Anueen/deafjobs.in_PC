@@ -24,9 +24,15 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================================
 
 function initializeIcons() {
-  window.lucide?.createIcons();
-}
+  if (typeof window.lucide?.createIcons !== "function") {
+    return;
+  }
 
+  window.lucide.createIcons();
+}
+window.addEventListener("load", initializeIcons, {
+  once: true,
+});
 // ==========================================
 // COPYRIGHT YEAR
 // ==========================================
