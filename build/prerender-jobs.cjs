@@ -257,6 +257,11 @@ function prepareHtml(html, slug) {
     "$1$2$3",
   );
 
+  // Standardize shared JavaScript cache version
+  html = html.replace(
+    /(<script\b[^>]*\bsrc=")\/?js\/script\.js(?:\?v=[^"]+)?(")/gi,
+    "$1/js/script.js?v=2.1.0$2",
+  );
   html = html.replace(/<a\b[^>]*>\s*Open interactive job page\s*<\/a>/gi, "");
 
   // ==========================================

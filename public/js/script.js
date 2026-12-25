@@ -2,7 +2,7 @@
 
 // ==========================================
 // DEAFJOBS.IN - SHARED WEBSITE JAVASCRIPT
-// Version: 2.0.0
+// Version: 2.1.0
 // ==========================================
 
 // ==========================================
@@ -17,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initializeMobileMenu();
 
   initializeBackToTop();
+  initializeAnalyticsConsent();
 });
 
 // ==========================================
@@ -147,3 +148,20 @@ function getScrollBehavior() {
 window.submitCandidate = async function () {
   throw new Error("Online registration is temporarily unavailable. " + "Please check back later.");
 };
+// ==========================================
+// ANALYTICS CONSENT
+// ==========================================
+
+function initializeAnalyticsConsent() {
+  if (/^\/admin(?:\/|$|\.html$)/i.test(window.location.pathname)) {
+    return;
+  }
+
+  import("/js/analytics-consent.js")
+    .then(({ initializeConsent }) => {
+      initializeConsent();
+    })
+    .catch((error) => {
+      console.warn("Analytics consent unavailable:", error);
+    });
+}

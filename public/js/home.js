@@ -175,3 +175,14 @@ if (backToTop) {
     });
   });
 }
+// ==========================================
+// ANALYTICS CONSENT
+// ==========================================
+
+import("/js/analytics-consent.js")
+  .then(({ initializeConsent }) => {
+    initializeConsent();
+  })
+  .catch((error) => {
+    console.warn("Analytics consent unavailable:", error);
+  });
