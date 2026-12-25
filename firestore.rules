@@ -24,10 +24,33 @@
             "ePGaYzl1hTNrcxtbNthjY4JXyl2",
             "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
             "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
-            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2",
+            "jx97pEgvk1NFhMKJaQjwR4Wl32E2",
+            "i7deet6B1xaoS1nhrCCaBmuiKbJ3"
           ];
       }
+      // ==========================================
+      // ENGLISH ACADEMY - DEVELOPMENT BACKEND
+      // ==========================================
 
+      function isAcademyDevBackend() {
+        return request.auth != null
+          && request.auth.uid == "jx97pEgvk1NFhMKJaQjwR4Wl32E2"
+          && request.auth.token.email == "academy-dev@deafjobs.in"
+          && request.auth.token.firebase.sign_in_provider == "password"
+          && !exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          );
+      }
+      function isAcademyProdBackend() {
+        return request.auth != null
+          && request.auth.uid == "i7deet6B1xaoS1nhrCCaBmuiKbJ3"
+          && request.auth.token.email == "academy-prod@deafjobs.in"
+          && request.auth.token.firebase.sign_in_provider == "password"
+          && !exists(
+            /databases/$(database)/documents/admins/$(request.auth.uid)
+          );
+      }
       function isAdmin() {
 
         return request.auth != null
@@ -1280,7 +1303,9 @@
             "ePGaYzl1hTNrcxtbNthjY4JXyl2",
             "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
             "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
-            "4KuGpJ0NJic82a3pwxQJkzbM9al2"
+            "4KuGpJ0NJic82a3pwxQJkzbM9al2",
+            "jx97pEgvk1NFhMKJaQjwR4Wl32E2",
+            "i7deet6B1xaoS1nhrCCaBmuiKbJ3"
           ])
 
           && exists(
@@ -2208,9 +2233,254 @@ function isContactBackend() {
 
         allow create, update, delete: if false;
       }
+
+      // ======================================
+      // ENGLISH ACADEMY SECURITY
+      // VERSION 3.4.0 - PROPOSED DEMO ACCESS
+      // RESTRICTED DEMO ACCESS
+      // ======================================
+
+      // ==========================================
+      // ACADEMY DEMO REQUEST VALIDATION
+      // SCHEMA VERSION 1
+      // ==========================================
+
+      function validAcademyId(id) {
+        return id is string
+          && id.matches(
+            '^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$'
+          );
+      }
+
+      function validAcademyEnglishLevel(level) {
+        return level in [
+          "Complete Beginner",
+          "Basic",
+          "Intermediate",
+          "Advanced",
+          "Not Sure"
+        ];
+      }
+
+      function validAcademyClassTiming(timing) {
+        return timing in [
+          "Morning",
+          "Afternoon",
+          "Evening",
+          "Weekend",
+          "Flexible"
+        ];
+      }
+
+      function validAcademyEmail(email) {
+        return email is string
+          && email.size() <= 150
+          && (
+            email == ""
+            || email.matches(
+              '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$'
+            )
+          );
+      }
+
+      function validAcademyWhatsapp(phone) {
+        return phone is string
+          && phone.matches(
+            '^\\+91[6-9][0-9]{9}$'
+          );
+      }
+
+      function validAcademyDemoRequest(demoId, environment, testOnly) {
+
+        let d = request.resource.data;
+
+        let fields = [
+          "demoId",
+          "fullName",
+          "email",
+          "whatsapp",
+          "englishLevel",
+          "classTiming",
+          "learningGoal",
+          "consent",
+          "consentVersion",
+          "consentAt",
+          "status",
+          "adminNotes",
+          "scheduledAt",
+          "meetingProvider",
+          "meetingUrl",
+          "assignedTeacherId",
+          "contactedAt",
+          "completedAt",
+          "cancelledAt",
+          "convertedAt",
+          "applicationId",
+          "source",
+          "environment",
+          "testOnly",
+          "schemaVersion",
+          "createdAt",
+          "updatedAt",
+          "createdBy",
+          "updatedBy"
+        ];
+
+        return d.keys().hasAll(fields)
+          && d.keys().hasOnly(fields)
+
+          // Document identity
+
+          && validAcademyId(demoId)
+          && d.demoId == demoId
+
+          // Personal information
+
+          && d.fullName is string
+          && d.fullName.size() >= 2
+          && d.fullName.size() <= 100
+          && d.fullName.matches('.*[^\\s].*')
+
+          && validAcademyEmail(d.email)
+          && validAcademyWhatsapp(d.whatsapp)
+
+          // Learning preferences
+
+          && validAcademyEnglishLevel(d.englishLevel)
+          && validAcademyClassTiming(d.classTiming)
+
+          && d.learningGoal is string
+          && d.learningGoal.size() <= 500
+
+          // Consent
+
+          && d.consent == true
+          && d.consentVersion == "1.0"
+          && d.consentAt == request.time
+
+          // Initial management status
+
+          && d.status == "pending"
+          && d.adminNotes == ""
+
+          // Scheduling
+
+          && d.scheduledAt == null
+          && d.meetingProvider == null
+          && d.meetingUrl == null
+          && d.assignedTeacherId == null
+
+          // Request lifecycle
+
+          && d.contactedAt == null
+          && d.completedAt == null
+          && d.cancelledAt == null
+
+          // Admission conversion
+
+          && d.convertedAt == null
+          && d.applicationId == null
+
+          // Environment protection
+
+          && d.source == "website_english_demo"
+          && d.environment == environment
+          && d.testOnly is bool
+          && d.testOnly == testOnly
+          && d.schemaVersion is int
+          && d.schemaVersion == 1
+
+          // Trusted timestamps and ownership
+
+          && d.createdAt == request.time
+          && d.updatedAt == request.time
+          && d.createdBy == request.auth.uid
+          && d.updatedBy == request.auth.uid;
+      }
+
+      // ======================================
+      // DEVELOPMENT ADMISSIONS
+      // ======================================
+
+      match /englishAdmissions_test/{applicationId} {
+        allow read, write: if false;
+      }
+
+      // ======================================
+      // PRODUCTION ADMISSIONS
+      // ======================================
+
+      match /englishAdmissions/{applicationId} {
+        allow read, write: if false;
+      }
+
+      // ======================================
+      // DEVELOPMENT DEMO REQUESTS
+      // ======================================
+      match /englishDemoRequests_test/{demoId} {
+
+        allow get, list: if false;
+
+        allow create: if isAcademyDevBackend()
+          && validAcademyDemoRequest(demoId, "development", true);
+
+        allow update, delete: if false;
+      }
+
+      // ======================================
+      // PRODUCTION DEMO REQUESTS
+      // ======================================
+
+      match /englishDemoRequests/{demoId} {
+        allow get, list: if isAdmin();
+        allow create: if isAcademyProdBackend()
+          && validAcademyDemoRequest(demoId, "production", false);
+        allow update, delete: if false;
+      }
+
+      // ======================================
+      // DEVELOPMENT STUDENTS
+      // ======================================
+
+      match /englishStudents_test/{studentId} {
+        allow read, write: if false;
+      }
+
+      // ======================================
+      // PRODUCTION STUDENTS
+      // ======================================
+
+      match /englishStudents/{studentId} {
+        allow read, write: if false;
+      }
+
+      // ======================================
+      // DEVELOPMENT BATCHES
+      // ======================================
+
+      match /englishBatches_test/{batchId} {
+        allow read, write: if false;
+      }
+
+      // ======================================
+      // PRODUCTION BATCHES
+      // ======================================
+
+      match /englishBatches/{batchId} {
+        allow read, write: if false;
+      }
+      match /englishAdmissionIndex_test/{indexId} {
+        allow read, write: if false;
+      }
+
+      match /englishAdmissionIndex/{indexId} {
+        allow read, write: if false;
+      }
       // ======================================
       // DEFAULT DENY
       // ======================================
+
+
 
       match /{document=**} {
 

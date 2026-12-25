@@ -21,6 +21,29 @@ const navigation = [
   { label: "Candidates", icon: "users", href: "candidates.html" },
   { label: "Contact Inbox", icon: "mail", href: "contact-messages.html" },
   {
+    label: "English Academy",
+    icon: "graduation-cap",
+    id: "english-academy",
+    children: [
+      {
+        label: "Academy Overview",
+        href: "academy.html",
+      },
+      {
+        label: "Demo Requests",
+        href: "academy-demos.html",
+      },
+      {
+        label: "Admission Applications",
+        href: "academy-admissions.html",
+      },
+      {
+        label: "Approved Students",
+        href: "academy-students.html",
+      },
+    ],
+  },
+  {
     label: "Content",
     icon: "newspaper",
     id: "content",
@@ -48,6 +71,10 @@ function getActivePage(pathname, search) {
     candidate: "candidates.html",
     "article-editor": "articles.html",
     "event-editor": "events.html",
+
+    // ENGLISH ACADEMY
+    "academy-admission": "academy-admissions.html",
+    "academy-student": "academy-students.html",
   };
   if (Object.hasOwn(parents, page)) return parents[page];
   if (page === "jobs" || page === "job-editor") {
@@ -271,6 +298,19 @@ export function initializeLayout(user, admin) {
     "event-editor": ["Events", "Event Editor"],
     media: ["Content", "Media Library"],
     seo: ["Content", "SEO & Indexing"],
+    // ENGLISH ACADEMY
+
+    academy: ["English Academy", "Overview"],
+
+    "academy-demos": ["English Academy", "Demo Requests"],
+
+    "academy-admissions": ["English Academy", "Admission Applications"],
+
+    "academy-admission": ["English Academy", "Application Details"],
+
+    "academy-students": ["English Academy", "Approved Students"],
+
+    "academy-student": ["English Academy", "Student Details"],
   };
   const [section, defaultTitle] = Object.hasOwn(pageTitles, pageKey)
     ? pageTitles[pageKey]

@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Approved Students | DeafJobs Admin</title>
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" href="/img/logo.png" />
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
+
+    <script src="/js/vendor/lucide.min.js" defer></script>
+    <script type="module" src="/admin/js/academy-students.js"></script>
+  </head>
+
+  <body class="bg-slate-50 font-sans text-slate-900 antialiased">
+    <!-- AUTH LOADING -->
+    <div
+      id="authLoading"
+      role="status"
+      class="flex min-h-dvh flex-col items-center justify-center gap-4"
+    >
+      <i data-lucide="loader-circle" class="h-8 w-8 animate-spin text-blue-600"></i>
+
+      <p class="text-sm font-medium text-slate-500">Checking administrator access...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+    <div id="adminApp" class="hidden min-h-dvh">
+      <!-- MOBILE OVERLAY -->
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 lg:hidden"></div>
+
+      <!-- SHARED SIDEBAR -->
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full bg-slate-950 transition-transform duration-300 lg:translate-x-0"
+      ></aside>
+
+      <!-- MAIN WORKSPACE -->
+      <div class="min-w-0 lg:ml-64">
+        <header id="topbar" class="sticky top-0 z-30 border-b border-slate-200 bg-white"></header>
+
+        <main class="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6">
+          <!-- PAGE HEADER -->
+          <section class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-600">
+                <i data-lucide="graduation-cap" class="h-4 w-4"></i>
+                English Academy
+              </div>
+
+              <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Approved Students</h1>
+
+              <p class="mt-2 text-sm text-slate-500">
+                Manage approved admissions, enrolment and Academy access.
+              </p>
+            </div>
+
+            <a
+              href="https://academy.deafjobs.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            >
+              <i data-lucide="external-link" class="h-4 w-4"></i>
+              Academy Portal
+            </a>
+          </section>
+
+          <!-- STUDENT STATISTICS -->
+          <section
+            aria-label="Student statistics"
+            class="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5"
+          >
+            <!-- APPROVED STUDENTS -->
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-blue-50 p-3 text-blue-600">
+                <i data-lucide="users" class="h-5 w-5"></i>
+              </div>
+
+              <p id="totalApprovedStudents" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Approved Students</p>
+
+              <p class="mt-2 text-xs text-slate-400">Approved and enrolled applicants</p>
+            </article>
+
+            <!-- AWAITING ENROLMENT -->
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-amber-50 p-3 text-amber-600">
+                <i data-lucide="clock" class="h-5 w-5"></i>
+              </div>
+
+              <p id="awaitingEnrolment" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Awaiting Enrolment</p>
+
+              <p class="mt-2 text-xs text-slate-400">Admission approved</p>
+            </article>
+
+            <!-- ENROLLED STUDENTS -->
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+              </div>
+
+              <p id="enrolledStudents" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Enrolled Students</p>
+
+              <p class="mt-2 text-xs text-slate-400">Completed enrolment</p>
+            </article>
+
+            <!-- ACTIVE ACCOUNTS -->
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-purple-50 p-3 text-purple-600">
+                <i data-lucide="shield-check" class="h-5 w-5"></i>
+              </div>
+
+              <p id="activeStudentAccounts" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Active Portal Accounts</p>
+
+              <p class="mt-2 text-xs text-slate-400">Authorized Academy access</p>
+            </article>
+          </section>
+
+          <!-- STUDENT DIRECTORY -->
+          <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <!-- DIRECTORY HEADER -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-5"
+            >
+              <div>
+                <h2 class="font-bold">Student Directory</h2>
+
+                <p class="mt-1 text-xs text-slate-500">View approved and enrolled students.</p>
+              </div>
+
+              <button
+                id="refreshStudents"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                Refresh
+              </button>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="border-b border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+              <fieldset
+                id="studentFilters"
+                disabled
+                class="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]"
+              >
+                <!-- SEARCH -->
+                <div class="min-w-0">
+                  <label
+                    for="studentSearch"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Search student
+                  </label>
+
+                  <div class="relative">
+                    <i
+                      data-lucide="search"
+                      class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    ></i>
+
+                    <input
+                      id="studentSearch"
+                      type="search"
+                      placeholder="Name, ID or email"
+                      class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                    />
+                  </div>
+                </div>
+
+                <!-- COURSE FILTER -->
+                <div class="min-w-0">
+                  <label
+                    for="studentCourseFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Course
+                  </label>
+
+                  <select
+                    id="studentCourseFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All courses</option>
+                    <option value="Level 1 - Basic Grammar">Level 1 - Basic Grammar</option>
+                    <option value="Level 2 - Intermediate Grammar">
+                      Level 2 - Intermediate Grammar
+                    </option>
+                    <option value="Level 3 - Advanced Grammar">Level 3 - Advanced Grammar</option>
+                    <option value="Level 4 - Professional English">
+                      Level 4 - Professional English
+                    </option>
+                    <option value="unassigned">Not assigned</option>
+                  </select>
+                </div>
+
+                <!-- ENROLMENT FILTER -->
+                <div class="min-w-0">
+                  <label
+                    for="enrolmentFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Enrolment
+                  </label>
+
+                  <select
+                    id="enrolmentFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="approved">Awaiting Enrolment</option>
+                    <option value="enrolled">Enrolled</option>
+                  </select>
+                </div>
+
+                <!-- ACCOUNT FILTER -->
+                <div class="min-w-0">
+                  <label
+                    for="accountStatusFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Portal Account
+                  </label>
+
+                  <select
+                    id="accountStatusFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All accounts</option>
+                    <option value="not_created">Not Created</option>
+                    <option value="invited">Invitation Pending</option>
+                    <option value="active">Active</option>
+                    <option value="suspended">Suspended</option>
+                  </select>
+                </div>
+
+                <!-- RESET FILTERS -->
+                <div class="flex items-end">
+                  <button
+                    id="resetStudentFilters"
+                    type="button"
+                    class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                    Reset
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            <div
+              id="studentsError"
+              role="alert"
+              class="mx-5 mt-4 hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            ></div>
+
+            <!-- STUDENTS TABLE -->
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[1100px] text-left">
+                <thead class="border-b border-slate-200 bg-slate-50">
+                  <tr class="text-xs font-semibold text-slate-500">
+                    <th scope="col" class="px-5 py-4">Student</th>
+
+                    <th scope="col" class="px-5 py-4">Student ID</th>
+
+                    <th scope="col" class="px-5 py-4">Assigned Course</th>
+
+                    <th scope="col" class="px-5 py-4">Enrolment</th>
+
+                    <th scope="col" class="px-5 py-4">Portal Account</th>
+
+                    <th scope="col" class="px-5 py-4">Approved Date</th>
+
+                    <th scope="col" class="px-5 py-4 text-right">Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="studentsTableBody" class="divide-y divide-slate-100">
+                  <tr>
+                    <td colspan="7">
+                      <div
+                        class="flex min-h-72 flex-col items-center justify-center px-5 py-10 text-center"
+                      >
+                        <div class="rounded-2xl bg-slate-100 p-5 text-slate-400">
+                          <i data-lucide="users" class="h-9 w-9"></i>
+                        </div>
+
+                        <h3 class="mt-4 text-sm font-bold">Student data unavailable</h3>
+
+                        <p class="mt-2 max-w-sm text-xs leading-relaxed text-slate-500">
+                          Approved applicants and enrolled students will appear here after the
+                          admission system is connected.
+                        </p>
+
+                        <a
+                          href="academy-admissions.html"
+                          class="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-50 px-4 py-2.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                        >
+                          <i data-lucide="clipboard-list" class="h-4 w-4"></i>
+                          View Admission Applications
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- PAGINATION -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 sm:px-5"
+            >
+              <p id="studentCount" role="status" class="text-xs text-slate-500">
+                Database connection pending
+              </p>
+
+              <div class="flex items-center gap-2">
+                <button
+                  id="previousStudentPage"
+                  type="button"
+                  disabled
+                  aria-label="Previous page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-40"
+                >
+                  <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                </button>
+
+                <span id="studentPageNumber" class="px-2 text-xs font-semibold"> — </span>
+
+                <button
+                  id="nextStudentPage"
+                  type="button"
+                  disabled
+                  aria-label="Next page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-40"
+                >
+                  <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- COURSE DISTRIBUTION AND ACCOUNT STATUS -->
+          <div class="grid gap-5 xl:grid-cols-2">
+            <!-- COURSE DISTRIBUTION -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+              <div class="border-b border-slate-100 p-5">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="book-open" class="h-5 w-5 text-indigo-600"></i>
+                  <h2 class="font-bold">Course Distribution</h2>
+                </div>
+
+                <p class="mt-2 text-xs text-slate-500">Enrolled students by assigned course.</p>
+              </div>
+
+              <div class="space-y-6 p-5">
+                <!-- LEVEL 1 -->
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-slate-600">
+                      Level 1 - Basic Grammar
+                    </span>
+
+                    <span id="level1Count" class="text-sm font-bold">—</span>
+                  </div>
+
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div id="level1Bar" class="h-full w-0 rounded-full bg-indigo-500"></div>
+                  </div>
+                </div>
+
+                <!-- LEVEL 2 -->
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-slate-600">
+                      Level 2 - Intermediate Grammar
+                    </span>
+
+                    <span id="level2Count" class="text-sm font-bold">—</span>
+                  </div>
+
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div id="level2Bar" class="h-full w-0 rounded-full bg-emerald-500"></div>
+                  </div>
+                </div>
+
+                <!-- LEVEL 3 -->
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-slate-600">
+                      Level 3 - Advanced Grammar
+                    </span>
+
+                    <span id="level3Count" class="text-sm font-bold">—</span>
+                  </div>
+
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div id="level3Bar" class="h-full w-0 rounded-full bg-purple-500"></div>
+                  </div>
+                </div>
+
+                <!-- LEVEL 4 -->
+                <div>
+                  <div class="mb-2 flex items-center justify-between gap-3">
+                    <span class="text-sm font-medium text-slate-600">
+                      Level 4 - Professional English
+                    </span>
+
+                    <span id="level4Count" class="text-sm font-bold">—</span>
+                  </div>
+
+                  <div class="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div id="level4Bar" class="h-full w-0 rounded-full bg-amber-500"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- PORTAL ACCOUNT STATUS -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+              <div class="border-b border-slate-100 p-5">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="shield-check" class="h-5 w-5 text-blue-600"></i>
+                  <h2 class="font-bold">Portal Account Status</h2>
+                </div>
+
+                <p class="mt-2 text-xs text-slate-500">
+                  Monitor Academy account provisioning and access.
+                </p>
+              </div>
+
+              <div class="space-y-3 p-5">
+                <div class="flex items-center justify-between rounded-lg bg-slate-50 p-4">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="user-round" class="h-5 w-5 text-slate-500"></i>
+
+                    <div>
+                      <p class="text-sm font-semibold">Not Created</p>
+                      <p class="mt-1 text-xs text-slate-500">Account provisioning pending</p>
+                    </div>
+                  </div>
+
+                  <span id="accountsNotCreated" class="text-lg font-bold">—</span>
+                </div>
+
+                <div class="flex items-center justify-between rounded-lg bg-amber-50 p-4">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="mail" class="h-5 w-5 text-amber-600"></i>
+
+                    <div>
+                      <p class="text-sm font-semibold">Invitation Pending</p>
+                      <p class="mt-1 text-xs text-slate-500">Awaiting account activation</p>
+                    </div>
+                  </div>
+
+                  <span id="accountsInvited" class="text-lg font-bold">—</span>
+                </div>
+
+                <div class="flex items-center justify-between rounded-lg bg-emerald-50 p-4">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="user-check" class="h-5 w-5 text-emerald-600"></i>
+
+                    <div>
+                      <p class="text-sm font-semibold">Active Accounts</p>
+                      <p class="mt-1 text-xs text-slate-500">Authorized portal access</p>
+                    </div>
+                  </div>
+
+                  <span id="accountsActive" class="text-lg font-bold">—</span>
+                </div>
+
+                <div class="flex items-center justify-between rounded-lg bg-red-50 p-4">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="user-x" class="h-5 w-5 text-red-600"></i>
+
+                    <div>
+                      <p class="text-sm font-semibold">Suspended Accounts</p>
+                      <p class="mt-1 text-xs text-slate-500">Portal access restricted</p>
+                    </div>
+                  </div>
+
+                  <span id="accountsSuspended" class="text-lg font-bold">—</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- ACADEMY PORTAL INFORMATION -->
+          <section
+            class="relative isolate overflow-hidden rounded-xl bg-indigo-950 p-6 text-white sm:p-8"
+          >
+            <div
+              aria-hidden="true"
+              class="pointer-events-none absolute -right-16 -top-24 -z-10 h-72 w-72 rounded-full bg-indigo-500/20 blur-3xl"
+            ></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-6">
+              <div class="max-w-xl">
+                <div
+                  class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-200"
+                >
+                  <i data-lucide="graduation-cap" class="h-4 w-4"></i>
+
+                  Connected Workspace
+                </div>
+
+                <h2 class="mt-4 text-xl font-extrabold sm:text-2xl">
+                  Deaf English Learning Academy
+                </h2>
+
+                <p class="mt-3 text-sm leading-relaxed text-indigo-200">
+                  Students and teachers use the Academy portal for learning, assignments, homework,
+                  examinations and academic activities.
+                </p>
+
+                <div class="mt-5 flex flex-wrap gap-2 text-xs">
+                  <span class="rounded-lg bg-white/10 px-3 py-2"> Student Portal </span>
+
+                  <span class="rounded-lg bg-white/10 px-3 py-2"> Teacher Dashboard </span>
+
+                  <span class="rounded-lg bg-white/10 px-3 py-2"> Tests & Examinations </span>
+
+                  <span class="rounded-lg bg-white/10 px-3 py-2"> Certificates </span>
+                </div>
+              </div>
+
+              <a
+                href="https://academy.deafjobs.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-indigo-950 transition hover:bg-indigo-50"
+              >
+                Open Academy Portal
+                <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+              </a>
+            </div>
+          </section>
+
+          <!-- FOOTER -->
+          <footer class="border-t border-slate-200 py-4 text-center">
+            <p class="text-xs text-slate-400">DeafJobs Admin v5.0 · English Academy Management</p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="p-5 text-center text-sm text-red-600">
+        JavaScript is required to access the admin workspace.
+      </p>
+    </noscript>
+  </body>
+</html>

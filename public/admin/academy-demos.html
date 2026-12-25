@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Demo Requests | DeafJobs Admin</title>
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" href="/img/logo.png" />
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
+
+    <script src="/js/vendor/lucide.min.js" defer></script>
+    <script type="module" src="/admin/js/academy-demos.js"></script>
+  </head>
+
+  <body class="bg-slate-50 font-sans text-slate-900 antialiased">
+    <!-- AUTH LOADING -->
+    <div
+      id="authLoading"
+      role="status"
+      class="flex min-h-dvh flex-col items-center justify-center gap-4"
+    >
+      <i data-lucide="loader-circle" class="h-8 w-8 animate-spin text-blue-600"></i>
+
+      <p class="text-sm font-medium text-slate-500">Checking administrator access...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+    <div id="adminApp" class="hidden min-h-dvh">
+      <!-- MOBILE OVERLAY -->
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 lg:hidden"></div>
+
+      <!-- SHARED SIDEBAR -->
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full bg-slate-950 transition-transform duration-300 lg:translate-x-0"
+      ></aside>
+
+      <!-- MAIN WORKSPACE -->
+      <div class="min-w-0 lg:ml-64">
+        <header id="topbar" class="sticky top-0 z-30 border-b border-slate-200 bg-white"></header>
+
+        <main class="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6">
+          <!-- PAGE HEADER -->
+          <section class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div class="mb-2 flex items-center gap-2 text-xs font-semibold text-blue-600">
+                <i data-lucide="graduation-cap" class="h-4 w-4"></i>
+                English Academy
+              </div>
+
+              <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">Demo Requests</h1>
+
+              <p class="mt-2 text-sm text-slate-500">
+                Review incoming demo requests and contact interested learners.
+              </p>
+            </div>
+
+            <button
+              id="scheduleDemoButton"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <i data-lucide="calendar-plus" class="h-4 w-4"></i>
+              Schedule Demo
+            </button>
+          </section>
+
+          <!-- STATISTICS -->
+          <section
+            aria-label="Demo request statistics"
+            class="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5"
+          >
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-blue-50 p-3 text-blue-600">
+                <i data-lucide="video" class="h-5 w-5"></i>
+              </div>
+
+              <p id="totalDemoRequests" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Total Requests</p>
+
+              <p class="mt-2 text-xs text-slate-400">All demo enquiries</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-amber-50 p-3 text-amber-600">
+                <i data-lucide="clock" class="h-5 w-5"></i>
+              </div>
+
+              <p id="newDemoRequests" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Pending Requests</p>
+
+              <p class="mt-2 text-xs text-slate-400">Waiting for contact</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-purple-50 p-3 text-purple-600">
+                <i data-lucide="calendar-days" class="h-5 w-5"></i>
+              </div>
+
+              <p id="scheduledDemos" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Scheduled</p>
+
+              <p class="mt-2 text-xs text-slate-400">Confirmed demo requests</p>
+            </article>
+
+            <article class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+              <div class="inline-flex rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                <i data-lucide="user-check" class="h-5 w-5"></i>
+              </div>
+
+              <p id="attendedDemos" class="mt-4 text-3xl font-extrabold tabular-nums">—</p>
+
+              <p class="mt-1 text-sm font-medium text-slate-600">Completed</p>
+
+              <p class="mt-2 text-xs text-slate-400">Completed demo sessions</p>
+            </article>
+          </section>
+
+          <!-- DEMO REQUEST MANAGEMENT -->
+          <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+            <!-- TABLE HEADER -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-5"
+            >
+              <div>
+                <h2 class="font-bold">All Demo Requests</h2>
+
+                <p class="mt-1 text-xs text-slate-500">
+                  Review and manage incoming demo enquiries.
+                </p>
+              </div>
+
+              <button
+                id="refreshDemoRequests"
+                type="button"
+                disabled
+                class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                Refresh
+              </button>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="border-b border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+              <fieldset
+                id="demoFilters"
+                disabled
+                class="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]"
+              >
+                <div>
+                  <label for="demoSearch" class="mb-2 block text-xs font-semibold text-slate-600">
+                    Search applicant
+                  </label>
+
+                  <div class="relative">
+                    <i
+                      data-lucide="search"
+                      class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    ></i>
+
+                    <input
+                      id="demoSearch"
+                      type="search"
+                      placeholder="Name, email, phone or reference ID"
+                      class="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    for="demoLevelFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    English Level
+                  </label>
+
+                  <select
+                    id="demoLevelFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All levels</option>
+                    <option value="Complete Beginner">Complete Beginner</option>
+                    <option value="Basic">Basic</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                    <option value="Not Sure">Not Sure</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    for="demoStatusFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Status
+                  </label>
+
+                  <select
+                    id="demoStatusFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="no_show">Did Not Attend</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    for="demoTimingFilter"
+                    class="mb-2 block text-xs font-semibold text-slate-600"
+                  >
+                    Preferred Timing
+                  </label>
+
+                  <select
+                    id="demoTimingFilter"
+                    class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-100"
+                  >
+                    <option value="all">All timings</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Weekend">Weekend</option>
+                    <option value="Flexible">Flexible</option>
+                  </select>
+                </div>
+
+                <div class="flex items-end">
+                  <button
+                    id="resetDemoFilters"
+                    type="button"
+                    class="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+                    Reset
+                  </button>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            <div
+              id="demoRequestsError"
+              role="alert"
+              class="mx-5 mt-4 hidden rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+            ></div>
+
+            <!-- DEMO REQUEST TABLE -->
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[1100px] text-left">
+                <thead class="border-b border-slate-200 bg-slate-50">
+                  <tr class="text-xs font-semibold text-slate-500">
+                    <th scope="col" class="px-5 py-4">Applicant</th>
+
+                    <th scope="col" class="px-5 py-4">Contact</th>
+
+                    <th scope="col" class="px-5 py-4">English Level</th>
+
+                    <th scope="col" class="px-5 py-4">Preferred Timing</th>
+
+                    <th scope="col" class="px-5 py-4">Status</th>
+
+                    <th scope="col" class="px-5 py-4">Requested Date</th>
+
+                    <th scope="col" class="px-5 py-4 text-right">Action</th>
+                  </tr>
+                </thead>
+
+                <tbody id="demoRequestsTableBody" class="divide-y divide-slate-100">
+                  <tr>
+                    <td colspan="7">
+                      <div
+                        class="flex min-h-72 flex-col items-center justify-center px-5 py-10 text-center"
+                      >
+                        <div class="rounded-2xl bg-slate-100 p-5 text-slate-400">
+                          <i data-lucide="video" class="h-9 w-9"></i>
+                        </div>
+
+                        <h3 class="mt-4 text-sm font-bold">Demo request data unavailable</h3>
+
+                        <p class="mt-2 max-w-sm text-xs leading-relaxed text-slate-500">
+                          Demo enquiries will appear here after the public demo booking form and
+                          database are connected.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- PAGINATION -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 sm:px-5"
+            >
+              <p id="demoRequestCount" role="status" class="text-xs text-slate-500">
+                Database connection pending
+              </p>
+
+              <div class="flex items-center gap-2">
+                <button
+                  id="previousDemoPage"
+                  type="button"
+                  disabled
+                  aria-label="Previous page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-40"
+                >
+                  <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                </button>
+
+                <span id="demoPageNumber" class="px-2 text-xs font-semibold"> — </span>
+
+                <button
+                  id="nextDemoPage"
+                  type="button"
+                  disabled
+                  aria-label="Next page"
+                  class="rounded-lg border border-slate-200 p-2 disabled:opacity-40"
+                >
+                  <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- UPCOMING DEMOS & ADMISSION CONVERSION -->
+          <div class="grid gap-5 xl:grid-cols-2">
+            <!-- UPCOMING DEMO CLASSES -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-100 p-5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="calendar-days" class="h-5 w-5 text-purple-600"></i>
+                    <h2 class="font-bold">Upcoming Demo Classes</h2>
+                  </div>
+
+                  <p class="mt-2 text-xs text-slate-500">
+                    Confirmed demo sessions and meeting schedules.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                id="upcomingDemoClasses"
+                class="flex min-h-56 flex-col items-center justify-center p-6 text-center"
+              >
+                <div class="rounded-xl bg-purple-50 p-4 text-purple-400">
+                  <i data-lucide="calendar-clock" class="h-8 w-8"></i>
+                </div>
+
+                <h3 class="mt-4 text-sm font-bold">Schedule information unavailable</h3>
+
+                <p class="mt-2 max-w-xs text-xs leading-relaxed text-slate-500">
+                  Scheduled Zoom or Google Meet demo sessions will appear here.
+                </p>
+              </div>
+            </section>
+
+            <!-- CONVERSION STATISTICS -->
+            <section class="rounded-xl border border-slate-200 bg-white">
+              <div class="border-b border-slate-100 p-5">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="chart-no-axes-combined" class="h-5 w-5 text-emerald-600"></i>
+                  <h2 class="font-bold">Demo Conversion</h2>
+                </div>
+
+                <p class="mt-2 text-xs text-slate-500">
+                  Track learners who apply for admission after attending.
+                </p>
+              </div>
+
+              <div class="space-y-5 p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-slate-600">Attended Demo</span>
+                  <span id="conversionAttended" class="text-sm font-bold">—</span>
+                </div>
+
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-slate-600">Applied for Admission</span>
+                  <span id="conversionApplied" class="text-sm font-bold">—</span>
+                </div>
+
+                <div class="rounded-xl bg-emerald-50 p-4">
+                  <p class="text-xs font-semibold text-emerald-700">Demo Conversion Rate</p>
+
+                  <p id="demoConversionRate" class="mt-2 text-3xl font-extrabold text-emerald-700">
+                    —
+                  </p>
+
+                  <div class="mt-4 h-2 overflow-hidden rounded-full bg-emerald-100">
+                    <div
+                      id="demoConversionBar"
+                      class="h-full w-0 rounded-full bg-emerald-500"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- DEMO WORKFLOW -->
+          <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <div class="flex items-center gap-2">
+              <i data-lucide="workflow" class="h-5 w-5 text-blue-600"></i>
+              <h2 class="font-bold">Demo Class Workflow</h2>
+            </div>
+
+            <p class="mt-2 text-xs text-slate-500">
+              Guide interested learners from enquiry to admission.
+            </p>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div class="rounded-xl border border-amber-100 bg-amber-50 p-4">
+                <i data-lucide="clipboard-list" class="h-6 w-6 text-amber-600"></i>
+
+                <p class="mt-3 text-xs font-bold text-amber-700">STEP 01</p>
+
+                <h3 class="mt-2 text-sm font-bold">Receive Request</h3>
+
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Learner submits a demo class enquiry.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-blue-100 bg-blue-50 p-4">
+                <i data-lucide="messages-square" class="h-6 w-6 text-blue-600"></i>
+
+                <p class="mt-3 text-xs font-bold text-blue-700">STEP 02</p>
+
+                <h3 class="mt-2 text-sm font-bold">Contact & Schedule</h3>
+
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Confirm availability and arrange a demo session.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-purple-100 bg-purple-50 p-4">
+                <i data-lucide="video" class="h-6 w-6 text-purple-600"></i>
+
+                <p class="mt-3 text-xs font-bold text-purple-700">STEP 03</p>
+
+                <h3 class="mt-2 text-sm font-bold">Conduct Demo</h3>
+
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Conduct the live class and record attendance.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+                <i data-lucide="graduation-cap" class="h-6 w-6 text-emerald-600"></i>
+
+                <p class="mt-3 text-xs font-bold text-emerald-700">STEP 04</p>
+
+                <h3 class="mt-2 text-sm font-bold">Admission Guidance</h3>
+
+                <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                  Recommend a suitable course and invite the learner to apply.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- FOOTER -->
+          <footer class="border-t border-slate-200 py-4 text-center">
+            <p class="text-xs text-slate-400">DeafJobs Admin v5.0 · English Academy Management</p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="p-5 text-center text-sm text-red-600">
+        JavaScript is required to access the admin workspace.
+      </p>
+    </noscript>
+  </body>
+</html>

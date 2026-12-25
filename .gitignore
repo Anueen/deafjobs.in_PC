@@ -74,3 +74,11 @@ legacy/
 # Local design source files
 *.psd
 *.psb
+# Local workspace settings
+/.vscode/
+
+# Local development reports
+/academy-permissions.txt
+
+# Original design assets
+/english-hero-original.webp

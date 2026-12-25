@@ -1,0 +1,44 @@
+
+# ==========================================
+# DeafJobs.in - English Academy API
+# Environment: Production
+# Version: 1.0.0
+# ==========================================
+
+name = "deafjobs-academy-prod"
+main = "workers/deafjobs-academy-prod.js"
+
+compatibility_date = "2026-12-10"
+compatibility_flags = ["fetch_redirect_error"]
+
+workers_dev = true
+preview_urls = false
+
+# ==========================================
+# ENVIRONMENT VARIABLES
+# ==========================================
+
+[vars]
+ENVIRONMENT = "production"
+
+FIREBASE_PROJECT_ID = "deafjob"
+ACADEMY_BACKEND_UID = "i7deet6B1xaoS1nhrCCaBmuiKbJ3"
+ACADEMY_BACKEND_EMAIL = "academy-prod@deafjobs.in"
+
+# Production safety switches
+
+ACADEMY_TEST_MODE = "false"
+PRODUCTION_WRITES_ENABLED = "true"
+ACADEMY_DEMOS_ENABLED = "true"
+ACADEMY_ADMISSIONS_ENABLED = "false"
+ACADEMY_TEST_WRITES_ENABLED = "false"
+ACADEMY_VERIFICATION_ENABLED = "false"
+
+# ==========================================
+# RATE LIMITING
+# ==========================================
+
+[[ratelimits]]
+name = "ACADEMY_RATE_LIMITER"
+namespace_id = "20270102"
+simple = { limit = 5, period = 60 }

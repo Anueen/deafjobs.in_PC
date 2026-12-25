@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Application Details | DeafJobs Admin</title>
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <link rel="icon" href="/img/logo.png" />
+    <link rel="stylesheet" href="/css/tailwind.min.css" />
+
+    <script src="/js/vendor/lucide.min.js" defer></script>
+    <script type="module" src="/admin/js/academy-admission.js"></script>
+  </head>
+
+  <body class="bg-slate-50 font-sans text-slate-900 antialiased">
+    <!-- AUTH LOADING -->
+    <div
+      id="authLoading"
+      role="status"
+      class="flex min-h-dvh flex-col items-center justify-center gap-4"
+    >
+      <i data-lucide="loader-circle" class="h-8 w-8 animate-spin text-blue-600"></i>
+
+      <p class="text-sm font-medium text-slate-500">Checking administrator access...</p>
+    </div>
+
+    <!-- ADMIN APPLICATION -->
+    <div id="adminApp" class="hidden min-h-dvh">
+      <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 lg:hidden"></div>
+
+      <aside
+        id="sidebar"
+        class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full bg-slate-950 transition-transform duration-300 lg:translate-x-0"
+      ></aside>
+
+      <div class="min-w-0 lg:ml-64">
+        <header id="topbar" class="sticky top-0 z-30 border-b border-slate-200 bg-white"></header>
+
+        <main class="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6">
+          <!-- BACK NAVIGATION -->
+          <a
+            href="academy-admissions.html"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline"
+          >
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Back to Applications
+          </a>
+
+          <!-- PAGE HEADER -->
+          <section class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Application Details
+              </h1>
+
+              <p class="mt-2 text-sm text-slate-500">
+                Review student information and manage admission decisions.
+              </p>
+            </div>
+
+            <button
+              id="refreshApplication"
+              type="button"
+              disabled
+              class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+              Refresh
+            </button>
+          </section>
+
+          <!-- PAGE STATUS -->
+          <div
+            id="applicationPageStatus"
+            role="status"
+            class="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700"
+          >
+            <i data-lucide="info" class="h-5 w-5 shrink-0"></i>
+
+            <p id="applicationStatusMessage">Application data is not connected yet.</p>
+          </div>
+
+          <!-- PROFILE SUMMARY -->
+          <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+            <div class="flex flex-wrap items-center gap-4">
+              <div
+                id="applicantInitials"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-xl font-bold text-blue-600"
+              >
+                <i data-lucide="user-round" class="h-8 w-8"></i>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <h2 id="applicantName" class="break-words text-xl font-extrabold">Student Name</h2>
+
+                <p class="mt-1 break-all text-xs text-slate-500">
+                  Application ID:
+                  <span id="applicationId">—</span>
+                </p>
+              </div>
+
+              <span
+                id="applicationStatusBadge"
+                class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600"
+              >
+                Not loaded
+              </span>
+            </div>
+
+            <dl class="mt-6 grid grid-cols-2 gap-5 border-t border-slate-100 pt-5 xl:grid-cols-4">
+              <div>
+                <dt class="text-xs text-slate-500">Applied Date</dt>
+                <dd id="summaryAppliedDate" class="mt-1 text-sm font-bold">—</dd>
+              </div>
+
+              <div>
+                <dt class="text-xs text-slate-500">Selected Course</dt>
+                <dd id="summaryCourse" class="mt-1 text-sm font-bold">—</dd>
+              </div>
+
+              <div>
+                <dt class="text-xs text-slate-500">Preferred Timing</dt>
+                <dd id="summaryTiming" class="mt-1 text-sm font-bold">—</dd>
+              </div>
+
+              <div>
+                <dt class="text-xs text-slate-500">Admission Status</dt>
+                <dd id="summaryStatus" class="mt-1 text-sm font-bold">—</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- MAIN DETAILS GRID -->
+          <div class="grid items-start gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+            <!-- LEFT COLUMN -->
+            <div class="min-w-0 space-y-6">
+              <!-- PERSONAL INFORMATION -->
+              <section class="rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-3 border-b border-slate-100 p-5">
+                  <i data-lucide="user-round" class="h-5 w-5 text-blue-600"></i>
+                  <h2 class="font-bold">Personal Information</h2>
+                </div>
+
+                <dl class="grid gap-6 p-5 sm:grid-cols-2">
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Full Name</dt>
+                    <dd id="detailFullName" class="mt-2 break-words text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Email Address</dt>
+                    <dd id="detailEmail" class="mt-2 break-all text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">WhatsApp Number</dt>
+                    <dd id="detailWhatsapp" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">City</dt>
+                    <dd id="detailCity" class="mt-2 break-words text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">State</dt>
+                    <dd id="detailState" class="mt-2 break-words text-sm font-semibold">—</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- EDUCATIONAL BACKGROUND -->
+              <section class="rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-3 border-b border-slate-100 p-5">
+                  <i data-lucide="graduation-cap" class="h-5 w-5 text-purple-600"></i>
+                  <h2 class="font-bold">Educational Background</h2>
+                </div>
+
+                <dl class="grid gap-6 p-5 sm:grid-cols-2">
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Qualification</dt>
+                    <dd id="detailQualification" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Occupation</dt>
+                    <dd id="detailOccupation" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Current English Level</dt>
+                    <dd id="detailEnglishLevel" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <dt class="text-xs font-medium text-slate-500">
+                      Learning Support Requirements
+                    </dt>
+
+                    <dd
+                      id="detailLearningSupport"
+                      class="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-sm leading-relaxed"
+                    >
+                      —
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- COURSE PREFERENCES -->
+              <section class="rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-3 border-b border-slate-100 p-5">
+                  <i data-lucide="book-open" class="h-5 w-5 text-indigo-600"></i>
+                  <h2 class="font-bold">Course Preferences</h2>
+                </div>
+
+                <dl class="grid gap-6 p-5 sm:grid-cols-2">
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Selected Course</dt>
+                    <dd id="detailCourse" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div>
+                    <dt class="text-xs font-medium text-slate-500">Preferred Class Timing</dt>
+                    <dd id="detailClassTiming" class="mt-2 text-sm font-semibold">—</dd>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <dt class="text-xs font-medium text-slate-500">Learning Goal</dt>
+
+                    <dd
+                      id="detailLearningGoal"
+                      class="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 text-sm leading-relaxed"
+                    >
+                      —
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- CONSENT -->
+              <section class="rounded-xl border border-slate-200 bg-white p-5">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="shield-check" class="h-5 w-5 text-emerald-600"></i>
+                  <h2 class="font-bold">Privacy & Consent</h2>
+                </div>
+
+                <div
+                  class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 p-4"
+                >
+                  <div>
+                    <p class="text-sm font-semibold">Registration Consent</p>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                      Applicant consent submitted during registration.
+                    </p>
+                  </div>
+
+                  <span
+                    id="detailConsent"
+                    class="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600"
+                  >
+                    Not loaded
+                  </span>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="min-w-0 space-y-6">
+              <!-- CONTACT ACTIONS -->
+              <section class="rounded-xl border border-slate-200 bg-white p-5">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="messages-square" class="h-5 w-5 text-blue-600"></i>
+                  <h2 class="font-bold">Contact Applicant</h2>
+                </div>
+
+                <p class="mt-2 text-xs leading-relaxed text-slate-500">
+                  Contact the applicant to discuss admission and course details.
+                </p>
+
+                <div class="mt-5 grid gap-3">
+                  <button
+                    id="contactWhatsapp"
+                    type="button"
+                    disabled
+                    class="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <i data-lucide="message-circle" class="h-4 w-4"></i>
+                    Contact via WhatsApp
+                  </button>
+
+                  <button
+                    id="contactEmail"
+                    type="button"
+                    disabled
+                    class="flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <i data-lucide="mail" class="h-4 w-4"></i>
+                    Send Email
+                  </button>
+                </div>
+              </section>
+
+              <!-- ADMIN REVIEW -->
+              <section class="rounded-xl border border-slate-200 bg-white">
+                <div class="border-b border-slate-100 p-5">
+                  <div class="flex items-center gap-3">
+                    <i data-lucide="clipboard-check" class="h-5 w-5 text-blue-600"></i>
+                    <h2 class="font-bold">Admin Review</h2>
+                  </div>
+
+                  <p class="mt-2 text-xs text-slate-500">
+                    Review the application before making a decision.
+                  </p>
+                </div>
+
+                <div class="space-y-5 p-5">
+                  <div>
+                    <label for="adminNotes" class="mb-2 block text-sm font-semibold">
+                      Internal Notes
+                    </label>
+
+                    <textarea
+                      id="adminNotes"
+                      rows="5"
+                      maxlength="2000"
+                      disabled
+                      placeholder="Write your review notes..."
+                      class="w-full resize-y rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500 disabled:bg-slate-50"
+                    ></textarea>
+
+                    <p class="mt-2 text-xs text-slate-400">
+                      Visible only to authorized administrators.
+                    </p>
+
+                    <button
+                      id="saveAdminNotes"
+                      type="button"
+                      disabled
+                      class="mt-3 w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Save Notes
+                    </button>
+                  </div>
+
+                  <div class="space-y-3 border-t border-slate-100 pt-5">
+                    <h3 class="text-sm font-bold">Admission Decision</h3>
+
+                    <button
+                      id="markUnderReview"
+                      type="button"
+                      disabled
+                      class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <i data-lucide="clock" class="h-4 w-4"></i>
+                      Mark Under Review
+                    </button>
+
+                    <button
+                      id="approveAdmission"
+                      type="button"
+                      disabled
+                      class="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <i data-lucide="check-circle" class="h-4 w-4"></i>
+                      Approve Admission
+                    </button>
+
+                    <button
+                      id="rejectAdmission"
+                      type="button"
+                      disabled
+                      class="flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <i data-lucide="x-circle" class="h-4 w-4"></i>
+                      Reject Application
+                    </button>
+                  </div>
+
+                  <div
+                    id="reviewStatus"
+                    role="status"
+                    class="hidden rounded-lg border border-slate-200 p-3 text-xs"
+                  ></div>
+                </div>
+              </section>
+
+              <!-- STUDENT ENROLMENT -->
+              <section class="rounded-xl border border-slate-200 bg-white p-5">
+                <div class="flex items-center gap-3">
+                  <div class="rounded-xl bg-indigo-50 p-3 text-indigo-600">
+                    <i data-lucide="graduation-cap" class="h-6 w-6"></i>
+                  </div>
+
+                  <div>
+                    <h2 class="text-sm font-bold">Academy Portal Access</h2>
+                    <p class="mt-1 text-xs text-slate-500">Student enrolment</p>
+                  </div>
+                </div>
+
+                <div class="mt-5 rounded-lg bg-slate-50 p-4">
+                  <div class="flex items-center gap-2">
+                    <i data-lucide="lock-keyhole" class="h-4 w-4 text-slate-500"></i>
+
+                    <p id="enrolmentStatus" class="text-sm font-semibold">
+                      Account status unavailable
+                    </p>
+                  </div>
+
+                  <p class="mt-2 text-xs leading-relaxed text-slate-500">
+                    Academy access can be created after admission approval and completion of
+                    enrolment requirements.
+                  </p>
+                </div>
+
+                <button
+                  id="createStudentAccount"
+                  type="button"
+                  disabled
+                  class="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <i data-lucide="user-plus" class="h-4 w-4"></i>
+                  Create Student Account
+                </button>
+
+                <a
+                  href="https://academy.deafjobs.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-indigo-600 hover:underline"
+                >
+                  Open Academy Portal
+                  <i data-lucide="external-link" class="h-3 w-3"></i>
+                </a>
+              </section>
+
+              <!-- APPLICATION ACTIVITY -->
+              <section class="rounded-xl border border-slate-200 bg-white p-5">
+                <div class="flex items-center gap-3">
+                  <i data-lucide="history" class="h-5 w-5 text-slate-500"></i>
+                  <h2 class="font-bold">Application Activity</h2>
+                </div>
+
+                <div id="applicationActivity" class="mt-5 rounded-lg bg-slate-50 p-4 text-center">
+                  <p class="text-xs text-slate-500">Activity history is not available yet.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <!-- FOOTER -->
+          <footer class="border-t border-slate-200 py-4 text-center">
+            <p class="text-xs text-slate-400">DeafJobs Admin v5.0 · English Academy Management</p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <noscript>
+      <p class="p-5 text-center text-sm text-red-600">
+        JavaScript is required to access the admin workspace.
+      </p>
+    </noscript>
+  </body>
+</html>

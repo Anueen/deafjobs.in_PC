@@ -37,12 +37,15 @@
     <loc>https://deafjobs.in/contact</loc>
   </url>
   <url>
-    <loc>https://deafjobs.in/register</loc>
-  </url>
-  <url>
     <loc>https://deafjobs.in/privacy</loc>
   </url>
   <url>
     <loc>https://deafjobs.in/terms</loc>
+  </url>
+  <url>
+    <loc>https://deafjobs.in/learn-english</loc>
+  </url>
+  <url>
+    <loc>https://deafjobs.in/english-demo</loc>
   </url>
 </urlset>

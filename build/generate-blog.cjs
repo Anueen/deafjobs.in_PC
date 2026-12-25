@@ -876,7 +876,7 @@ async function generateBlog(suppliedArticles) {
   });
 
   for (const page of prepared) {
-    fs.writeFileSync(page.destination, page.html, "utf8");
+    fs.writeFileSync(page.destination, page.html.replace(/^[ \t]+(?=\r?$)/gm, ""), "utf8");
 
     console.log(`GENERATED: ${page.filename}`);
   }

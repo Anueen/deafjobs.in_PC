@@ -23,6 +23,7 @@ const PAGES = [
   "/privacy",
   "/terms",
 ];
+const ACADEMY_PAGES = ["/learn-english", "/english-demo"];
 
 const CHILDREN = ["sitemap-pages.xml", "sitemap-jobs.xml", "sitemap-blog.xml"];
 
@@ -70,7 +71,61 @@ function readAttribute(tag, name) {
 
   return tag.match(pattern)?.[2] || "";
 }
+function collectAcademyPages() {
+  const entries = [];
 
+  for (const page of ACADEMY_PAGES) {
+    const url = `${SITE}${page}`;
+    const filename = `${page.slice(1)}.html`;
+    const filepath = path.join(PUBLIC, filename);
+
+    if (!fs.existsSync(filepath)) {
+      throw new Error(`Missing Academy page: ${filename}`);
+    }
+
+    const html = fs.readFileSync(filepath, "utf8");
+
+    const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+
+    if (!head) {
+      throw new Error(`Missing HTML head: ${url}`);
+    }
+
+    // Validate canonical URL.
+    const canonicals = (head.match(/<link\b[^>]*>/gi) || []).filter(
+      (tag) => readAttribute(tag, "rel").toLowerCase() === "canonical",
+    );
+
+    if (canonicals.length !== 1 || readAttribute(canonicals[0], "href") !== url) {
+      throw new Error(`Academy canonical mismatch: ${url}`);
+    }
+
+    // Check indexing directives.
+    const robots = (head.match(/<meta\b[^>]*>/gi) || []).filter((tag) =>
+      ["robots", "googlebot"].includes(readAttribute(tag, "name").toLowerCase()),
+    );
+
+    const directives = robots
+      .map((tag) => readAttribute(tag, "content"))
+      .join(",")
+      .toLowerCase()
+      .split(/[\s,]+/);
+
+    // Exclude pages that are not ready for indexing.
+    if (directives.includes("noindex") || directives.includes("none")) {
+      console.log(`SKIPPED (noindex): ${url}`);
+      continue;
+    }
+
+    entries.push({
+      loc: url,
+    });
+
+    console.log(`ACADEMY PAGE INCLUDED: ${url}`);
+  }
+
+  return entries;
+}
 function getBlogLastmod(head) {
   const scripts = head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
 
@@ -199,11 +254,16 @@ function createSitemapIndex() {
 }
 
 function generateSitemaps() {
-  console.log("\nDEAFJOBS SITEMAP GENERATOR v1.0.0");
+  console.log("\nDEAFJOBS SITEMAP GENERATOR v1.1.0");
 
-  const pages = PAGES.map((page) => ({
-    loc: `${SITE}${page}`,
-  }));
+  const academyPages = collectAcademyPages();
+
+  const pages = [
+    ...PAGES.map((page) => ({
+      loc: `${SITE}${page}`,
+    })),
+    ...academyPages,
+  ];
 
   const jobs = collectGeneratedPages("jobs", "<!-- DEAFJOBS GENERATED JOB PAGE -->");
 
@@ -227,7 +287,9 @@ function generateSitemaps() {
   console.log("SITEMAP GENERATION RESULTS");
   console.log("================================");
 
-  console.log("Static pages:", pages.length);
+  console.log("Core static pages:", PAGES.length);
+  console.log("Academy pages:", academyPages.length);
+  console.log("Total static pages:", pages.length);
   console.log("Jobs:", jobs.length);
   console.log("Blog articles:", blog.length);
 

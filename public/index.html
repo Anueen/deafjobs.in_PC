@@ -67,82 +67,84 @@
 
     <!-- STRUCTURED DATA -->
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "Organization",
-            "@id": "https://deafjobs.in/#organization",
-            "name": "DeafJobs.in",
-            "url": "https://deafjobs.in/",
-            "logo": {
-              "@type": "ImageObject",
-              "url": "https://deafjobs.in/img/logo.png"
-            },
-            "description": "An independent job and career information platform for Deaf and Hard-of-Hearing candidates in India.",
-            "slogan": "Equal Opportunity. Better Tomorrow.",
-            "email": "contact@deafjobs.in",
-            "areaServed": {
-              "@type": "Country",
-              "name": "India"
-            },
-            "founder": {
-              "@id": "https://deafjobs.in/about#founder"
-            },
-            "sameAs": ["https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"],
-            "contactPoint": [
-              {
-                "@type": "ContactPoint",
-                "contactType": "candidate support",
-                "email": "contact@deafjobs.in",
-                "url": "https://deafjobs.in/contact",
-                "areaServed": "IN"
-              },
-              {
-                "@type": "ContactPoint",
-                "contactType": "employer enquiries",
-                "email": "hire@deafjobs.in",
-                "url": "https://deafjobs.in/contact",
-                "areaServed": "IN"
-              }
-            ]
-          },
-          {
-            "@type": "WebSite",
-            "@id": "https://deafjobs.in/#website",
-            "name": "DeafJobs.in",
-            "url": "https://deafjobs.in/",
-            "inLanguage": "en-IN",
-            "publisher": {
-              "@id": "https://deafjobs.in/#organization"
-            }
-          },
-          {
-            "@type": "WebPage",
-            "@id": "https://deafjobs.in/#webpage",
-            "url": "https://deafjobs.in/",
-            "name": "Jobs for Deaf and Hard-of-Hearing in India",
-            "description": "Employment opportunities for Deaf and Hard-of-Hearing candidates in India.",
-            "inLanguage": "en-IN",
-            "isPartOf": {
-              "@id": "https://deafjobs.in/#website"
-            },
-            "publisher": {
-              "@id": "https://deafjobs.in/#organization"
-            }
-          },
-          {
-            "@type": "Person",
-            "@id": "https://deafjobs.in/about#founder",
-            "name": "Anurag Kohli",
-            "jobTitle": "Founder and Web Developer",
-            "worksFor": {
-              "@id": "https://deafjobs.in/#organization"
-            }
-          }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://deafjobs.in/#organization",
+      "name": "DeafJobs.in",
+      "url": "https://deafjobs.in/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://deafjobs.in/img/logo.png"
+      },
+      "description": "An independent job and career information platform for Deaf and Hard-of-Hearing candidates in India.",
+      "slogan": "Equal Opportunity. Better Tomorrow.",
+      "email": "contact@deafjobs.in",
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "founder": {
+        "@id": "https://deafjobs.in/about#founder"
+      },
+      "sameAs": [
+        "https://whatsapp.com/channel/0029VbE0CBEHltY44AABue3K"
+      ],
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "candidate support",
+          "email": "contact@deafjobs.in",
+          "url": "https://deafjobs.in/contact",
+          "areaServed": "IN"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "employer enquiries",
+          "email": "hire@deafjobs.in",
+          "url": "https://deafjobs.in/contact",
+          "areaServed": "IN"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://deafjobs.in/#website",
+      "name": "DeafJobs.in",
+      "url": "https://deafjobs.in/",
+      "inLanguage": "en-IN",
+      "publisher": {
+        "@id": "https://deafjobs.in/#organization"
       }
-    </script>
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://deafjobs.in/#webpage",
+      "url": "https://deafjobs.in/",
+      "name": "Jobs for Deaf and Hard-of-Hearing in India",
+      "description": "Employment opportunities for Deaf and Hard-of-Hearing candidates in India.",
+      "inLanguage": "en-IN",
+      "isPartOf": {
+        "@id": "https://deafjobs.in/#website"
+      },
+      "publisher": {
+        "@id": "https://deafjobs.in/#organization"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://deafjobs.in/about#founder",
+      "name": "Anurag Kohli",
+      "jobTitle": "Founder and Web Developer",
+      "worksFor": {
+        "@id": "https://deafjobs.in/#organization"
+      }
+    }
+  ]
+}
+</script>
 
     <!-- FAQ STRUCTURED DATA -->
     <script type="application/ld+json">
@@ -306,6 +308,14 @@
             Events
           </a>
 
+          <a
+            href="/learn-english"
+            class="group inline-flex items-center gap-2 font-semibold text-blue-700 transition hover:text-blue-900"
+          >
+            <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
+            Learn English
+          </a>
+
           <a href="/about" class="font-medium text-slate-600 transition hover:text-blue-700">
             About
           </a>
@@ -354,6 +364,14 @@
           <a href="/jobs" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Jobs </a>
 
           <a href="/events" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Events </a>
+
+          <a
+            href="/learn-english"
+            class="flex items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 font-semibold text-blue-700"
+          >
+            <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
+            Learn English
+          </a>
           <a href="/about" class="rounded-xl px-4 py-3 hover:bg-slate-100"> About </a>
           <a href="/blog" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Blog </a>
           <a href="/contact" class="rounded-xl px-4 py-3 hover:bg-slate-100"> Contact </a>
@@ -368,6 +386,78 @@
       </nav>
     </header>
     <main id="main-content">
+      <!-- FESTIVE CAMPAIGN 2027 -->
+      <section
+        id="festiveCampaign"
+        aria-labelledby="festiveTitle"
+        class="relative isolate overflow-hidden bg-slate-950 text-white"
+      >
+        <!-- Decorative Glows -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -left-20 -top-32 h-80 w-80 rounded-full bg-blue-600/30 blur-3xl"
+        ></div>
+
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-amber-400/20 blur-3xl"
+        ></div>
+
+        <div
+          class="relative mx-auto grid max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-[1fr_auto] lg:py-12"
+        >
+          <div data-reveal>
+            <p
+              class="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-300 sm:text-sm"
+            >
+              <i data-lucide="sparkles" class="h-5 w-5" aria-hidden="true"></i>
+              Merry Christmas &amp; Happy New Year
+            </p>
+
+            <h2
+              id="festiveTitle"
+              class="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+            >
+              New Year. New Skills.
+              <span class="block text-amber-300"> New Opportunities. </span>
+            </h2>
+
+            <p class="mt-4 max-w-xl leading-relaxed text-slate-300">
+              Make 2027 the year you learn, grow and move closer to your dreams.
+            </p>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/jobs"
+                class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-slate-950 transition hover:bg-blue-100"
+              >
+                Explore Jobs
+                <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+              </a>
+
+              <a
+                href="/learn-english"
+                class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 px-6 py-3 font-bold text-white transition hover:bg-white/10"
+              >
+                <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
+                Learn English
+              </a>
+            </div>
+          </div>
+
+          <div data-reveal aria-hidden="true" class="relative text-center">
+            <span
+              class="bg-linear-to-b from-amber-100 via-amber-300 to-amber-600 bg-clip-text text-8xl font-black tracking-tighter text-transparent sm:text-9xl"
+            >
+              2027
+            </span>
+
+            <p class="mt-2 text-xs font-semibold uppercase tracking-widest text-amber-200">
+              A New Beginning
+            </p>
+          </div>
+        </div>
+      </section>
       <!-- HERO SECTION -->
       <section class="relative isolate overflow-hidden bg-slate-50">
         <!-- Decorative Background -->
@@ -739,211 +829,411 @@
 
             <!-- HOME GOVERNMENT JOBS START -->
 
-            <p
-              id="homeGovernmentStatus"
-              role="status"
-              class="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+<p
+  id="homeGovernmentStatus"
+  role="status"
+  class="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+>
+  Job listings from 25 Dec 2026, 10:54 am IST. Confirm current availability before applying.
+</p>
+
+<div
+  id="homeGovernmentJobs"
+  class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+>
+
+    <article
+      data-home-static-job
+      data-expires-at="2027-01-30T23:59:59+05:30"
+      class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+    >
+      <div class="flex items-start gap-3">
+
+        <div class="shrink-0 rounded-xl p-3 bg-blue-50 text-blue-700">
+          <i
+            data-lucide="landmark"
+            class="h-6 w-6"
+            aria-hidden="true"
+          ></i>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="break-words text-base font-extrabold leading-snug">
+            <a
+              href="/jobs/data-entry-operator-grade-a-2026"
+              class="hover:text-blue-700 hover:underline"
             >
-              Job listings from 14 Dec 2026, 10:48 am IST. Confirm current availability before
-              applying.
-            </p>
+              Data Entry Operator Grade A 2026
+            </a>
+          </h3>
 
-            <div
-              id="homeGovernmentJobs"
-              class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          <p class="mt-1 break-words text-sm text-slate-500">
+            PGIMER, Chandigarh
+          </p>
+        </div>
+
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
+          full-time
+        </span>
+
+
+              <span class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                Source checked
+              </span>
+
+
+      </div>
+
+      <div class="mt-4 flex-1 space-y-3 pb-5">
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="map-pin"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Chandigarh, India
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="wallet"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          ₹25,500–₹81,100 per month (Level 4, 7th CPC)
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="graduation-cap"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          12th Standard pass or equivalent. Must possess a speed of not less than 8,000 key depress…
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="accessibility"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Deaf &amp; Hard-of-Hearing candidates eligible
+        </span>
+      </div>
+
+
+      </div>
+
+      <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
+
+        <p class="text-xs font-medium text-slate-500">
+          Last date: 30 Jan 2027
+        </p>
+
+        <a
+          href="/jobs/data-entry-operator-grade-a-2026"
+          aria-label="View job details: Data Entry Operator Grade A 2026"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          View Job Details
+
+          <i
+            data-lucide="arrow-right"
+            class="h-4 w-4 shrink-0"
+            aria-hidden="true"
+          ></i>
+        </a>
+
+      </div>
+    </article>
+
+
+    <article
+      data-home-static-job
+      data-expires-at="2027-01-30T23:59:59+05:30"
+      class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+    >
+      <div class="flex items-start gap-3">
+
+        <div class="shrink-0 rounded-xl p-3 bg-blue-50 text-blue-700">
+          <i
+            data-lucide="landmark"
+            class="h-6 w-6"
+            aria-hidden="true"
+          ></i>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="break-words text-base font-extrabold leading-snug">
+            <a
+              href="/jobs/junior-technician-telemedicine-2026"
+              class="hover:text-blue-700 hover:underline"
             >
-              <article
-                data-home-static-job
-                data-expires-at="2026-12-26T23:59:59+05:30"
-                class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
-              >
-                <div class="flex items-start gap-3">
-                  <div class="shrink-0 rounded-xl p-3 bg-blue-50 text-blue-700">
-                    <i data-lucide="landmark" class="h-6 w-6" aria-hidden="true"></i>
-                  </div>
+              Junior Technician (Telemedicine) 2026
+            </a>
+          </h3>
 
-                  <div class="min-w-0 flex-1">
-                    <h3 class="break-words text-base font-extrabold leading-snug">
-                      <a
-                        href="/jobs/junior-office-assistant-it"
-                        class="hover:text-blue-700 hover:underline"
-                      >
-                        Junior Office Assistant (IT)
-                      </a>
-                    </h3>
+          <p class="mt-1 break-words text-sm text-slate-500">
+            PGIMER, Chandigarh
+          </p>
+        </div>
 
-                    <p class="mt-1 break-words text-sm text-slate-500">
-                      Himachal Pradesh Public Works Department (HPPWD)
-                    </p>
-                  </div>
-                </div>
+      </div>
 
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <span
-                    class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700"
-                  >
-                    full-time
-                  </span>
+      <div class="mt-4 flex flex-wrap gap-2">
 
-                  <span
-                    class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-                  >
-                    Source checked
-                  </span>
-                </div>
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
+          full-time
+        </span>
 
-                <div class="mt-4 flex-1 space-y-3 pb-5">
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
 
-                    <span class="min-w-0 break-words"> Across Himachal Pradesh </span>
-                  </div>
+              <span class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                Source checked
+              </span>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="wallet" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
 
-                    <span class="min-w-0 break-words">
-                      ₹12,500 per month (fixed, Job Trainee basis)
-                    </span>
-                  </div>
+      </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="graduation-cap"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
+      <div class="mt-4 flex-1 space-y-3 pb-5">
 
-                    <span class="min-w-0 break-words">
-                      10+2 from a recognized Board or University, OR Matriculation with a one-year
-                      or two-year …
-                    </span>
-                  </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="accessibility"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="map-pin"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-                    <span class="min-w-0 break-words">
-                      Deaf &amp; Hard-of-Hearing candidates eligible
-                    </span>
-                  </div>
-                </div>
+        <span class="min-w-0 break-words">
+          Chandigarh, India
+        </span>
+      </div>
 
-                <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
-                  <p class="text-xs font-medium text-slate-500">Last date: 26 Dec 2026</p>
 
-                  <a
-                    href="/jobs/junior-office-assistant-it"
-                    aria-label="View job details: Junior Office Assistant (IT)"
-                    class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
-                  >
-                    View Job Details
 
-                    <i data-lucide="arrow-right" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
-                  </a>
-                </div>
-              </article>
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="wallet"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-              <article
-                data-home-static-job
-                data-expires-at="2026-12-24T18:00:00+05:30"
-                class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
-              >
-                <div class="flex items-start gap-3">
-                  <div class="shrink-0 rounded-xl p-3 bg-blue-50 text-blue-700">
-                    <i data-lucide="landmark" class="h-6 w-6" aria-hidden="true"></i>
-                  </div>
+        <span class="min-w-0 break-words">
+          ₹29,200–₹92,300 per month (Level 5, 7th CPC)
+        </span>
+      </div>
 
-                  <div class="min-w-0 flex-1">
-                    <h3 class="break-words text-base font-extrabold leading-snug">
-                      <a
-                        href="/jobs/rbi-grade-a-officer-general"
-                        class="hover:text-blue-700 hover:underline"
-                      >
-                        RBI Grade A Officer (General)
-                      </a>
-                    </h3>
 
-                    <p class="mt-1 break-words text-sm text-slate-500">
-                      Reserve Bank of India (RBI)
-                    </p>
-                  </div>
-                </div>
 
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <span
-                    class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700"
-                  >
-                    full-time
-                  </span>
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="graduation-cap"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-                  <span
-                    class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-                  >
-                    Source checked
-                  </span>
-                </div>
+        <span class="min-w-0 break-words">
+          Bachelor in Computer Science.
+        </span>
+      </div>
 
-                <div class="mt-4 flex-1 space-y-3 pb-5">
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
 
-                    <span class="min-w-0 break-words"> Across India </span>
-                  </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="wallet" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="accessibility"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-                    <span class="min-w-0 break-words">
-                      ₹62,500 starting basic pay per month, plus applicable allowances.
-                    </span>
-                  </div>
+        <span class="min-w-0 break-words">
+          Deaf &amp; Hard-of-Hearing candidates eligible
+        </span>
+      </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="graduation-cap"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
 
-                    <span class="min-w-0 break-words">
-                      Graduation in any discipline with minimum 55% aggregate marks (45% for
-                      eligible SC/ST/PwB…
-                    </span>
-                  </div>
+      </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="accessibility"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
+      <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
 
-                    <span class="min-w-0 break-words"> Hard-of-Hearing candidates eligible </span>
-                  </div>
-                </div>
+        <p class="text-xs font-medium text-slate-500">
+          Last date: 30 Jan 2027
+        </p>
 
-                <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
-                  <p class="text-xs font-medium text-slate-500">Last date: 24 Dec 2026</p>
+        <a
+          href="/jobs/junior-technician-telemedicine-2026"
+          aria-label="View job details: Junior Technician (Telemedicine) 2026"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          View Job Details
 
-                  <a
-                    href="/jobs/rbi-grade-a-officer-general"
-                    aria-label="View job details: RBI Grade A Officer (General)"
-                    class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
-                  >
-                    View Job Details
+          <i
+            data-lucide="arrow-right"
+            class="h-4 w-4 shrink-0"
+            aria-hidden="true"
+          ></i>
+        </a>
 
-                    <i data-lucide="arrow-right" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
-                  </a>
-                </div>
-              </article>
-            </div>
+      </div>
+    </article>
 
-            <!-- HOME GOVERNMENT JOBS END -->
+
+    <article
+      data-home-static-job
+      data-expires-at="2026-12-26T23:59:59+05:30"
+      class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+    >
+      <div class="flex items-start gap-3">
+
+        <div class="shrink-0 rounded-xl p-3 bg-blue-50 text-blue-700">
+          <i
+            data-lucide="landmark"
+            class="h-6 w-6"
+            aria-hidden="true"
+          ></i>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="break-words text-base font-extrabold leading-snug">
+            <a
+              href="/jobs/junior-office-assistant-it"
+              class="hover:text-blue-700 hover:underline"
+            >
+              Junior Office Assistant (IT)
+            </a>
+          </h3>
+
+          <p class="mt-1 break-words text-sm text-slate-500">
+            Himachal Pradesh Public Works Department (HPPWD)
+          </p>
+        </div>
+
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
+          full-time
+        </span>
+
+
+              <span class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                Source checked
+              </span>
+
+
+      </div>
+
+      <div class="mt-4 flex-1 space-y-3 pb-5">
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="map-pin"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Across Himachal Pradesh
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="wallet"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          ₹12,500 per month (fixed, Job Trainee basis)
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="graduation-cap"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          10+2 from a recognized Board or University, OR Matriculation with a one-year or two-year …
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="accessibility"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Deaf &amp; Hard-of-Hearing candidates eligible
+        </span>
+      </div>
+
+
+      </div>
+
+      <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
+
+        <p class="text-xs font-medium text-slate-500">
+          Last date: 26 Dec 2026
+        </p>
+
+        <a
+          href="/jobs/junior-office-assistant-it"
+          aria-label="View job details: Junior Office Assistant (IT)"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          View Job Details
+
+          <i
+            data-lucide="arrow-right"
+            class="h-4 w-4 shrink-0"
+            aria-hidden="true"
+          ></i>
+        </a>
+
+      </div>
+    </article>
+
+</div>
+
+<!-- HOME GOVERNMENT JOBS END -->
           </section>
 
           <!-- PRIVATE JOBS -->
@@ -978,112 +1268,151 @@
 
             <!-- HOME PRIVATE JOBS START -->
 
-            <p
-              id="homePrivateStatus"
-              role="status"
-              class="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+<p
+  id="homePrivateStatus"
+  role="status"
+  class="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600"
+>
+  Job listings from 25 Dec 2026, 10:54 am IST. Confirm current availability before applying.
+</p>
+
+<div
+  id="homePrivateJobs"
+  class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+>
+
+    <article
+      data-home-static-job
+      data-expires-at=""
+      class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+    >
+      <div class="flex items-start gap-3">
+
+        <div class="shrink-0 rounded-xl p-3 bg-emerald-50 text-emerald-700">
+          <i
+            data-lucide="building-2"
+            class="h-6 w-6"
+            aria-hidden="true"
+          ></i>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="break-words text-base font-extrabold leading-snug">
+            <a
+              href="/jobs/field-marketing-order-booking-executive"
+              class="hover:text-blue-700 hover:underline"
             >
-              Job listings from 14 Dec 2026, 10:48 am IST. Confirm current availability before
-              applying.
-            </p>
+              Field Marketing &amp; Order Booking Executive
+            </a>
+          </h3>
 
-            <div
-              id="homePrivateJobs"
-              class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-            >
-              <article
-                data-home-static-job
-                data-expires-at=""
-                class="flex h-full min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
-              >
-                <div class="flex items-start gap-3">
-                  <div class="shrink-0 rounded-xl p-3 bg-emerald-50 text-emerald-700">
-                    <i data-lucide="building-2" class="h-6 w-6" aria-hidden="true"></i>
-                  </div>
+          <p class="mt-1 break-words text-sm text-slate-500">
+            Vinayak Trading
+          </p>
+        </div>
 
-                  <div class="min-w-0 flex-1">
-                    <h3 class="break-words text-base font-extrabold leading-snug">
-                      <a
-                        href="/jobs/field-marketing-order-booking-executive"
-                        class="hover:text-blue-700 hover:underline"
-                      >
-                        Field Marketing &amp; Order Booking Executive
-                      </a>
-                    </h3>
+      </div>
 
-                    <p class="mt-1 break-words text-sm text-slate-500">Vinayak Trading</p>
-                  </div>
-                </div>
+      <div class="mt-4 flex flex-wrap gap-2">
 
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <span
-                    class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700"
-                  >
-                    full-time
-                  </span>
+        <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">
+          full-time
+        </span>
 
-                  <span
-                    class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
-                  >
-                    Source checked
-                  </span>
-                </div>
 
-                <div class="mt-4 flex-1 space-y-3 pb-5">
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
+              <span class="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                Source checked
+              </span>
 
-                    <span class="min-w-0 break-words">
-                      Ambernath East, Mumbai Metropolitan Region, Maharashtra
-                    </span>
-                  </div>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i data-lucide="wallet" class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
+      </div>
 
-                    <span class="min-w-0 break-words"> ₹13,000 per month </span>
-                  </div>
+      <div class="mt-4 flex-1 space-y-3 pb-5">
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="graduation-cap"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
 
-                    <span class="min-w-0 break-words"> Minimum 10th Pass </span>
-                  </div>
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="map-pin"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-                  <div class="flex items-start gap-2 text-sm text-slate-600">
-                    <i
-                      data-lucide="accessibility"
-                      class="mt-0.5 h-4 w-4 shrink-0"
-                      aria-hidden="true"
-                    ></i>
+        <span class="min-w-0 break-words">
+          Ambernath East, Mumbai Metropolitan Region, Maharashtra
+        </span>
+      </div>
 
-                    <span class="min-w-0 break-words">
-                      Deaf &amp; Hard-of-Hearing candidates eligible
-                    </span>
-                  </div>
-                </div>
 
-                <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
-                  <p class="text-xs font-medium text-slate-500">Posted: 11 Dec 2026</p>
 
-                  <a
-                    href="/jobs/field-marketing-order-booking-executive"
-                    aria-label="View job details: Field Marketing &amp; Order Booking Executive"
-                    class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
-                  >
-                    View Job Details
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="wallet"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
 
-                    <i data-lucide="arrow-right" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
-                  </a>
-                </div>
-              </article>
-            </div>
+        <span class="min-w-0 break-words">
+          ₹13,000 per month
+        </span>
+      </div>
 
-            <!-- HOME PRIVATE JOBS END -->
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="graduation-cap"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Minimum 10th Pass
+        </span>
+      </div>
+
+
+
+      <div class="flex items-start gap-2 text-sm text-slate-600">
+        <i
+          data-lucide="accessibility"
+          class="mt-0.5 h-4 w-4 shrink-0"
+          aria-hidden="true"
+        ></i>
+
+        <span class="min-w-0 break-words">
+          Deaf &amp; Hard-of-Hearing candidates eligible
+        </span>
+      </div>
+
+
+      </div>
+
+      <div class="mt-auto space-y-3 border-t border-slate-100 pt-4">
+
+        <p class="text-xs font-medium text-slate-500">
+          Posted: 11 Dec 2026
+        </p>
+
+        <a
+          href="/jobs/field-marketing-order-booking-executive"
+          aria-label="View job details: Field Marketing &amp; Order Booking Executive"
+          class="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          View Job Details
+
+          <i
+            data-lucide="arrow-right"
+            class="h-4 w-4 shrink-0"
+            aria-hidden="true"
+          ></i>
+        </a>
+
+      </div>
+    </article>
+
+</div>
+
+<!-- HOME PRIVATE JOBS END -->
           </section>
 
           <div class="mt-10 text-center">
@@ -1139,7 +1468,99 @@
           </noscript>
         </div>
       </section>
+      <!-- ENGLISH ACADEMY PROMOTION -->
+      <section aria-labelledby="academyTitle" class="bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <div
+          data-reveal
+          class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl border border-blue-100 bg-linear-to-br from-blue-50 via-white to-indigo-50 p-6 sm:p-10 lg:p-12"
+        >
+          <div class="grid items-center gap-8 lg:grid-cols-2">
+            <!-- Academy Content -->
+            <div>
+              <div
+                class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-xs font-bold text-blue-700"
+              >
+                <i data-lucide="graduation-cap" class="h-5 w-5" aria-hidden="true"></i>
+                Deaf English Learning Academy
+              </div>
 
+              <h2
+                id="academyTitle"
+                class="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl"
+              >
+                Want to improve
+                <span class="text-blue-700">your English?</span>
+              </h2>
+
+              <p class="mt-4 leading-relaxed text-slate-600">
+                Build your confidence in English grammar, writing and professional communication
+                through accessible learning designed for Deaf students.
+              </p>
+
+              <div class="mt-7 flex flex-wrap gap-3">
+                <a
+                  href="/learn-english"
+                  class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white transition hover:bg-blue-800"
+                >
+                  Discover English Academy
+                  <i data-lucide="arrow-right" class="h-5 w-5" aria-hidden="true"></i>
+                </a>
+
+                <a
+                  href="https://academy.deafjobs.in"
+                  class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
+                >
+                  <i data-lucide="log-in" class="h-5 w-5" aria-hidden="true"></i>
+                  Academy Login
+                </a>
+              </div>
+            </div>
+
+            <!-- Learning Features -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+              <div
+                class="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm transition hover:shadow-lg motion-safe:hover:-translate-y-1"
+              >
+                <i data-lucide="book-open" class="h-8 w-8 text-blue-600" aria-hidden="true"></i>
+                <h3 class="mt-4 font-bold">English Grammar</h3>
+                <p class="mt-2 text-sm text-slate-600">Basic to advanced learning.</p>
+              </div>
+
+              <div
+                class="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition hover:shadow-lg motion-safe:hover:-translate-y-1"
+              >
+                <i data-lucide="video" class="h-8 w-8 text-emerald-600" aria-hidden="true"></i>
+                <h3 class="mt-4 font-bold">Live Classes</h3>
+                <p class="mt-2 text-sm text-slate-600">Learn with teacher guidance.</p>
+              </div>
+
+              <div
+                class="rounded-2xl border border-purple-100 bg-white p-5 shadow-sm transition hover:shadow-lg motion-safe:hover:-translate-y-1"
+              >
+                <i
+                  data-lucide="notebook-pen"
+                  class="h-8 w-8 text-purple-600"
+                  aria-hidden="true"
+                ></i>
+                <h3 class="mt-4 font-bold">Practice &amp; Tests</h3>
+                <p class="mt-2 text-sm text-slate-600">Worksheets and assessments.</p>
+              </div>
+
+              <div
+                class="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition hover:shadow-lg motion-safe:hover:-translate-y-1"
+              >
+                <i
+                  data-lucide="briefcase-business"
+                  class="h-8 w-8 text-amber-600"
+                  aria-hidden="true"
+                ></i>
+                <h3 class="mt-4 font-bold">Job Communication</h3>
+                <p class="mt-2 text-sm text-slate-600">Build professional English skills.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       <!-- WHATSAPP CHANNEL -->
       <section class="bg-emerald-50 px-4 py-8 sm:px-6 lg:px-8">
         <div

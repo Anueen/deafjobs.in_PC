@@ -100,6 +100,12 @@ export function protectPage(onReady) {
       "A89KwDYV3fU8JqI4CsCtpx3I1qW2",
       "nZT9eW1CyGXQq0GvrjP3UjKonPK2",
       "4KuGpJ0NJic82a3pwxQJkzbM9al2",
+
+      // English Academy — Development
+      "jx97pEgvk1NFhMKJaQjwR4Wl32E2",
+
+      // English Academy — Production
+      "i7deet6B1xaoS1nhrCCaBmuiKbJ3",
     ];
 
     if (restrictedBackendUids.includes(user.uid)) {
