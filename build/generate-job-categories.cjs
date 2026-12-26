@@ -103,7 +103,7 @@ const ALL_JOBS = Object.freeze({
   filter: "all",
   name: "All Jobs",
 
-  title: "Jobs for Deaf & Hard-of-Hearing in India",
+  title: "Latest Jobs for Deaf & Hard-of-Hearing Candidates",
 
   heading: "Jobs for Deaf and Hard-of-Hearing Candidates in India",
 
