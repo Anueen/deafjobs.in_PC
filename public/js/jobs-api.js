@@ -218,14 +218,227 @@ function eligibility(data) {
 
   return "Eligibility not confirmed";
 }
+const APPLICATION_MODE_LABELS = Object.freeze({
+  "": "Not Specified",
+  online: "Online",
+  offline: "Offline",
+  "walk-in": "Walk-in Interview",
+  "online-offline": "Online & Offline",
+});
 
+function normalizeApplicationMode(value) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  const mode = value.trim().toLowerCase();
+
+  return Object.hasOwn(APPLICATION_MODE_LABELS, mode) ? mode : "";
+}
 // ==========================================
 // NORMALIZE FIRESTORE DOCUMENT
 // ==========================================
+function normalizeAccessibilityStatus(value, schemaVersion) {
+  if (value === true) {
+    return true;
+  }
+
+  if (schemaVersion === 2 && value === false) {
+    return false;
+  }
+
+  return null;
+}
+
+function normalizeAccessibilityCount(value, max = 1000000) {
+  if (value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  if (typeof value !== "number" && typeof value !== "string") {
+    return null;
+  }
+
+  const text = String(value).trim();
+
+  if (!/^\d+$/.test(text)) {
+    return null;
+  }
+
+  const number = Number(text);
+
+  return Number.isInteger(number) && number >= 1 && number <= max ? number : null;
+}
+
+function normalizeSalary(data) {
+  const allowedTypes = [
+    "",
+    "fixed",
+    "range",
+    "pay-level",
+    "stipend",
+    "negotiable",
+    "not-disclosed",
+  ];
+
+  const periodLabels = {
+    hourly: "per hour",
+    daily: "per day",
+    weekly: "per week",
+    monthly: "per month",
+    yearly: "per year",
+  };
+
+  const rawType = text(data.salaryType).toLowerCase();
+  const rawPeriod = text(data.salaryPeriod).toLowerCase();
+
+  const salaryType = allowedTypes.includes(rawType) ? rawType : "";
+
+  const salaryPeriod =
+    ["fixed", "range", "stipend"].includes(salaryType) && Object.hasOwn(periodLabels, rawPeriod)
+      ? rawPeriod
+      : "";
+
+  const salaryAmount = ["fixed", "stipend"].includes(salaryType)
+    ? normalizeAccessibilityCount(data.salaryAmount, 100000000)
+    : null;
+
+  let salaryMin =
+    salaryType === "range" ? normalizeAccessibilityCount(data.salaryMin, 100000000) : null;
+
+  let salaryMax =
+    salaryType === "range" ? normalizeAccessibilityCount(data.salaryMax, 100000000) : null;
+
+  if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
+    salaryMin = null;
+    salaryMax = null;
+  }
+
+  const salaryPayLevel = salaryType === "pay-level" ? text(data.salaryPayLevel) : "";
+
+  const formatAmount = (value) => `₹${value.toLocaleString("en-IN")}`;
+
+  const suffix = salaryPeriod ? ` ${periodLabels[salaryPeriod]}` : "";
+
+  let salary = "";
+
+  switch (salaryType) {
+    case "fixed":
+      if (salaryAmount !== null && salaryPeriod) {
+        salary = `${formatAmount(salaryAmount)}${suffix}`;
+      }
+      break;
+
+    case "range":
+      if (salaryMin !== null && salaryMax !== null && salaryPeriod) {
+        salary = `${formatAmount(salaryMin)}–${formatAmount(salaryMax)}${suffix}`;
+      }
+      break;
+
+    case "stipend":
+      if (salaryAmount !== null && salaryPeriod) {
+        salary = `${formatAmount(salaryAmount)}${suffix} (Stipend)`;
+      }
+      break;
+
+    case "pay-level":
+      salary = salaryPayLevel;
+      break;
+
+    case "negotiable":
+      salary = "Negotiable";
+      break;
+
+    case "not-disclosed":
+      salary = "Not disclosed";
+      break;
+
+    default:
+      salary = text(data.salary);
+  }
+
+  return {
+    salary,
+    salaryType,
+    salaryAmount,
+    salaryMin,
+    salaryMax,
+    salaryPeriod,
+    salaryPayLevel,
+  };
+}
+
+function normalizePostVacancies(data, reservationConfirmed) {
+  if (!Array.isArray(data.postVacancies)) {
+    return [];
+  }
+
+  return data.postVacancies
+    .slice(0, 50)
+    .filter(
+      (post) => post && typeof post === "object" && !Array.isArray(post) && text(post.postName),
+    )
+    .map((post) => {
+      const vacancies = normalizeAccessibilityCount(post.vacancies);
+
+      let pwbdVacancies = reservationConfirmed
+        ? normalizeAccessibilityCount(post.pwbdVacancies)
+        : null;
+
+      let deafHhVacancies = reservationConfirmed
+        ? normalizeAccessibilityCount(post.deafHhVacancies)
+        : null;
+
+      if (vacancies !== null && pwbdVacancies !== null && pwbdVacancies > vacancies) {
+        pwbdVacancies = null;
+      }
+
+      if (
+        deafHhVacancies !== null &&
+        ((vacancies !== null && deafHhVacancies > vacancies) ||
+          (pwbdVacancies !== null && deafHhVacancies > pwbdVacancies))
+      ) {
+        deafHhVacancies = null;
+      }
+
+      return {
+        postName: text(post.postName),
+        vacancies,
+        pwbdVacancies,
+        deafHhVacancies,
+      };
+    });
+}
 
 function normalizeJob(snapshot) {
   const data = snapshot.data();
 
+  const schemaVersion = data.accessibilitySchemaVersion;
+
+  const accessibilityStatus = {
+    deafEligible: normalizeAccessibilityStatus(data.deafEligible, schemaVersion),
+
+    hhEligible: normalizeAccessibilityStatus(data.hhEligible, schemaVersion),
+
+    pwbdReservation: normalizeAccessibilityStatus(data.pwbdReservation, schemaVersion),
+
+    writtenInterview: normalizeAccessibilityStatus(data.writtenInterview, schemaVersion),
+
+    islSupport: normalizeAccessibilityStatus(data.islSupport, schemaVersion),
+
+    textCommunication: normalizeAccessibilityStatus(data.textCommunication, schemaVersion),
+
+    disabilityCertificateRequired: normalizeAccessibilityStatus(
+      data.disabilityCertificateRequired,
+      schemaVersion,
+    ),
+  };
+
+  const salaryInformation = normalizeSalary(data);
+
+  const postVacancies = normalizePostVacancies(data, accessibilityStatus.pwbdReservation === true);
+
+  const applicationMode = normalizeApplicationMode(data.applicationMode);
   const accessibility = [];
 
   if (data.writtenInterview === true) {
@@ -279,8 +492,13 @@ function normalizeJob(snapshot) {
     qualification: text(data.qualification),
     ageLimit: text(data.ageLimit),
 
-    salary: text(data.salary),
-    vacancies: data.vacancies ?? null,
+    // Structured salary information
+    ...salaryInformation,
+
+    // Vacancy information
+    vacancies: normalizeAccessibilityCount(data.vacancies),
+
+    postVacancies,
 
     description: text(data.description),
 
@@ -296,27 +514,51 @@ function normalizeJob(snapshot) {
     // DISABILITY ELIGIBILITY
     // ==========================================
 
-    deafEligible: typeof data.deafEligible === "boolean" ? data.deafEligible : null,
+    deafEligible: accessibilityStatus.deafEligible,
 
-    hhEligible: typeof data.hhEligible === "boolean" ? data.hhEligible : null,
+    hhEligible: accessibilityStatus.hhEligible,
 
-    pwbdReservationAvailable:
-      typeof data.pwbdReservation === "boolean" ? data.pwbdReservation : null,
+    pwbdReservationAvailable: accessibilityStatus.pwbdReservation,
 
-    // Preserve existing compatibility
+    // Preserve existing public compatibility
     deafEligibility: eligibility(data),
 
-    pwbdReservation: data.pwbdReservation === true ? "Available" : "",
+    pwbdReservation: accessibilityStatus.pwbdReservation === true ? "Available" : "",
+
+    // Reserved vacancy information
+    pwbdVacancies:
+      accessibilityStatus.pwbdReservation === true
+        ? normalizeAccessibilityCount(data.pwbdVacancies)
+        : null,
+
+    deafHhVacancies:
+      accessibilityStatus.pwbdReservation === true
+        ? normalizeAccessibilityCount(data.deafHhVacancies)
+        : null,
+
+    // Disability certificate requirements
+    disabilityCertificateRequired: accessibilityStatus.disabilityCertificateRequired,
+
+    minimumDisabilityPercentage:
+      accessibilityStatus.disabilityCertificateRequired === true
+        ? normalizeAccessibilityCount(data.minimumDisabilityPercentage, 100)
+        : null,
 
     // ==========================================
     // ACCESSIBILITY SUPPORT
     // ==========================================
 
-    writtenInterview: data.writtenInterview === true,
+    // Preserve existing public Boolean properties
+    writtenInterview: accessibilityStatus.writtenInterview === true,
 
-    islSupport: data.islSupport === true,
+    islSupport: accessibilityStatus.islSupport === true,
 
-    textCommunication: data.textCommunication === true,
+    textCommunication: accessibilityStatus.textCommunication === true,
+
+    // Complete three-state accessibility information
+    accessibilityStatus,
+
+    accessibilitySchemaVersion: schemaVersion === 2 ? 2 : 1,
 
     accessibilityConfirmed: accessibility.length > 0,
 
@@ -324,14 +566,44 @@ function normalizeJob(snapshot) {
 
     accessibilityNotes: text(data.accessibilityNotes),
 
+    // ==========================================
+    // APPLICATION INFORMATION
+    // ==========================================
+
+    applicationMode,
+
+    applicationModeLabel: APPLICATION_MODE_LABELS[applicationMode],
+
     applicationFee: text(data.applicationFee),
 
+    applicationStartDate: text(data.applicationStartDate),
+
+    // Application links
     applyUrl: text(data.applyUrl),
+
+    officialWebsiteUrl: text(data.officialWebsiteUrl),
+
     notificationUrl: text(data.notificationUrl),
+
+    applicationFormUrl: text(data.applicationFormUrl),
+
     sourceUrl: text(data.sourceUrl),
+
+    // Offline application
+    applicationAddress: text(data.applicationAddress),
 
     applicationInstructions: text(data.applicationInstructions),
 
+    // Walk-in interview
+    walkInDate: text(data.walkInDate),
+
+    walkInTime: text(data.walkInTime),
+
+    walkInVenue: text(data.walkInVenue),
+
+    walkInDocuments: text(data.walkInDocuments),
+
+    // Official source verification
     verified: data.sourceVerified === true,
 
     postedDate: indiaDate(data.publishedAt || data.createdAt),

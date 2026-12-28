@@ -262,8 +262,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const workModeMatches = !state.workMode || job.workMode === state.workMode;
 
         const accessibilityMatches =
-          !state.accessibility || (job.accessibilityConfirmed === true && job.demo !== true);
-
+          !state.accessibility || portal.hasConfirmedAccessibilitySupport(job);
         return (
           searchMatches &&
           locationMatches &&

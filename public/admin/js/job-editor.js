@@ -80,7 +80,7 @@ async function requestSeoDeployment() {
 }
 const params = new URLSearchParams(location.search);
 
-const TOTAL_STEPS = 9;
+const TOTAL_STEPS = 10;
 
 let jobId = params.get("id");
 
@@ -110,13 +110,29 @@ const initialData = {
   experience: "",
   ageLimit: "",
 
-  deafEligible: false,
-  hhEligible: false,
-  pwbdReservation: false,
-  writtenInterview: false,
-  islSupport: false,
-  textCommunication: false,
+  // Disability eligibility
+  deafEligible: null,
+  hhEligible: null,
+  pwbdReservation: null,
+
+  // Accessibility support
+  writtenInterview: null,
+  islSupport: null,
+  textCommunication: null,
+
+  // Disability certificate requirements
+  disabilityCertificateRequired: null,
+  minimumDisabilityPercentage: "",
+
+  // Reserved vacancies
+  pwbdVacancies: "",
+  deafHhVacancies: "",
+
+  // Accessibility information
   accessibilityNotes: "",
+
+  // Accessibility schema version
+  accessibilitySchemaVersion: 2,
 
   description: "",
   responsibilities: "",
@@ -125,20 +141,98 @@ const initialData = {
   seoTitle: "",
   seoDescription: "",
 
+  // Salary information
   salary: "",
+  salaryType: "",
+  salaryAmount: "",
+  salaryMin: "",
+  salaryMax: "",
+  salaryPeriod: "",
+  salaryPayLevel: "",
+
+  // Vacancy information
   vacancies: "",
+  postVacancies: [],
+  // Application fee
   applicationFee: "",
 
+  // Application information
+  applicationMode: "",
+
+  applicationStartDate: "",
   deadline: "",
   deadlineTime: "",
+
+  // Application links
   applyUrl: "",
+  officialWebsiteUrl: "",
   notificationUrl: "",
+  applicationFormUrl: "",
   sourceUrl: "",
+
+  // Offline application
+  applicationAddress: "",
+  applicationInstructions: "",
+
+  // Walk-in interview
+  walkInDate: "",
+  walkInTime: "",
+  walkInVenue: "",
+  walkInDocuments: "",
+
+  // Official verification
   sourceVerified: false,
 };
 
 let data = { ...initialData };
 
+const SALARY_TYPES = [
+  ["", "Not Specified"],
+  ["fixed", "Fixed Salary"],
+  ["range", "Salary Range"],
+  ["pay-level", "Government Pay Level"],
+  ["stipend", "Stipend"],
+  ["negotiable", "Negotiable"],
+  ["not-disclosed", "Not Disclosed"],
+];
+
+const SALARY_PERIODS = [
+  ["", "Not Specified"],
+  ["hourly", "Per Hour"],
+  ["daily", "Per Day"],
+  ["weekly", "Per Week"],
+  ["monthly", "Per Month"],
+  ["yearly", "Per Year"],
+];
+
+const APPLICATION_MODES = [
+  ["", "Not Specified"],
+  ["online", "Online"],
+  ["offline", "Offline"],
+  ["walk-in", "Walk-in Interview"],
+  ["online-offline", "Online & Offline"],
+];
+const ACCESSIBILITY_OPTIONS = [
+  ["", "Not Specified"],
+  ["true", "Yes"],
+  ["false", "No"],
+];
+
+const ACCESSIBILITY_BOOLEAN_FIELDS = [
+  "deafEligible",
+  "hhEligible",
+  "pwbdReservation",
+  "writtenInterview",
+  "islSupport",
+  "textCommunication",
+  "disabilityCertificateRequired",
+];
+
+const ACCESSIBILITY_NUMBER_FIELDS = [
+  "minimumDisabilityPercentage",
+  "pwbdVacancies",
+  "deafHhVacancies",
+];
 // ==========================================
 // STEP CONFIGURATION
 // ==========================================
@@ -177,7 +271,7 @@ const steps = [
   {
     label: "Salary & vacancies",
     icon: "wallet",
-    description: "Provide salary, vacancy count and application fees.",
+    description: "Specify salary structure, vacancy details and application fees.",
   },
 
   {
@@ -190,6 +284,12 @@ const steps = [
     label: "Media & Branding",
     icon: "images",
     description: "Add company logo and job thumbnail.",
+  },
+
+  {
+    label: "SEO",
+    icon: "search",
+    description: "Customize search engine titles and descriptions.",
   },
 
   {
@@ -238,10 +338,36 @@ function capitalize(value) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
+function syncCompletedSteps() {
+  // Remove completion from sections that are no longer valid.
+  for (const index of completedSteps) {
+    if (index === TOTAL_STEPS - 1) {
+      continue;
+    }
+
+    if (validateStep(index, true)) {
+      completedSteps.delete(index);
+    }
+  }
+
+  // Review completion requires every preceding section
+  // to remain valid.
+  if (completedSteps.size < TOTAL_STEPS || dirty) {
+    completedSteps.delete(TOTAL_STEPS - 1);
+  }
+}
+
+function hasUnsavedChanges() {
+  return dirty || hasPendingMedia();
+}
+
 function markDirty() {
   dirty = true;
 
   completedSteps.delete(currentStep);
+  completedSteps.delete(TOTAL_STEPS - 1);
+
+  syncCompletedSteps();
 
   updateSaveIndicator("Unsaved changes");
 
@@ -251,6 +377,12 @@ function markDirty() {
 
 function updateSaveIndicator(message) {
   $("saveIndicatorText").textContent = message;
+
+  const badge = $("unsavedBadge");
+
+  if (badge) {
+    badge.classList.toggle("hidden", !dirty && !hasPendingMedia());
+  }
 }
 
 function todayIndia() {
@@ -270,6 +402,48 @@ function todayIndia() {
 // INPUT FIELD
 // ==========================================
 
+function getFieldValidationError(config, value) {
+  const text = String(value ?? "").trim();
+
+  if (!text) {
+    return config.required ? `${config.label} is required.` : "";
+  }
+
+  if (config.maxLength && text.length > config.maxLength) {
+    return `Maximum ${config.maxLength} characters allowed.`;
+  }
+
+  if (config.type === "url" && !validUrl(text)) {
+    return "Enter a valid HTTPS URL.";
+  }
+
+  if (config.type === "number") {
+    const number = Number(text);
+
+    if (!Number.isInteger(number)) {
+      return "Enter a valid whole number.";
+    }
+
+    if (config.min !== undefined && number < config.min) {
+      return `Minimum allowed value is ${config.min}.`;
+    }
+
+    if (config.max !== undefined && number > config.max) {
+      return `Maximum allowed value is ${config.max}.`;
+    }
+  }
+
+  if (config.type === "date" && !validDate(text)) {
+    return "Enter a valid date.";
+  }
+
+  if (config.type === "time" && !validDeadlineTime(text)) {
+    return "Enter a valid time.";
+  }
+
+  return "";
+}
+
 function field(config) {
   const wrapper = element(
     "div",
@@ -288,7 +462,9 @@ function field(config) {
   label.htmlFor = `field-${config.key}`;
 
   if (config.required) {
-    label.append(element("span", "ml-1 text-red-500", "*"));
+    label.append(element("span", "ml-2 text-[10px] font-medium text-red-600", "(Required)"));
+  } else {
+    label.append(element("span", "ml-2 text-[10px] font-normal text-slate-500", "(Optional)"));
   }
 
   let control;
@@ -341,28 +517,60 @@ function field(config) {
     control.max = config.max;
   }
 
+  const errorMessage = element("p", "mt-1 hidden text-xs font-medium text-red-600");
+
+  errorMessage.id = `error-${config.key}`;
+  errorMessage.setAttribute("aria-live", "polite");
+
+  let touched = false;
+
+  function validateControl() {
+    const error = control.validity.badInput
+      ? "Enter a valid value."
+      : getFieldValidationError(config, control.value);
+
+    errorMessage.textContent = error;
+    errorMessage.classList.toggle("hidden", !error);
+
+    control.classList.toggle("border-red-500", Boolean(error));
+    control.classList.toggle("border-slate-200", !error);
+
+    if (error) {
+      control.setAttribute("aria-invalid", "true");
+    } else {
+      control.removeAttribute("aria-invalid");
+    }
+
+    return !error;
+  }
+
+  control.addEventListener("blur", () => {
+    touched = true;
+    validateControl();
+  });
+
   control.addEventListener("input", () => {
     data[config.key] = control.value;
+
+    if (touched) {
+      validateControl();
+    }
 
     markDirty();
   });
 
-  wrapper.append(label, control);
+  control.setAttribute("aria-describedby", errorMessage.id);
 
-  if (["description", "responsibilities", "skills"].includes(config.key)) {
-    wrapper.append(createAiAssistant(config, control));
-  }
+  wrapper.append(label, control, errorMessage);
 
   if (config.help) {
-    wrapper.append(
-      element(
-        "p",
+    const helpMessage = element("p", "mt-1 text-[11px] leading-4 text-slate-500", config.help);
 
-        "mt-1 text-[11px] leading-4 text-slate-500",
+    helpMessage.id = `help-${config.key}`;
 
-        config.help,
-      ),
-    );
+    control.setAttribute("aria-describedby", `${helpMessage.id} ${errorMessage.id}`);
+
+    wrapper.append(helpMessage);
   }
 
   return wrapper;
@@ -833,7 +1041,145 @@ function createJobUrlPreview() {
 
   return wrapper;
 }
+function showJsonImportPreview(nextData, count) {
+  return new Promise((resolve) => {
+    const previousFocus = document.activeElement;
 
+    const changedFields = Object.keys(nextData).filter(
+      (key) => JSON.stringify(nextData[key]) !== JSON.stringify(data[key]),
+    );
+
+    const dialog = document.createElement("dialog");
+
+    dialog.className = "fixed inset-0 m-auto w-11/12 max-w-2xl rounded-xl bg-white p-0 shadow-xl";
+
+    dialog.style.maxHeight = "90vh";
+    dialog.setAttribute("aria-labelledby", "json-preview-title");
+
+    dialog.innerHTML = `
+      <div class="border-b p-5">
+        <h2 id="json-preview-title"
+            class="text-lg font-bold text-gray-900">
+          JSON Import Preview
+        </h2>
+        <p class="mt-1 text-sm text-gray-500">
+          Review the changes before importing.
+        </p>
+      </div>
+
+      <div class="p-5">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="rounded-lg bg-blue-50 p-3">
+            <p class="text-xs text-blue-700">Valid fields</p>
+            <p class="text-xl font-bold text-blue-900">${count}</p>
+          </div>
+
+          <div class="rounded-lg bg-green-50 p-3">
+            <p class="text-xs text-green-700">Changed fields</p>
+            <p class="text-xl font-bold text-green-900">
+              ${changedFields.length}
+            </p>
+          </div>
+        </div>
+
+        <div id="json-preview-fields"
+             class="space-y-3 overflow-y-auto"
+             style="max-height: 40vh">
+        </div>
+
+        <p class="mt-4 text-xs text-gray-500">
+          Source verification will be reset.
+          Changes are not saved automatically.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-3 border-t p-4">
+        <button type="button" id="json-preview-cancel"
+          class="rounded-lg border px-4 py-2 text-sm font-semibold">
+          Cancel
+        </button>
+
+        <button type="button" id="json-preview-confirm"
+          class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+          Import Fields
+        </button>
+      </div>
+    `;
+
+    const fields = dialog.querySelector("#json-preview-fields");
+
+    const formatValue = (value) => {
+      if (value === "" || value == null) {
+        return "Not specified";
+      }
+
+      if (Array.isArray(value)) {
+        if (!value.length) return "No posts added";
+
+        return value
+          .map((post, index) => {
+            return [
+              `${index + 1}. ${post.postName || "Unnamed post"}`,
+              `Total: ${post.vacancies || "Not specified"}`,
+              `PwBD: ${post.pwbdVacancies || "Not specified"}`,
+              `Deaf / HH: ${post.deafHhVacancies || "Not specified"}`,
+            ].join(" | ");
+          })
+          .join("\n");
+      }
+
+      return String(value);
+    };
+
+    changedFields.forEach((key) => {
+      const item = document.createElement("div");
+
+      item.className = "rounded-lg border p-3";
+
+      const label = document.createElement("p");
+      label.className = "mb-2 text-sm font-bold text-gray-900";
+      label.textContent = key
+        .replace(/([A-Z])/g, " $1")
+        .replace(/^./, (char) => char.toUpperCase());
+
+      const oldValue = document.createElement("p");
+      oldValue.className = "text-xs text-gray-500 break-words";
+      oldValue.textContent = `Existing: ${formatValue(data[key])}`;
+
+      const newValue = document.createElement("p");
+      newValue.className = "mt-1 text-sm text-green-700 break-words";
+      newValue.textContent = `New: ${formatValue(nextData[key])}`;
+
+      item.append(label, oldValue, newValue);
+      fields.append(item);
+    });
+
+    if (!changedFields.length) {
+      fields.textContent = "No field changes detected.";
+    }
+
+    function finish(confirmed) {
+      dialog.close();
+      dialog.remove();
+      previousFocus?.focus();
+      resolve(confirmed);
+    }
+
+    dialog.querySelector("#json-preview-cancel").addEventListener("click", () => finish(false));
+
+    dialog.querySelector("#json-preview-confirm").addEventListener("click", () => finish(true));
+
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      finish(false);
+    });
+
+    document.body.append(dialog);
+    dialog.showModal();
+
+    dialog.querySelector("#json-preview-cancel").focus();
+  });
+}
 function createSmartPaste() {
   const wrapper = element(
     "div",
@@ -856,7 +1202,96 @@ function createSmartPaste() {
   input.maxLength = 50000;
   input.placeholder = 'Paste JSON here: {"title": "..."}';
   input.setAttribute("aria-label", "Job recruitment JSON");
+  const errorBox = element("div", "hidden rounded-lg border border-red-200 bg-red-50 p-4");
 
+  errorBox.id = "smart-paste-errors";
+  errorBox.setAttribute("role", "alert");
+
+  function clearImportErrors() {
+    errorBox.replaceChildren();
+    errorBox.classList.add("hidden");
+
+    input.classList.remove("border-red-500");
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+  function focusJsonField(key) {
+    const fieldName = JSON.stringify(key);
+    const start = input.value.indexOf(fieldName);
+
+    if (start === -1) {
+      input.focus();
+      return;
+    }
+
+    const end = start + fieldName.length;
+
+    input.focus();
+    input.setSelectionRange(start, end);
+  }
+  function showImportErrors(errors) {
+    clearImportErrors();
+
+    const heading = element(
+      "p",
+      "mb-2 text-sm font-bold text-red-800",
+      `Import failed — ${errors.length} error(s)`,
+    );
+
+    const list = element("ul", "space-y-2 text-xs text-red-700");
+
+    errors.forEach((message, index) => {
+      const item = element("li", "rounded border border-red-200 bg-white p-2");
+
+      const fieldKey = Object.keys(initialData)
+        .sort((a, b) => b.length - a.length)
+        .find((key) => {
+          const pattern = new RegExp(`\\b${key}\\b`, "i");
+          return pattern.test(message);
+        });
+
+      const unsupportedField = message.match(/^Unsupported field: (.+)\.$/);
+
+      const targetKey = unsupportedField?.[1] || fieldKey;
+
+      if (targetKey) {
+        const button = element(
+          "button",
+          "w-full cursor-pointer text-left text-xs text-red-700 hover:underline",
+          `${index + 1}. ${message}`,
+        );
+
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+          focusJsonField(targetKey);
+        });
+
+        item.append(button);
+      } else {
+        item.textContent = `${index + 1}. ${message}`;
+      }
+
+      list.append(item);
+    });
+
+    const hint = element(
+      "p",
+      "mb-3 text-xs text-red-700",
+      "Click a field-specific error to locate it in the JSON.",
+    );
+
+    errorBox.append(heading, hint, list);
+    errorBox.classList.remove("hidden");
+
+    input.classList.add("border-red-500");
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", errorBox.id);
+
+    input.focus();
+  }
+
+  input.addEventListener("input", clearImportErrors);
   const importButton = element(
     "button",
     "inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700",
@@ -879,11 +1314,14 @@ function createSmartPaste() {
 
   clearButton.addEventListener("click", () => {
     input.value = "";
+    clearImportErrors();
     clearMessage();
   });
 
-  importButton.addEventListener("click", () => {
+  importButton.addEventListener("click", async () => {
     if (busy || !ready) return;
+
+    clearImportErrors();
 
     if (jobId) {
       showMessage("Smart Paste is available only for new jobs.");
@@ -922,10 +1360,17 @@ function createSmartPaste() {
         seoTitle: 70,
         seoDescription: 160,
         salary: 200,
+        salaryPayLevel: 200,
         applicationFee: 300,
         applyUrl: 2000,
         sourceUrl: 2000,
         notificationUrl: 2000,
+        officialWebsiteUrl: 2000,
+        applicationFormUrl: 2000,
+        applicationAddress: 3000,
+        applicationInstructions: 5000,
+        walkInVenue: 3000,
+        walkInDocuments: 3000,
       };
 
       const allowedOptions = {
@@ -934,12 +1379,46 @@ function createSmartPaste() {
         workMode: ["on-site", "remote", "hybrid"],
         locationCountry: ["", "IN"],
         remoteApplicantCountry: ["", "IN"],
+        applicationMode: APPLICATION_MODES.map(([value]) => value),
+        salaryType: SALARY_TYPES.map(([value]) => value),
+        salaryPeriod: SALARY_PERIODS.map(([value]) => value),
       };
 
       const nextData = { ...data };
       const errors = [];
 
       let count = 0;
+
+      // ==========================================
+      // JSON IMPORT FIELD ALIASES
+      // ==========================================
+
+      const fieldAliases = {
+        applicationUrl: "applyUrl",
+        officialWebsite: "officialWebsiteUrl",
+      };
+
+      for (const [alias, canonical] of Object.entries(fieldAliases)) {
+        if (!Object.hasOwn(imported, alias)) {
+          continue;
+        }
+
+        if (Object.hasOwn(imported, canonical)) {
+          const aliasValue = imported[alias];
+          const canonicalValue = imported[canonical];
+
+          const normalizeValue = (value) => (typeof value === "string" ? value.trim() : value);
+
+          if (normalizeValue(aliasValue) !== normalizeValue(canonicalValue)) {
+            errors.push(`Conflicting values: ${alias} and ${canonical}. Use only ${canonical}.`);
+          }
+        } else {
+          imported[canonical] = imported[alias];
+        }
+
+        // Remove the alias before schema validation.
+        delete imported[alias];
+      }
 
       for (const key of Object.keys(imported)) {
         if (!Object.hasOwn(initialData, key)) {
@@ -948,59 +1427,172 @@ function createSmartPaste() {
       }
 
       for (const key of Object.keys(initialData)) {
-        if (key === "sourceVerified") continue;
         if (!Object.hasOwn(imported, key)) continue;
+
+        if (key === "sourceVerified") {
+          errors.push("sourceVerified cannot be imported. Verify the official source manually.");
+          continue;
+        }
+
+        if (key === "accessibilitySchemaVersion") {
+          errors.push(
+            "accessibilitySchemaVersion is managed automatically and cannot be imported.",
+          );
+          continue;
+        }
 
         const value = imported[key];
 
         try {
-          // Boolean fields
-          if (typeof initialData[key] === "boolean") {
-            const normalized = typeof value === "string" ? value.trim().toLowerCase() : value;
-
-            if (normalized === true || normalized === "true") {
-              nextData[key] = true;
-            } else if (normalized === false || normalized === "false") {
-              nextData[key] = false;
-            } else {
-              throw new Error(`${key} must be true or false.`);
-            }
-          }
-
-          // Vacancy count
-          else if (key === "vacancies") {
-            if (value === null || (typeof value === "string" && !value.trim())) {
+          // Structured salary amounts
+          if (["salaryAmount", "salaryMin", "salaryMax"].includes(key)) {
+            if (value === null || value === "") {
               nextData[key] = "";
             } else {
-              const number = Number(value);
-
               if (
-                !["number", "string"].includes(typeof value) ||
-                !Number.isInteger(number) ||
-                number < 1 ||
-                number > 1000000
+                typeof value !== "number" ||
+                !Number.isInteger(value) ||
+                value < 1 ||
+                value > 100000000
               ) {
-                throw new Error("Vacancies must be an integer from 1 to 1000000.");
+                throw new Error(`${key} must be an integer between 1 and 100000000, or null.`);
               }
 
-              nextData[key] = String(number);
+              nextData[key] = String(value);
             }
           }
 
-          // Text and option fields
+          // Post-wise vacancies
+          else if (key === "postVacancies") {
+            if (value === null) {
+              nextData[key] = [];
+            } else {
+              if (!Array.isArray(value)) {
+                throw new Error("postVacancies must be an array.");
+              }
+
+              if (value.length > 50) {
+                throw new Error("postVacancies cannot contain more than 50 posts.");
+              }
+
+              nextData[key] = value.map((post, index) => {
+                const label = `postVacancies[${index}]`;
+
+                if (!post || typeof post !== "object" || Array.isArray(post)) {
+                  throw new Error(`${label} must be an object.`);
+                }
+
+                const allowedKeys = ["postName", "vacancies", "pwbdVacancies", "deafHhVacancies"];
+
+                for (const field of Object.keys(post)) {
+                  if (!allowedKeys.includes(field)) {
+                    throw new Error(`${label}: Unsupported field ${field}.`);
+                  }
+                }
+
+                if (
+                  typeof post.postName !== "string" ||
+                  !post.postName.trim() ||
+                  post.postName.trim().length > 150
+                ) {
+                  throw new Error(`${label}.postName must contain 1 to 150 characters.`);
+                }
+
+                const normalized = {
+                  postName: post.postName.trim(),
+                };
+
+                for (const field of ["vacancies", "pwbdVacancies", "deafHhVacancies"]) {
+                  const count = post[field];
+
+                  if (count == null || count === "") {
+                    normalized[field] = "";
+                    continue;
+                  }
+
+                  if (
+                    typeof count !== "number" ||
+                    !Number.isInteger(count) ||
+                    count < 1 ||
+                    count > 1000000
+                  ) {
+                    throw new Error(
+                      `${label}.${field} must be an integer between 1 and 1000000, or null.`,
+                    );
+                  }
+
+                  normalized[field] = String(count);
+                }
+
+                return normalized;
+              });
+            }
+          }
+
+          // Three-state accessibility fields
+          else if (ACCESSIBILITY_BOOLEAN_FIELDS.includes(key)) {
+            if (![true, false, null].includes(value)) {
+              throw new Error(`${key} must be true, false or null.`);
+            }
+
+            nextData[key] = value;
+          }
+
+          // Accessibility numbers and total vacancies
+          else if (ACCESSIBILITY_NUMBER_FIELDS.includes(key) || key === "vacancies") {
+            const max = key === "minimumDisabilityPercentage" ? 100 : 1000000;
+
+            if (value === null || value === "") {
+              nextData[key] = "";
+            } else {
+              if (
+                typeof value !== "number" ||
+                !Number.isInteger(value) ||
+                value < 1 ||
+                value > max
+              ) {
+                throw new Error(`${key} must be an integer between 1 and ${max}, or null.`);
+              }
+
+              nextData[key] = String(value);
+            }
+          }
+
+          // Text and dropdown fields
           else {
+            const nonNullableFields = [
+              "title",
+              "organization",
+              "sector",
+              "employmentType",
+              "workMode",
+            ];
+
+            if (value === null && !nonNullableFields.includes(key)) {
+              nextData[key] = "";
+              count++;
+              continue;
+            }
+
             if (typeof value !== "string") {
               throw new Error(`${key} must be text.`);
             }
 
             let text = value.trim();
 
-            // Normalize dropdown values only.
-            if (["sector", "employmentType", "workMode"].includes(key)) {
+            if (
+              [
+                "sector",
+                "employmentType",
+                "workMode",
+                "applicationMode",
+                "salaryType",
+                "salaryPeriod",
+              ].includes(key)
+            ) {
               text = text.toLowerCase();
             }
 
-            // Country codes must remain uppercase.
             if (["locationCountry", "remoteApplicantCountry"].includes(key)) {
               text = text.toUpperCase();
             }
@@ -1017,20 +1609,33 @@ function createSmartPaste() {
               );
             }
 
+            // HTTPS URL validation
             if (
-              ["applyUrl", "sourceUrl", "notificationUrl"].includes(key) &&
+              [
+                "applyUrl",
+                "sourceUrl",
+                "notificationUrl",
+                "officialWebsiteUrl",
+                "applicationFormUrl",
+              ].includes(key) &&
               text &&
               !validUrl(text)
             ) {
               throw new Error(`Invalid HTTPS URL: ${key}.`);
             }
 
-            if (key === "deadline" && text && !validDate(text)) {
-              throw new Error("Deadline must use YYYY-MM-DD.");
+            // Application date validation
+            if (
+              ["applicationStartDate", "deadline", "walkInDate"].includes(key) &&
+              text &&
+              !validDate(text)
+            ) {
+              throw new Error(`${key} must use YYYY-MM-DD.`);
             }
 
-            if (key === "deadlineTime" && text && !validDeadlineTime(text)) {
-              throw new Error("Closing time must use HH:mm in 24-hour IST format.");
+            // Application time validation
+            if (["deadlineTime", "walkInTime"].includes(key) && text && !validDeadlineTime(text)) {
+              throw new Error(`${key} must use HH:mm in 24-hour IST format.`);
             }
 
             nextData[key] = text;
@@ -1051,19 +1656,60 @@ function createSmartPaste() {
       if (deadlineError) {
         errors.push(deadlineError);
       }
+      if (
+        nextData.applicationStartDate &&
+        nextData.deadline &&
+        nextData.applicationStartDate > nextData.deadline
+      ) {
+        errors.push("applicationStartDate cannot be after deadline.");
+      }
 
-      if (!nextData.title.trim()) {
-        errors.push("Job title is required.");
+      if (nextData.applicationMode === "walk-in" && nextData.walkInTime && !nextData.walkInDate) {
+        errors.push("walkInDate is required when walkInTime is provided.");
+      }
+      const requiredFields = {
+        title: "Job title",
+        organization: "Organization",
+      };
+
+      for (const [key, label] of Object.entries(requiredFields)) {
+        if (!String(nextData[key] ?? "").trim()) {
+          errors.push(`${label} is required.`);
+        }
+      }
+      const accessibilityError = validateAccessibility(nextData);
+
+      if (accessibilityError) {
+        errors.push(accessibilityError);
+      }
+
+      const salaryError = validateSalary(nextData, true);
+
+      if (salaryError) {
+        errors.push(salaryError);
+      }
+
+      const postVacancyError = validatePostVacancies(nextData, true);
+
+      if (postVacancyError) {
+        errors.push(postVacancyError);
+      }
+
+      if (
+        nextData.pwbdReservation !== true &&
+        nextData.postVacancies.some((post) => post.pwbdVacancies || post.deafHhVacancies)
+      ) {
+        errors.push("postVacancies: Reserved vacancy counts require confirmed PwBD reservation.");
       }
 
       if (errors.length) {
-        throw new Error(
-          "Please correct the following:\n\n" +
-            [...new Set(errors)].map((message, index) => `${index + 1}. ${message}`).join("\n"),
-        );
+        showImportErrors([...new Set(errors)]);
+        return;
       }
 
-      if (!window.confirm(`Import ${count} fields? Matching existing values will be replaced.`)) {
+      const confirmed = await showJsonImportPreview(nextData, count);
+
+      if (!confirmed) {
         return;
       }
 
@@ -1082,7 +1728,12 @@ function createSmartPaste() {
         false,
       );
     } catch (error) {
-      showMessage(error.message || "Unable to import recruitment JSON.");
+      const message =
+        error instanceof SyntaxError
+          ? "Invalid JSON syntax. Check commas, quotation marks and brackets."
+          : error.message || "Unable to import recruitment JSON.";
+
+      showImportErrors([message]);
     }
   });
 
@@ -1099,24 +1750,92 @@ function createSmartPaste() {
   );
 
   const example = {
+    title: "Junior Office Assistant",
+    organization: "Example Organization",
+
     sector: "government",
     employmentType: "full-time",
-    workMode: "on-site",
+
     location: "Across Himachal Pradesh",
     locationCity: "",
     locationState: "Himachal Pradesh",
     locationCountry: "IN",
     remoteApplicantCountry: "",
-    deafEligible: true,
-    hhEligible: true,
-    pwbdReservation: true,
-    writtenInterview: false,
-    islSupport: false,
-    textCommunication: false,
-    vacancies: "15",
-    deadline: "2026-12-26",
+    workMode: "on-site",
+
+    qualification: "12th Pass",
+    experience: "Fresher",
+    ageLimit: "",
+
+    deafEligible: null,
+    hhEligible: null,
+    pwbdReservation: null,
+
+    writtenInterview: null,
+    islSupport: null,
+    textCommunication: null,
+
+    disabilityCertificateRequired: null,
+    minimumDisabilityPercentage: null,
+
+    pwbdVacancies: null,
+    deafHhVacancies: null,
+
+    accessibilityNotes: "",
+
+    description: "Enter the official job description.",
+    responsibilities: "",
+    skills: "",
+
+    salary: "",
+    salaryType: "range",
+    salaryAmount: null,
+    salaryMin: 20000,
+    salaryMax: 35000,
+    salaryPeriod: "monthly",
+    salaryPayLevel: "",
+
+    vacancies: 15,
+
+    postVacancies: [
+      {
+        postName: "Junior Office Assistant",
+        vacancies: 10,
+        pwbdVacancies: null,
+        deafHhVacancies: null,
+      },
+      {
+        postName: "Data Entry Operator",
+        vacancies: 5,
+        pwbdVacancies: null,
+        deafHhVacancies: null,
+      },
+    ],
+
+    applicationFee: "",
+
+    applicationMode: "online",
+
+    applicationStartDate: "",
+    deadline: "",
     deadlineTime: "",
-    sourceVerified: false,
+
+    applyUrl: "https://example.com/apply",
+    officialWebsiteUrl: "https://example.com",
+    notificationUrl: "",
+    applicationFormUrl: "",
+    sourceUrl: "https://example.com",
+
+    applicationAddress: "",
+    applicationInstructions: "",
+
+    walkInDate: "",
+    walkInTime: "",
+    walkInVenue: "",
+    walkInDocuments: "",
+
+    seoTitle: "",
+    seoDescription: "",
   };
 
   const guideText = element(
@@ -1127,8 +1846,30 @@ function createSmartPaste() {
       "Employment: full-time, part-time, internship, apprenticeship, contract",
       "Work mode: on-site, remote, hybrid",
       "Country: IN or empty",
-      "Checkboxes: true or false",
+      "Accessibility: true, false or null (without quotes)",
+      "true = Confirmed Yes",
+      "false = Confirmed No",
+      "null = Not Specified or Unverified",
+      "PwBD vacancies: Integer from 1 to 1000000, or null",
+      "Deaf / HH vacancies: Integer from 1 to 1000000, or null",
+      "Minimum disability percentage: Integer from 1 to 100, or null",
+      "Accessibility schema version: Managed automatically",
+      "Salary type: fixed, range, pay-level, stipend, negotiable, not-disclosed or empty",
+      "Salary amounts: Integer from 1 to 100000000, or null",
+      "Salary period: hourly, daily, weekly, monthly, yearly or empty",
+      "Salary pay level: Text up to 200 characters",
+      "Post-wise vacancies: Array of post objects, maximum 50 posts",
+      "Post name: Required for each imported post",
+      "Post vacancy counts: Integer from 1 to 1000000, or null",
+      "Reserved post vacancies require confirmed PwBD reservation",
+      "Optional text fields: String, empty string or null",
+      "Required import fields: title and organization",
+      "Source verification: Must be completed manually",
+      "Unsupported fields: Not allowed",
       "Deadline: YYYY-MM-DD",
+      "Application mode: online, offline, walk-in, online-offline or empty",
+      "Application dates: YYYY-MM-DD",
+      "Interview time: HH:mm in 24-hour IST format",
       "Closing time: HH:mm or empty",
       "URLs: HTTPS only",
       "",
@@ -1138,8 +1879,26 @@ function createSmartPaste() {
   );
 
   guide.append(guideTitle, guideText);
+  guide.append(
+    element(
+      "p",
+      "text-xs leading-5 text-slate-600",
+      "Application URL: use applyUrl. The applicationUrl alias is also supported.",
+    ),
 
-  wrapper.append(heading, help, guide, input, actions);
+    element(
+      "p",
+      "text-xs leading-5 text-slate-600",
+      "Official website: use officialWebsiteUrl. The officialWebsite alias is also supported.",
+    ),
+
+    element(
+      "p",
+      "text-xs font-semibold leading-5 text-amber-700",
+      "Do not include sourceVerified in JSON. Official source verification must be completed manually.",
+    ),
+  );
+  wrapper.append(heading, help, input, errorBox, actions, guide);
   return wrapper;
 }
 
@@ -1333,68 +2092,223 @@ function renderQualifications(container) {
   container.append(note);
 }
 
+function accessibilityField(key, label, help = "", onChange = null) {
+  const wrapper = element("div", "min-w-0 rounded-xl border border-slate-200 bg-white p-4");
+
+  const labelElement = element("label", "mb-2 block text-sm font-semibold text-slate-800", label);
+
+  labelElement.htmlFor = `field-${key}`;
+  labelElement.append(element("span", "ml-2 text-[10px] font-normal text-slate-500", "(Optional)"));
+  const select = element(
+    "select",
+    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200",
+  );
+
+  select.id = `field-${key}`;
+  select.name = key;
+
+  ACCESSIBILITY_OPTIONS.forEach(([value, text]) => {
+    const option = document.createElement("option");
+
+    option.value = value;
+    option.textContent = text;
+
+    select.append(option);
+  });
+
+  // Preserve Boolean and null data types
+  select.value = data[key] === true ? "true" : data[key] === false ? "false" : "";
+
+  select.addEventListener("change", () => {
+    data[key] = select.value === "true" ? true : select.value === "false" ? false : null;
+
+    markDirty();
+
+    if (typeof onChange === "function") {
+      onChange(data[key]);
+    }
+  });
+  wrapper.append(labelElement, select);
+
+  if (help) {
+    const helpElement = element("p", "mt-2 text-xs leading-5 text-slate-500", help);
+
+    helpElement.id = `help-${key}`;
+
+    select.setAttribute("aria-describedby", helpElement.id);
+
+    wrapper.append(helpElement);
+  }
+
+  return wrapper;
+}
+
 // ==========================================
 // STEP 4: ACCESSIBILITY
 // ==========================================
 
+const reservationFields = element(
+  "div",
+  "grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2",
+);
 function renderAccessibility(container) {
+  // Accessibility guidance
+  const notice = element("div", "rounded-xl border border-blue-200 bg-blue-50 p-4 sm:col-span-2");
+
+  notice.append(
+    element("h3", "mb-1 text-sm font-bold text-blue-900", "Confirmed accessibility information"),
+
+    element(
+      "p",
+      "text-xs leading-6 text-blue-800",
+      "Select Yes or No only when confirmed by a reliable official source. Otherwise, select Not Specified. PwBD reservation is not mandatory for Deaf or Hard of Hearing candidates to be eligible.",
+    ),
+  );
+
+  container.append(notice);
+
+  // Disability eligibility
   container.append(
-    checkboxCard(
+    element("h3", "mt-2 text-sm font-bold text-slate-900 sm:col-span-2", "Disability eligibility"),
+
+    accessibilityField(
       "deafEligible",
-
       "Deaf candidates eligible",
-
-      "Confirmed eligibility",
+      "Whether Deaf candidates are confirmed to be eligible.",
     ),
 
-    checkboxCard(
+    accessibilityField(
       "hhEligible",
-
-      "Hard of Hearing eligible",
-
-      "Confirmed eligibility",
+      "Hard of Hearing candidates eligible",
+      "Whether Hard of Hearing candidates are confirmed to be eligible.",
     ),
 
-    checkboxCard(
+    accessibilityField(
       "pwbdReservation",
+      "PwBD reservation available",
+      "Whether the recruitment includes PwBD reservation.",
+      renderReservationFields,
+    ),
+  );
 
-      "PwBD reservation",
+  // Accessibility support
+  container.append(reservationFields);
 
-      "As per official notification",
+  renderReservationFields();
+  container.append(
+    element(
+      "h3",
+      "mt-3 border-t border-slate-200 pt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Accessibility support",
     ),
 
-    checkboxCard(
+    accessibilityField(
       "writtenInterview",
-
-      "Written interview",
-
-      "Confirmed interview option",
+      "Written interview available",
+      "Whether a written interview alternative is confirmed.",
     ),
 
-    checkboxCard(
+    accessibilityField(
       "islSupport",
-
-      "ISL support",
-
-      "Confirmed interpreter support",
+      "Indian Sign Language support",
+      "Whether ISL interpretation or communication support is confirmed.",
     ),
 
-    checkboxCard(
+    accessibilityField(
       "textCommunication",
+      "Text-based communication",
+      "Whether communication through text is supported.",
+    ),
+  );
 
-      "Text communication",
+  // Certificate requirements
 
-      "Confirmed communication option",
+  const certificateFields = element(
+    "div",
+    "grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2",
+  );
+
+  function renderCertificateFields() {
+    certificateFields.replaceChildren();
+
+    certificateFields.classList.toggle("hidden", data.disabilityCertificateRequired !== true);
+
+    if (data.disabilityCertificateRequired !== true) {
+      return;
+    }
+
+    certificateFields.append(
+      field({
+        key: "minimumDisabilityPercentage",
+        label: "Minimum disability percentage (%)",
+        type: "number",
+        min: 1,
+        max: 100,
+        placeholder: "Optional",
+        help: "Enter the minimum percentage specified in the official recruitment notification. Leave blank if unknown.",
+      }),
+    );
+  }
+
+  container.append(
+    element(
+      "h3",
+      "mt-3 border-t border-slate-200 pt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Disability certificate requirements",
     ),
 
+    accessibilityField(
+      "disabilityCertificateRequired",
+      "Disability certificate required",
+      "Whether a disability certificate is required for the relevant eligibility or reservation.",
+      renderCertificateFields,
+    ),
+  );
+  container.append(certificateFields);
+
+  renderCertificateFields();
+  // Additional accessibility information
+  container.append(
     field({
       key: "accessibilityNotes",
-      label: "Additional accessibility notes",
+      label: "Accessibility notes",
       type: "textarea",
-      rows: 2,
-      maxLength: 3000,
       full: true,
-      placeholder: "Reservation details or accommodations...",
+      rows: 4,
+      maxLength: 3000,
+      placeholder:
+        "Enter additional confirmed eligibility, accessibility or accommodation information...",
+    }),
+  );
+}
+function renderReservationFields() {
+  reservationFields.replaceChildren();
+
+  reservationFields.classList.toggle("hidden", data.pwbdReservation !== true);
+
+  if (data.pwbdReservation !== true) {
+    return;
+  }
+
+  reservationFields.append(
+    field({
+      key: "pwbdVacancies",
+      label: "Total PwBD reserved vacancies",
+      type: "number",
+      min: 1,
+      max: 1000000,
+      placeholder: "Optional",
+      help: "Leave blank if the reserved vacancy count is unknown.",
+    }),
+
+    field({
+      key: "deafHhVacancies",
+      label: "Deaf / HH reserved vacancies",
+      type: "number",
+      min: 1,
+      max: 1000000,
+      placeholder: "Optional",
+      help: "Enter only the confirmed Deaf or Hard of Hearing reserved vacancy count.",
     }),
   );
 }
@@ -1433,36 +2347,6 @@ function renderDescription(container) {
       maxLength: 3000,
       placeholder: "Computer skills, MS Office...",
     }),
-
-    element(
-      "h3",
-      "mt-4 text-sm font-bold text-slate-900 sm:col-span-2",
-      "Search Engine Optimization (SEO)",
-    ),
-
-    field({
-      key: "seoTitle",
-      label: "SEO title (optional)",
-      maxLength: 70,
-      full: true,
-      placeholder: "Automatically generated if empty",
-    }),
-
-    field({
-      key: "seoDescription",
-      label: "SEO description (optional)",
-      type: "textarea",
-      rows: 3,
-      maxLength: 160,
-      full: true,
-      placeholder: "Automatically generated if empty",
-    }),
-
-    element(
-      "p",
-      "rounded-xl bg-blue-50 p-3 text-xs leading-5 text-blue-800 sm:col-span-2",
-      "SEO is automatic. Only enter custom SEO text when needed. Keep all information accurate.",
-    ),
   );
 }
 
@@ -1470,52 +2354,435 @@ function renderDescription(container) {
 // STEP 6: SALARY & VACANCIES
 // ==========================================
 
+function renderPostVacancies(container) {
+  container.replaceChildren();
+
+  const header = element("div", "flex flex-wrap items-center justify-between gap-2");
+
+  const addButton = element(
+    "button",
+    "inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700",
+  );
+
+  addButton.type = "button";
+
+  addButton.append(icon("plus", "h-4 w-4"), document.createTextNode("Add Post"));
+
+  addButton.addEventListener("click", () => {
+    if (busy || data.postVacancies.length >= 50) return;
+
+    data.postVacancies = [
+      ...data.postVacancies,
+      {
+        postName: "",
+        vacancies: "",
+        pwbdVacancies: "",
+        deafHhVacancies: "",
+      },
+    ];
+
+    markDirty();
+    renderPostVacancies(container);
+
+    container.querySelector(`#post-${data.postVacancies.length - 1}-postName`)?.focus();
+  });
+
+  addButton.disabled = data.postVacancies.length >= 50;
+
+  header.append(
+    element("h3", "text-sm font-bold text-slate-900", "Post-wise vacancies"),
+    addButton,
+  );
+
+  container.append(
+    header,
+    element(
+      "p",
+      "text-xs leading-5 text-slate-500",
+      "Optional. Add individual posts only when details are available in the official notification.",
+    ),
+  );
+
+  if (!data.postVacancies.length) {
+    container.append(
+      element(
+        "p",
+        "rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500",
+        "No individual posts added.",
+      ),
+    );
+  }
+
+  data.postVacancies.forEach((post, index) => {
+    const card = element("div", "space-y-3 rounded-xl border border-slate-200 bg-white p-4");
+
+    const top = element("div", "flex items-center justify-between gap-2");
+
+    const removeButton = element(
+      "button",
+      "inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline",
+    );
+
+    removeButton.type = "button";
+
+    removeButton.setAttribute("aria-label", `Remove post ${index + 1}`);
+
+    removeButton.append(icon("trash-2", "h-4 w-4"), document.createTextNode("Remove"));
+
+    removeButton.addEventListener("click", () => {
+      if (busy) return;
+
+      data.postVacancies = data.postVacancies.filter((_, position) => position !== index);
+
+      markDirty();
+      renderPostVacancies(container);
+      container.querySelector("button")?.focus();
+    });
+
+    top.append(
+      element("h4", "text-xs font-bold text-slate-800", `Post ${index + 1}`),
+      removeButton,
+    );
+
+    const fields = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+    function postField(key, label, type = "text") {
+      const wrapper = element("div", key === "postName" ? "min-w-0 sm:col-span-2" : "min-w-0");
+
+      const fieldId = `post-${index}-${key}`;
+
+      const labelElement = element(
+        "label",
+        "mb-1.5 block text-xs font-semibold text-slate-700",
+        label,
+      );
+
+      labelElement.htmlFor = fieldId;
+
+      const input = element("input", inputClass);
+
+      input.id = fieldId;
+      input.type = type;
+      input.value = post[key] ?? "";
+
+      if (type === "number") {
+        input.min = "1";
+        input.max = "1000000";
+        input.step = "1";
+      } else {
+        input.maxLength = 150;
+        input.required = true;
+      }
+
+      input.addEventListener("input", () => {
+        post[key] = input.value;
+        markDirty();
+      });
+
+      wrapper.append(labelElement, input);
+
+      return wrapper;
+    }
+
+    fields.append(
+      postField("postName", "Post name (Required)"),
+      postField("vacancies", "Total vacancies (Optional)", "number"),
+    );
+
+    if (data.pwbdReservation === true) {
+      fields.append(
+        postField("pwbdVacancies", "PwBD vacancies (Optional)", "number"),
+        postField("deafHhVacancies", "Deaf / HH vacancies (Optional)", "number"),
+      );
+    }
+
+    card.append(top, fields);
+    container.append(card);
+  });
+
+  renderIcons();
+}
+
+function renderVacancySummary(container) {
+  container.replaceChildren();
+
+  const total = normalizeAccessibilityNumber(data.vacancies, 1000000);
+
+  const pwbd = normalizeAccessibilityNumber(data.pwbdVacancies, 1000000);
+
+  const deafHh = normalizeAccessibilityNumber(data.deafHhVacancies, 1000000);
+
+  const items = [
+    ["Total vacancies", total || "Not specified"],
+
+    [
+      "PwBD vacancies",
+      data.pwbdReservation === true
+        ? pwbd || "Not specified"
+        : data.pwbdReservation === false
+          ? "No reservation"
+          : "Not specified",
+    ],
+
+    [
+      "Deaf / HH vacancies",
+      data.pwbdReservation === true ? deafHh || "Not specified" : "Not specified",
+    ],
+  ];
+
+  items.forEach(([label, value]) => {
+    const card = element("div", "min-w-0 rounded-xl border border-slate-200 bg-white p-3");
+
+    card.append(
+      element("p", "text-xs font-medium text-slate-500", label),
+
+      element("p", "mt-2 break-words text-lg font-bold text-slate-900", value),
+    );
+
+    container.append(card);
+  });
+}
+
+function renderSalaryFields(container) {
+  container.replaceChildren();
+
+  const type = data.salaryType;
+
+  if (type === "fixed" || type === "stipend") {
+    container.append(
+      field({
+        key: "salaryAmount",
+        label: type === "stipend" ? "Stipend amount (₹)" : "Salary amount (₹)",
+        type: "number",
+        min: 1,
+        max: 100000000,
+        required: true,
+        placeholder: "e.g. 25000",
+      }),
+    );
+  }
+
+  if (type === "range") {
+    container.append(
+      field({
+        key: "salaryMin",
+        label: "Minimum salary (₹)",
+        type: "number",
+        min: 1,
+        max: 100000000,
+        required: true,
+        placeholder: "e.g. 20000",
+      }),
+
+      field({
+        key: "salaryMax",
+        label: "Maximum salary (₹)",
+        type: "number",
+        min: 1,
+        max: 100000000,
+        required: true,
+        placeholder: "e.g. 35000",
+      }),
+    );
+  }
+
+  if (["fixed", "range", "stipend"].includes(type)) {
+    container.append(
+      field({
+        key: "salaryPeriod",
+        label: "Salary period",
+        type: "select",
+        options: SALARY_PERIODS,
+        required: true,
+        full: true,
+      }),
+    );
+  }
+
+  if (type === "pay-level") {
+    container.append(
+      field({
+        key: "salaryPayLevel",
+        label: "Government pay level / Pay scale",
+        required: true,
+        maxLength: 200,
+        full: true,
+        placeholder: "e.g. Pay Level 6 (₹35,400–₹1,12,400)",
+      }),
+    );
+  }
+
+  if (!type) {
+    container.append(
+      field({
+        key: "salary",
+        label: "Salary / Pay scale",
+        maxLength: 200,
+        full: true,
+        placeholder: "Enter existing salary information, if available",
+        help: "Leave empty if salary information is unavailable.",
+      }),
+    );
+  }
+
+  if (["negotiable", "not-disclosed"].includes(type)) {
+    container.append(
+      element(
+        "p",
+        "rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600 sm:col-span-2",
+        type === "negotiable"
+          ? "The employer has confirmed that salary is negotiable."
+          : "The employer has not disclosed salary information.",
+      ),
+    );
+  }
+}
+
 function renderSalary(container) {
   container.append(
-    field({
-      key: "salary",
-      label: "Salary / Pay scale",
-      maxLength: 200,
-      full: true,
-      placeholder: "e.g. ₹20,000–₹25,000 per month",
-    }),
+    element("h3", "text-sm font-bold text-slate-900 sm:col-span-2", "Salary information"),
+  );
 
-    field({
-      key: "vacancies",
-      label: "Number of vacancies",
+  const salaryTypeField = field({
+    key: "salaryType",
+    label: "Salary type",
+    type: "select",
+    options: SALARY_TYPES,
+    full: true,
+    help: "Select the salary structure confirmed by the employer or official notification.",
+  });
+
+  const salaryFields = element(
+    "div",
+    "grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2",
+  );
+
+  salaryTypeField.querySelector("select").addEventListener("change", () => {
+    renderSalaryFields(salaryFields);
+  });
+
+  container.append(salaryTypeField, salaryFields);
+
+  renderSalaryFields(salaryFields);
+
+  container.append(
+    element(
+      "h3",
+      "mt-3 border-t border-slate-200 pt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Vacancy information",
+    ),
+  );
+
+  const vacancySummary = element(
+    "div",
+    "grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-3",
+  );
+
+  container.append(vacancySummary);
+
+  const totalVacanciesField = field({
+    key: "vacancies",
+    label: "Total vacancies",
+    type: "number",
+    min: 1,
+    max: 1000000,
+    full: true,
+    placeholder: "e.g. 150",
+    help: "Leave empty if the total number of vacancies is unknown.",
+  });
+
+  totalVacanciesField.querySelector("input").addEventListener("input", () => {
+    renderVacancySummary(vacancySummary);
+  });
+
+  container.append(totalVacanciesField);
+
+  if (data.pwbdReservation === true) {
+    const pwbdField = field({
+      key: "pwbdVacancies",
+      label: "PwBD reserved vacancies",
       type: "number",
       min: 1,
       max: 1000000,
-      placeholder: "Number",
-    }),
+      placeholder: "e.g. 10",
+    });
+
+    const deafHhField = field({
+      key: "deafHhVacancies",
+      label: "Deaf / HH reserved vacancies",
+      type: "number",
+      min: 1,
+      max: 1000000,
+      placeholder: "e.g. 4",
+    });
+
+    [pwbdField, deafHhField].forEach((wrapper) => {
+      wrapper.querySelector("input").addEventListener("input", () => {
+        renderVacancySummary(vacancySummary);
+      });
+    });
+
+    container.append(pwbdField, deafHhField);
+  }
+
+  const reservationNotice = element(
+    "div",
+    "rounded-xl border border-blue-100 bg-blue-50 p-3 sm:col-span-2",
+  );
+
+  reservationNotice.append(
+    element(
+      "p",
+      "text-xs leading-5 text-blue-800",
+      data.pwbdReservation === true
+        ? "Enter reserved vacancy counts only when confirmed by the official notification."
+        : "PwBD reservation is not mandatory. Deaf and Hard of Hearing candidates may still be eligible for general vacancies.",
+    ),
+  );
+
+  const editAccessibility = element(
+    "button",
+    "mt-2 text-xs font-semibold text-blue-700 hover:underline",
+    "Edit accessibility and reservation information",
+  );
+
+  editAccessibility.type = "button";
+
+  editAccessibility.addEventListener("click", () => {
+    goToStep(3);
+  });
+
+  reservationNotice.append(editAccessibility);
+
+  container.append(reservationNotice);
+
+  renderVacancySummary(vacancySummary);
+
+  const postVacancySection = element(
+    "div",
+    "space-y-3 border-t border-slate-200 pt-4 sm:col-span-2",
+  );
+
+  container.append(postVacancySection);
+
+  renderPostVacancies(postVacancySection);
+
+  container.append(
+    element(
+      "h3",
+      "mt-3 border-t border-slate-200 pt-4 text-sm font-bold text-slate-900 sm:col-span-2",
+      "Application fee",
+    ),
 
     field({
       key: "applicationFee",
       label: "Application fee",
       maxLength: 300,
-      placeholder: "Free / Official fee",
+      full: true,
+      placeholder: "e.g. ₹500 / Free",
+      help: "Enter the fee information from the official notification.",
     }),
   );
-
-  const note = element(
-    "div",
-
-    "flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600 sm:col-span-2",
-  );
-
-  note.append(
-    icon("info", "mt-0.5 h-4 w-4 shrink-0"),
-
-    element(
-      "p",
-
-      "",
-
-      "Leave unknown salary or vacancy information blank. Never estimate or invent recruitment details.",
-    ),
-  );
-
-  container.append(note);
 }
 
 // ==========================================
@@ -1523,7 +2790,141 @@ function renderSalary(container) {
 // ==========================================
 
 function renderApplication(container) {
+  // Application mode selector
   container.append(
+    field({
+      key: "applicationMode",
+      label: "Application mode",
+      type: "select",
+      full: true,
+      options: APPLICATION_MODES,
+      help: "Select the confirmed application method.",
+    }),
+  );
+
+  const dynamicFields = element(
+    "div",
+    "grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2",
+  );
+
+  function renderApplicationFields() {
+    dynamicFields.replaceChildren();
+
+    const mode = data.applicationMode;
+
+    const isOnline = mode === "online" || mode === "online-offline";
+
+    const isOffline = mode === "offline" || mode === "online-offline";
+
+    const isWalkIn = mode === "walk-in";
+
+    // Online application
+    if (isOnline || (!mode && data.applyUrl)) {
+      dynamicFields.append(
+        field({
+          key: "applyUrl",
+          label: "Application URL",
+          type: "url",
+          required: isOnline,
+          full: true,
+          maxLength: 2000,
+          placeholder: "https://...",
+        }),
+      );
+    }
+
+    // Offline application
+    if (isOffline) {
+      dynamicFields.append(
+        field({
+          key: "applicationFormUrl",
+          label: "Application form URL",
+          type: "url",
+          full: true,
+          maxLength: 2000,
+          placeholder: "https://...",
+        }),
+
+        field({
+          key: "applicationAddress",
+          label: "Application address",
+          type: "textarea",
+          required: true,
+          full: true,
+          rows: 3,
+          maxLength: 3000,
+          placeholder: "Enter the official postal address...",
+        }),
+      );
+    }
+
+    // Walk-in interview
+    if (isWalkIn) {
+      dynamicFields.append(
+        field({
+          key: "walkInDate",
+          label: "Interview date",
+          type: "date",
+          required: true,
+        }),
+
+        field({
+          key: "walkInTime",
+          label: "Interview time (IST)",
+          type: "time",
+        }),
+
+        field({
+          key: "walkInVenue",
+          label: "Interview venue",
+          type: "textarea",
+          required: true,
+          full: true,
+          rows: 3,
+          maxLength: 3000,
+          placeholder: "Enter the official interview venue...",
+        }),
+
+        field({
+          key: "walkInDocuments",
+          label: "Required documents",
+          type: "textarea",
+          full: true,
+          rows: 3,
+          maxLength: 3000,
+          placeholder: "Resume, certificates, ID proof...",
+        }),
+      );
+    }
+
+    // Unspecified application mode
+    if (!mode) {
+      dynamicFields.append(
+        element(
+          "p",
+          "rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-800 sm:col-span-2",
+          "Application mode is not specified. Select a mode only when confirmed by the official recruitment source.",
+        ),
+      );
+    }
+  }
+
+  container.append(dynamicFields);
+
+  renderApplicationFields();
+
+  const modeSelect = container.querySelector("#field-applicationMode");
+
+  modeSelect.addEventListener("change", renderApplicationFields);
+
+  // Common application fields
+  container.append(
+    field({
+      key: "applicationStartDate",
+      label: "Application start date",
+      type: "date",
+    }),
+
     field({
       key: "deadline",
       label: "Application deadline",
@@ -1537,11 +2938,19 @@ function renderApplication(container) {
       type: "time",
       help: "Optional. Leave blank for end-of-day expiry.",
     }),
+
     field({
-      key: "applyUrl",
-      label: "Application URL",
+      key: "officialWebsiteUrl",
+      label: "Official website URL",
       type: "url",
-      required: true,
+      maxLength: 2000,
+      placeholder: "https://...",
+    }),
+
+    field({
+      key: "notificationUrl",
+      label: "Official notification / PDF URL",
+      type: "url",
       maxLength: 2000,
       placeholder: "https://...",
     }),
@@ -1556,20 +2965,21 @@ function renderApplication(container) {
     }),
 
     field({
-      key: "notificationUrl",
-      label: "Notification / PDF URL",
-      type: "url",
-      maxLength: 2000,
-      placeholder: "https://...",
+      key: "applicationInstructions",
+      label: "Application instructions",
+      type: "textarea",
+      full: true,
+      rows: 4,
+      maxLength: 5000,
+      placeholder: "Explain how candidates should apply...",
     }),
   );
 
+  // Official source verification
   const verification = checkboxCard(
     "sourceVerified",
-
     "Official source verified",
-
-    "I checked the vacancy, eligibility, deadline and application links.",
+    "I checked the vacancy, eligibility, deadline and application information.",
   );
 
   verification.classList.add("sm:col-span-2");
@@ -1627,6 +3037,385 @@ function reviewSection(title, summary, stepIndex) {
   return button;
 }
 
+function renderApplicationReview(container) {
+  const mode = data.applicationMode || "";
+
+  const modeLabel = APPLICATION_MODES.find(([value]) => value === mode)?.[1] || "Not Specified";
+
+  const isOnline = mode === "online" || mode === "online-offline";
+
+  const isOffline = mode === "offline" || mode === "online-offline";
+
+  const isWalkIn = mode === "walk-in";
+
+  const card = element("div", "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2");
+
+  const heading = element("h3", "mb-3 text-sm font-bold text-slate-900", "Application details");
+
+  const details = element("dl", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+  function addDetail(label, value) {
+    const text = String(value ?? "").trim();
+
+    if (!text) return;
+
+    const row = element("div", "min-w-0 rounded-lg bg-slate-50 p-3");
+
+    row.append(
+      element("dt", "mb-1 text-xs font-semibold text-slate-500", label),
+      element("dd", "whitespace-pre-wrap break-all text-sm text-slate-800", text),
+    );
+
+    details.append(row);
+  }
+
+  // Common application information
+  addDetail("Application mode", modeLabel);
+
+  addDetail("Application start date", data.applicationStartDate);
+
+  addDetail("Application deadline", data.deadline || "Not specified");
+
+  if (data.deadline) {
+    addDetail("Closing time", data.deadlineTime ? `${data.deadlineTime} IST` : "End of day (IST)");
+  }
+
+  // Online application
+  if (isOnline || (!mode && data.applyUrl)) {
+    addDetail("Application URL", data.applyUrl);
+  }
+
+  // Offline application
+  if (isOffline) {
+    addDetail("Application form URL", data.applicationFormUrl);
+
+    addDetail("Application address", data.applicationAddress);
+  }
+
+  // Walk-in interview
+  if (isWalkIn) {
+    addDetail("Interview date", data.walkInDate);
+
+    addDetail("Interview time", data.walkInTime ? `${data.walkInTime} IST` : "");
+
+    addDetail("Interview venue", data.walkInVenue);
+
+    addDetail("Required documents", data.walkInDocuments);
+  }
+
+  // Official links
+  addDetail("Official website", data.officialWebsiteUrl);
+  addDetail("Official notification", data.notificationUrl);
+  addDetail("Official source", data.sourceUrl);
+
+  addDetail("Application instructions", data.applicationInstructions);
+
+  card.append(heading, details);
+
+  container.append(card);
+}
+function getAccessibilityLabel(value) {
+  if (value === true) return "Yes";
+  if (value === false) return "No";
+
+  return "Not Specified";
+}
+
+function renderAccessibilityReview(container) {
+  const card = element(
+    "div",
+    "space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2",
+  );
+
+  card.append(
+    element("h3", "text-sm font-bold text-slate-900", "Disability & Accessibility Details"),
+  );
+
+  function addGroup(title) {
+    card.append(
+      element("h4", "border-b border-slate-100 pb-2 text-xs font-bold text-slate-500", title),
+    );
+  }
+
+  function addRow(label, value, isStatus = false) {
+    const row = element("div", "flex flex-wrap items-center justify-between gap-2");
+
+    row.append(element("span", "text-sm text-slate-700", label));
+
+    let classes = "text-xs font-semibold";
+
+    if (isStatus) {
+      classes +=
+        value === true
+          ? " rounded-full bg-emerald-50 px-3 py-1 text-emerald-700"
+          : value === false
+            ? " rounded-full bg-slate-100 px-3 py-1 text-slate-700"
+            : " rounded-full bg-amber-50 px-3 py-1 text-amber-700";
+    }
+
+    row.append(element("span", classes, isStatus ? getAccessibilityLabel(value) : String(value)));
+
+    card.append(row);
+  }
+
+  // Disability eligibility
+  addGroup("Disability eligibility");
+
+  addRow("Deaf candidates eligible", data.deafEligible, true);
+  addRow("Hard of Hearing candidates eligible", data.hhEligible, true);
+  addRow("PwBD reservation available", data.pwbdReservation, true);
+
+  // Reserved vacancies
+  if (data.pwbdReservation === true) {
+    if (data.pwbdVacancies) {
+      addRow("PwBD reserved vacancies", data.pwbdVacancies);
+    }
+
+    if (data.deafHhVacancies) {
+      addRow("Deaf / HH reserved vacancies", data.deafHhVacancies);
+    }
+  }
+
+  // Accessibility support
+  addGroup("Accessibility support");
+
+  addRow("Written interview", data.writtenInterview, true);
+  addRow("Indian Sign Language support", data.islSupport, true);
+  addRow("Text-based communication", data.textCommunication, true);
+
+  // Certificate requirements
+  addGroup("Disability certificate requirements");
+
+  addRow("Disability certificate required", data.disabilityCertificateRequired, true);
+
+  if (data.disabilityCertificateRequired === true && data.minimumDisabilityPercentage) {
+    addRow("Minimum disability percentage", `${data.minimumDisabilityPercentage}%`);
+  }
+
+  // Accessibility notes
+  if (data.accessibilityNotes.trim()) {
+    addGroup("Accessibility notes");
+
+    card.append(
+      element(
+        "p",
+        "whitespace-pre-wrap break-words text-sm leading-6 text-slate-700",
+        data.accessibilityNotes,
+      ),
+    );
+  }
+
+  card.append(
+    element(
+      "p",
+      "rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-800",
+      "Not Specified means the information has not been confirmed. Absence of PwBD reservation does not automatically mean Deaf or Hard of Hearing candidates are ineligible.",
+    ),
+  );
+
+  container.append(card);
+}
+
+// ==========================================
+// STEP 9: SEARCH ENGINE OPTIMIZATION
+// ==========================================
+
+function renderSEO(container) {
+  container.append(
+    element(
+      "div",
+      "rounded-xl border border-blue-200 bg-blue-50 p-4 sm:col-span-2",
+      "SEO information is optional. Leave these fields empty to use automatically generated search engine information.",
+    ),
+
+    field({
+      key: "seoTitle",
+      label: "SEO title",
+      maxLength: 70,
+      full: true,
+      placeholder: "Automatically generated if empty",
+      help: "Maximum 70 characters.",
+    }),
+
+    field({
+      key: "seoDescription",
+      label: "SEO description",
+      type: "textarea",
+      rows: 4,
+      maxLength: 160,
+      full: true,
+      placeholder: "Automatically generated if empty",
+      help: "Maximum 160 characters.",
+    }),
+
+    element(
+      "p",
+      "rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600 sm:col-span-2",
+      "Use accurate recruitment information. Avoid misleading claims, unnecessary keywords and unverified accessibility details.",
+    ),
+  );
+}
+
+function renderPublishingChecklist(container) {
+  const checklist = element("div", "rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2");
+
+  const results = steps.slice(0, TOTAL_STEPS - 1).map((step, index) => ({
+    label: step.label,
+    index,
+    error: validateStep(index, true),
+  }));
+
+  const pending = results.filter((item) => item.error);
+
+  checklist.append(
+    element("h3", "text-sm font-bold text-slate-900", "Publishing readiness"),
+
+    element(
+      "p",
+      "mt-1 mb-4 text-xs text-slate-500",
+      pending.length
+        ? `${pending.length} section(s) require attention before publishing.`
+        : "All section validation checks passed.",
+    ),
+  );
+
+  results.forEach((item) => {
+    const button = element(
+      "button",
+      "mb-2 flex w-full items-start gap-3 rounded-lg border border-slate-200 p-3 text-left hover:bg-slate-50",
+    );
+
+    button.type = "button";
+
+    const indicator = icon(
+      item.error ? "alert-circle" : "check-circle",
+      item.error ? "h-5 w-5 shrink-0 text-amber-600" : "h-5 w-5 shrink-0 text-emerald-600",
+    );
+
+    const content = element("div", "min-w-0 flex-1");
+
+    content.append(
+      element("p", "text-xs font-semibold text-slate-800", item.label),
+
+      element(
+        "p",
+        item.error ? "mt-1 text-xs text-amber-700" : "mt-1 text-xs text-slate-500",
+        item.error || "Validation passed",
+      ),
+    );
+
+    button.append(indicator, content, icon("pencil", "h-4 w-4 shrink-0 text-slate-400"));
+
+    button.addEventListener("click", () => {
+      goToStep(item.index);
+    });
+
+    checklist.append(button);
+  });
+
+  container.append(checklist);
+}
+
+function renderSalaryVacancyReview(container) {
+  const section = element(
+    "div",
+    "space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2",
+  );
+
+  section.append(element("h3", "text-sm font-bold text-slate-900", "Salary & vacancy information"));
+
+  const salaryType =
+    SALARY_TYPES.find(([value]) => value === data.salaryType)?.[1] || "Not Specified";
+
+  const items = [
+    ["Salary type", salaryType],
+    ["Salary / Pay scale", formatSalaryText(data) || "Not specified"],
+    ["Total vacancies", data.vacancies || "Not specified"],
+  ];
+
+  if (data.pwbdReservation === true) {
+    items.push(
+      ["PwBD vacancies", data.pwbdVacancies || "Not specified"],
+      ["Deaf / HH vacancies", data.deafHhVacancies || "Not specified"],
+    );
+  }
+
+  const summary = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+  items.forEach(([label, value]) => {
+    const item = element("div", "min-w-0 rounded-lg bg-slate-50 p-3");
+
+    item.append(
+      element("p", "text-xs text-slate-500", label),
+      element("p", "mt-1 break-words text-sm font-semibold text-slate-900", value),
+    );
+
+    summary.append(item);
+  });
+
+  section.append(summary);
+
+  if (Array.isArray(data.postVacancies) && data.postVacancies.length) {
+    section.append(
+      element(
+        "h4",
+        "border-t border-slate-200 pt-3 text-xs font-bold text-slate-800",
+        "Post-wise vacancies",
+      ),
+    );
+
+    data.postVacancies.forEach((post, index) => {
+      const card = element("div", "space-y-2 rounded-lg border border-slate-200 p-3");
+
+      card.append(
+        element(
+          "p",
+          "break-words text-sm font-semibold text-slate-900",
+          `${index + 1}. ${post.postName || "Unnamed post"}`,
+        ),
+        element(
+          "p",
+          "text-xs text-slate-600",
+          `Total vacancies: ${post.vacancies || "Not specified"}`,
+        ),
+      );
+
+      if (data.pwbdReservation === true) {
+        card.append(
+          element(
+            "p",
+            "text-xs text-slate-600",
+            `PwBD vacancies: ${post.pwbdVacancies || "Not specified"}`,
+          ),
+          element(
+            "p",
+            "text-xs text-slate-600",
+            `Deaf / HH vacancies: ${post.deafHhVacancies || "Not specified"}`,
+          ),
+        );
+      }
+
+      section.append(card);
+    });
+  }
+
+  const editButton = element(
+    "button",
+    "inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:underline",
+  );
+
+  editButton.type = "button";
+
+  editButton.append(icon("pencil", "h-4 w-4"), document.createTextNode("Edit salary & vacancies"));
+
+  editButton.addEventListener("click", () => {
+    goToStep(5);
+  });
+
+  section.append(editButton);
+  container.append(section);
+}
+
 function renderReview(container) {
   const header = element(
     "div",
@@ -1661,7 +3450,8 @@ function renderReview(container) {
   );
 
   container.append(header);
-
+  renderPublishingChecklist(container);
+  renderSalaryVacancyReview(container);
   // GOOGLE SEARCH PREVIEW
   const seoPreview = element(
     "div",
@@ -1697,14 +3487,11 @@ function renderReview(container) {
   container.append(seoPreview);
 
   renderJobMediaReview(container);
-  const accessibilityCount = [
-    data.deafEligible,
-    data.hhEligible,
-    data.pwbdReservation,
-    data.writtenInterview,
-    data.islSupport,
-    data.textCommunication,
-  ].filter(Boolean).length;
+  const accessibilityCount = ACCESSIBILITY_BOOLEAN_FIELDS.filter(
+    (key) => data[key] === true || data[key] === false,
+  ).length;
+
+  const accessibilityUnknownCount = ACCESSIBILITY_BOOLEAN_FIELDS.length - accessibilityCount;
 
   container.append(
     reviewSection(
@@ -1733,9 +3520,7 @@ function renderReview(container) {
 
     reviewSection(
       "Accessibility",
-
-      `${accessibilityCount} confirmed options`,
-
+      `${accessibilityCount} specified · ${accessibilityUnknownCount} not specified`,
       3,
     ),
 
@@ -1758,13 +3543,13 @@ function renderReview(container) {
     reviewSection(
       "Application",
 
-      data.deadline
-        ? `${data.deadline} · ${data.deadlineTime || "End of day"} IST`
-        : "No deadline specified",
+      APPLICATION_MODES.find(([value]) => value === data.applicationMode)?.[1] || "Not Specified",
+
       6,
     ),
   );
-
+  renderAccessibilityReview(container);
+  renderApplicationReview(container);
   const verification = element(
     "div",
 
@@ -1864,6 +3649,343 @@ function validVacancies() {
 // STEP VALIDATION
 // ==========================================
 
+function validateApplication(job, publishing = false) {
+  const mode = job.applicationMode || "";
+
+  const validModes = APPLICATION_MODES.map(([value]) => value);
+
+  if (!validModes.includes(mode)) {
+    return "Select a valid application mode.";
+  }
+
+  const isOnline = mode === "online" || mode === "online-offline";
+
+  const isOffline = mode === "offline" || mode === "online-offline";
+
+  const isWalkIn = mode === "walk-in";
+
+  // Online application validation
+  if (isOnline && !validUrl(job.applyUrl)) {
+    return "Enter a valid HTTPS application URL.";
+  }
+
+  // Offline application validation
+  if (isOffline && !job.applicationAddress.trim()) {
+    return "Enter the offline application address.";
+  }
+
+  // Walk-in interview validation
+  if (isWalkIn) {
+    if (!job.walkInDate || !validDate(job.walkInDate)) {
+      return "Enter a valid walk-in interview date.";
+    }
+
+    if (!job.walkInVenue.trim()) {
+      return "Enter the walk-in interview venue.";
+    }
+
+    if (job.walkInTime && !validDeadlineTime(job.walkInTime)) {
+      return "Enter a valid walk-in interview time.";
+    }
+
+    if (publishing) {
+      const time = job.walkInTime ? `${job.walkInTime}:00` : "23:59:59";
+
+      const interviewDate = Date.parse(`${job.walkInDate}T${time}+05:30`);
+
+      if (Date.now() >= interviewDate) {
+        return "The walk-in interview date or time has already passed.";
+      }
+    }
+  }
+
+  // Official recruitment source
+  if (!validUrl(job.sourceUrl)) {
+    return "Enter a valid HTTPS official source URL.";
+  }
+
+  // Optional URL validation
+  const optionalUrls = [
+    ["officialWebsiteUrl", "official website"],
+    ["notificationUrl", "notification"],
+  ];
+
+  if (isOnline || !mode) {
+    optionalUrls.push(["applyUrl", "application"]);
+  }
+
+  if (isOffline) {
+    optionalUrls.push(["applicationFormUrl", "application form"]);
+  }
+
+  for (const [key, label] of optionalUrls) {
+    const value = String(job[key] ?? "").trim();
+
+    if (value && !validUrl(value)) {
+      return `Enter a valid HTTPS ${label} URL.`;
+    }
+  }
+
+  // Application start date validation
+  if (job.applicationStartDate && !validDate(job.applicationStartDate)) {
+    return "Enter a valid application start date.";
+  }
+
+  // Existing deadline validation
+  const deadlineError = validateDeadline(job, publishing);
+
+  if (deadlineError) {
+    return deadlineError;
+  }
+
+  // Date relationship validation
+  if (job.applicationStartDate && job.deadline && job.applicationStartDate > job.deadline) {
+    return "Application start date cannot be after the deadline.";
+  }
+
+  // Official verification
+  if (publishing && !job.sourceVerified) {
+    return "Verify the official source before publishing.";
+  }
+
+  return "";
+}
+
+function validateAccessibility(job) {
+  // Validate three-state accessibility values
+  for (const key of ACCESSIBILITY_BOOLEAN_FIELDS) {
+    if (![true, false, null].includes(job[key])) {
+      return `${key} must be Yes, No or Not Specified.`;
+    }
+  }
+
+  function validOptionalInteger(value, min, max) {
+    if (value === "" || value === null) {
+      return true;
+    }
+
+    const text = String(value).trim();
+
+    if (!/^\d+$/.test(text)) {
+      return false;
+    }
+
+    const number = Number(text);
+
+    return Number.isInteger(number) && number >= min && number <= max;
+  }
+
+  // Reserved vacancy validation
+  if (job.pwbdReservation === true) {
+    if (!validOptionalInteger(job.pwbdVacancies, 1, 1000000)) {
+      return "PwBD vacancies must be an integer between 1 and 1000000.";
+    }
+
+    if (!validOptionalInteger(job.deafHhVacancies, 1, 1000000)) {
+      return "Deaf / HH vacancies must be an integer between 1 and 1000000.";
+    }
+
+    const total = Number(job.vacancies);
+    const pwbd = Number(job.pwbdVacancies);
+    const deafHh = Number(job.deafHhVacancies);
+
+    // PwBD vacancies cannot exceed total vacancies
+    if (total > 0 && pwbd > total) {
+      return "PwBD vacancies cannot exceed total vacancies.";
+    }
+
+    // Deaf / HH vacancies cannot exceed total vacancies
+    if (total > 0 && deafHh > total) {
+      return "Deaf / HH vacancies cannot exceed total vacancies.";
+    }
+
+    // Deaf / HH vacancies cannot exceed PwBD vacancies
+    if (pwbd > 0 && deafHh > pwbd) {
+      return "Deaf / HH vacancies cannot exceed PwBD vacancies.";
+    }
+  }
+
+  // Disability percentage validation
+  if (job.disabilityCertificateRequired === true) {
+    if (!validOptionalInteger(job.minimumDisabilityPercentage, 1, 100)) {
+      return "Minimum disability percentage must be an integer between 1 and 100.";
+    }
+  }
+
+  return "";
+}
+
+function validateSalary(job, publishing = true) {
+  const type = job.salaryType || "";
+
+  if (!SALARY_TYPES.some(([value]) => value === type)) {
+    return "Invalid salary type.";
+  }
+
+  function validAmount(value) {
+    const number = Number(value);
+
+    return Number.isInteger(number) && number >= 1 && number <= 100000000;
+  }
+
+  const hasValue = (value) => String(value ?? "").trim() !== "";
+
+  if (type === "fixed" || type === "stipend") {
+    if ((publishing || hasValue(job.salaryAmount)) && !validAmount(job.salaryAmount)) {
+      return "Enter a valid salary or stipend amount.";
+    }
+  }
+
+  if (type === "range") {
+    if ((publishing || hasValue(job.salaryMin)) && !validAmount(job.salaryMin)) {
+      return "Enter a valid minimum salary.";
+    }
+
+    if ((publishing || hasValue(job.salaryMax)) && !validAmount(job.salaryMax)) {
+      return "Enter a valid maximum salary.";
+    }
+
+    if (
+      hasValue(job.salaryMin) &&
+      hasValue(job.salaryMax) &&
+      Number(job.salaryMin) > Number(job.salaryMax)
+    ) {
+      return "Minimum salary cannot exceed maximum salary.";
+    }
+  }
+
+  if (["fixed", "range", "stipend"].includes(type)) {
+    const validPeriod = SALARY_PERIODS.some(([value]) => value && value === job.salaryPeriod);
+
+    if ((publishing || hasValue(job.salaryPeriod)) && !validPeriod) {
+      return "Select a valid salary period.";
+    }
+  }
+
+  if (type === "pay-level") {
+    const payLevel = String(job.salaryPayLevel ?? "").trim();
+
+    if (publishing && !payLevel) {
+      return "Enter the government pay level or pay scale.";
+    }
+
+    if (payLevel.length > 200) {
+      return "Pay scale cannot exceed 200 characters.";
+    }
+  }
+
+  return "";
+}
+
+function validatePostVacancies(job, publishing = true) {
+  const posts = job.postVacancies;
+
+  if (!Array.isArray(posts)) {
+    return "Post-wise vacancies must be an array.";
+  }
+
+  if (posts.length > 50) {
+    return "A maximum of 50 posts is allowed.";
+  }
+
+  const hasValue = (value) => String(value ?? "").trim() !== "";
+
+  function validCount(value) {
+    if (!hasValue(value)) return true;
+
+    if (!["string", "number"].includes(typeof value)) {
+      return false;
+    }
+
+    const number = Number(value);
+
+    return Number.isInteger(number) && number >= 1 && number <= 1000000;
+  }
+
+  let totalSum = 0;
+  let pwbdSum = 0;
+  let deafHhSum = 0;
+
+  for (let index = 0; index < posts.length; index++) {
+    const post = posts[index];
+    const label = `Post ${index + 1}`;
+
+    if (!post || typeof post !== "object" || Array.isArray(post)) {
+      return `${label}: Invalid post information.`;
+    }
+
+    const name = String(post.postName ?? "").trim();
+
+    if (publishing && !name) {
+      return `${label}: Post name is required.`;
+    }
+
+    if (name.length > 150) {
+      return `${label}: Post name exceeds 150 characters.`;
+    }
+
+    const keys = ["vacancies"];
+
+    if (job.pwbdReservation === true) {
+      keys.push("pwbdVacancies", "deafHhVacancies");
+    }
+
+    for (const key of keys) {
+      if (!validCount(post[key])) {
+        return `${label}: ${key} must be a whole number between 1 and 1000000.`;
+      }
+    }
+
+    const total = Number(post.vacancies || 0);
+
+    totalSum += total;
+
+    if (job.pwbdReservation === true) {
+      const pwbd = Number(post.pwbdVacancies || 0);
+      const deafHh = Number(post.deafHhVacancies || 0);
+
+      if (hasValue(post.vacancies) && pwbd > total) {
+        return `${label}: PwBD vacancies cannot exceed total vacancies.`;
+      }
+
+      if (hasValue(post.vacancies) && deafHh > total) {
+        return `${label}: Deaf / HH vacancies cannot exceed total vacancies.`;
+      }
+
+      if (hasValue(post.pwbdVacancies) && deafHh > pwbd) {
+        return `${label}: Deaf / HH vacancies cannot exceed PwBD vacancies.`;
+      }
+
+      pwbdSum += pwbd;
+      deafHhSum += deafHh;
+    }
+  }
+
+  if (hasValue(job.vacancies) && totalSum > Number(job.vacancies)) {
+    return "Combined post-wise vacancies cannot exceed total vacancies.";
+  }
+
+  if (job.pwbdReservation === true) {
+    if (hasValue(job.pwbdVacancies) && pwbdSum > Number(job.pwbdVacancies)) {
+      return "Combined post-wise PwBD vacancies cannot exceed total PwBD vacancies.";
+    }
+
+    if (hasValue(job.deafHhVacancies) && deafHhSum > Number(job.deafHhVacancies)) {
+      return "Combined post-wise Deaf / HH vacancies cannot exceed total Deaf / HH vacancies.";
+    }
+
+    if (hasValue(job.vacancies) && Math.max(pwbdSum, deafHhSum) > Number(job.vacancies)) {
+      return "Combined reserved vacancies cannot exceed total vacancies.";
+    }
+
+    if (hasValue(job.pwbdVacancies) && deafHhSum > Number(job.pwbdVacancies)) {
+      return "Combined Deaf / HH vacancies cannot exceed total PwBD vacancies.";
+    }
+  }
+
+  return "";
+}
+
 function validateStep(index, publishing = false) {
   switch (index) {
     case 0:
@@ -1935,13 +4057,15 @@ function validateStep(index, publishing = false) {
 
       break;
 
-    case 3:
-      if (publishing && !data.deafEligible && !data.hhEligible) {
-        return "Confirm Deaf or Hard of Hearing eligibility before publishing.";
+    case 3: {
+      const accessibilityError = validateAccessibility(data);
+
+      if (accessibilityError) {
+        return accessibilityError;
       }
 
       break;
-
+    }
     case 4:
       if (!data.description.trim()) {
         return "Please enter the job description.";
@@ -1953,32 +4077,49 @@ function validateStep(index, publishing = false) {
       if (!validVacancies()) {
         return "Enter a valid number of vacancies.";
       }
+      {
+        const accessibilityError = validateAccessibility(data);
 
-      break;
-
-    case 6:
-      if (!validUrl(data.applyUrl)) {
-        return "Enter a valid HTTPS application URL.";
+        if (accessibilityError) {
+          return accessibilityError;
+        }
       }
 
-      if (!validUrl(data.sourceUrl)) {
-        return "Enter a valid HTTPS official source URL.";
+      const salaryError = validateSalary(data, true);
+
+      if (salaryError) {
+        return salaryError;
       }
 
-      if (data.notificationUrl.trim() && !validUrl(data.notificationUrl)) {
-        return "Enter a valid HTTPS notification URL.";
-      }
+      const postVacancyError = validatePostVacancies(data, true);
 
-      const deadlineError = validateDeadline(data, publishing);
-
-      if (deadlineError) {
-        return deadlineError;
-      }
-      if (publishing && !data.sourceVerified) {
-        return "Verify the official source before publishing.";
+      if (postVacancyError) {
+        return postVacancyError;
       }
 
       break;
+
+    case 6: {
+      const applicationError = validateApplication(data, publishing);
+
+      if (applicationError) {
+        return applicationError;
+      }
+
+      break;
+    }
+
+    case 8: {
+      if (String(data.seoTitle ?? "").trim().length > 70) {
+        return "SEO title cannot exceed 70 characters.";
+      }
+
+      if (String(data.seoDescription ?? "").trim().length > 160) {
+        return "SEO description cannot exceed 160 characters.";
+      }
+
+      break;
+    }
   }
 
   return "";
@@ -1993,7 +4134,7 @@ function validatePublish() {
 
       renderStep();
 
-      showMessage(error);
+      showMessage(`Publishing blocked: ${steps[index].label}\n${error}`);
 
       return false;
     }
@@ -2070,7 +4211,7 @@ function renderNavigation() {
     const active = index === currentStep;
 
     const complete = completedSteps.has(index);
-
+    const invalid = index < TOTAL_STEPS - 1 && Boolean(validateStep(index, true));
     const button = element(
       "button",
 
@@ -2079,6 +4220,12 @@ function renderNavigation() {
     );
 
     button.type = "button";
+
+    const statusText = complete ? "Completed" : invalid ? "Needs information" : "Not reviewed";
+
+    button.setAttribute("aria-label", `Step ${index + 1}: ${step.label}. ${statusText}`);
+
+    button.title = statusText;
 
     if (active) {
       button.setAttribute("aria-current", "step");
@@ -2117,6 +4264,18 @@ function renderNavigation() {
       goToStep(index);
     });
 
+    button.append(
+      element(
+        "span",
+        complete
+          ? "shrink-0 text-[10px] font-medium text-emerald-700"
+          : invalid
+            ? "shrink-0 text-[10px] font-medium text-amber-700"
+            : "shrink-0 text-[10px] text-slate-500",
+        complete ? "Done" : invalid ? "Pending" : "Review",
+      ),
+    );
+
     navigation.append(button);
   });
 
@@ -2136,7 +4295,25 @@ function goToStep(index) {
     return;
   }
 
-  if (index < 0 || index >= TOTAL_STEPS) return;
+  if (!Number.isInteger(index) || index < 0 || index >= TOTAL_STEPS) {
+    return;
+  }
+
+  if (index === currentStep) return;
+
+  // Mark the current section as complete only
+  // when it passes publishing validation.
+  if (currentStep < TOTAL_STEPS - 1) {
+    const error = validateStep(currentStep, true);
+
+    if (!error) {
+      completedSteps.add(currentStep);
+    } else {
+      completedSteps.delete(currentStep);
+    }
+  }
+
+  syncCompletedSteps();
 
   currentStep = index;
 
@@ -2165,8 +4342,10 @@ function renderStep(focus = true) {
     renderSalary,
     renderApplication,
     renderMedia,
+    renderSEO,
     renderReview,
   ];
+
   renderers[currentStep](container);
 
   if (currentStep === 0) {
@@ -2284,25 +4463,218 @@ function updateStatusLabel() {
   renderIcons();
 }
 
+function validateApplicationDraft(job) {
+  const mode = job.applicationMode || "";
+
+  const validModes = APPLICATION_MODES.map(([value]) => value);
+
+  if (!validModes.includes(mode)) {
+    return "Select a valid application mode.";
+  }
+
+  // Validate provided URLs
+  const urlFields = [
+    ["applyUrl", "Application URL"],
+    ["officialWebsiteUrl", "Official website URL"],
+    ["notificationUrl", "Notification URL"],
+    ["applicationFormUrl", "Application form URL"],
+    ["sourceUrl", "Official source URL"],
+  ];
+
+  for (const [key, label] of urlFields) {
+    const value = String(job[key] ?? "").trim();
+
+    if (value && !validUrl(value)) {
+      return `${label} must be a valid HTTPS URL.`;
+    }
+  }
+
+  // Validate provided dates
+  const dateFields = [
+    ["applicationStartDate", "Application start date"],
+    ["walkInDate", "Walk-in interview date"],
+  ];
+
+  for (const [key, label] of dateFields) {
+    if (job[key] && !validDate(job[key])) {
+      return `${label} is invalid.`;
+    }
+  }
+
+  if (job.walkInTime && !validDeadlineTime(job.walkInTime)) {
+    return "Enter a valid walk-in interview time.";
+  }
+
+  if (job.applicationStartDate && job.deadline && job.applicationStartDate > job.deadline) {
+    return "Application start date cannot be after the deadline.";
+  }
+
+  return "";
+}
+
 // ==========================================
 // FIRESTORE PAYLOAD
 // ==========================================
+function accessibilityNumberPayload(value, max = 1000000) {
+  if (value === null || value === undefined || String(value).trim() === "") {
+    return null;
+  }
+
+  const text = String(value).trim();
+
+  if (!/^\d+$/.test(text)) {
+    throw new Error("Invalid accessibility numeric value.");
+  }
+
+  const number = Number(text);
+
+  if (!Number.isInteger(number) || number < 1 || number > max) {
+    throw new Error(`Accessibility value must be between 1 and ${max}.`);
+  }
+
+  return number;
+}
+
+function formatSalaryText(job) {
+  const type = job.salaryType || "";
+
+  const formatAmount = (value) => `₹${Number(value).toLocaleString("en-IN")}`;
+
+  const periodLabels = {
+    hourly: "per hour",
+    daily: "per day",
+    weekly: "per week",
+    monthly: "per month",
+    yearly: "per year",
+  };
+
+  const period = periodLabels[job.salaryPeriod] || "";
+  const suffix = period ? ` ${period}` : "";
+
+  switch (type) {
+    case "fixed":
+      return job.salaryAmount ? `${formatAmount(job.salaryAmount)}${suffix}` : "";
+
+    case "range":
+      return job.salaryMin && job.salaryMax
+        ? `${formatAmount(job.salaryMin)}–${formatAmount(job.salaryMax)}${suffix}`
+        : "";
+
+    case "stipend":
+      return job.salaryAmount ? `${formatAmount(job.salaryAmount)}${suffix} (Stipend)` : "";
+
+    case "pay-level":
+      return String(job.salaryPayLevel ?? "").trim();
+
+    case "negotiable":
+      return "Negotiable";
+
+    case "not-disclosed":
+      return "Not disclosed";
+
+    default:
+      return String(job.salary ?? "").trim();
+  }
+}
+
+function buildPostVacanciesPayload(job) {
+  return job.postVacancies.map((post) => ({
+    postName: String(post.postName ?? "").trim(),
+
+    vacancies: accessibilityNumberPayload(post.vacancies),
+
+    pwbdVacancies:
+      job.pwbdReservation === true ? accessibilityNumberPayload(post.pwbdVacancies) : null,
+
+    deafHhVacancies:
+      job.pwbdReservation === true ? accessibilityNumberPayload(post.deafHhVacancies) : null,
+  }));
+}
 
 function buildPayload(status) {
   const payload = {};
 
-  Object.keys(initialData).forEach((key) => {
-    const value = data[key];
+  for (const key of Object.keys(initialData)) {
+    if (key === "salary") {
+      payload[key] = formatSalaryText(data);
+      continue;
+    }
 
-    payload[key] = typeof value === "string" ? value.trim() : value;
-  });
+    if (key === "salaryAmount") {
+      payload[key] = ["fixed", "stipend"].includes(data.salaryType)
+        ? accessibilityNumberPayload(data[key], 100000000)
+        : null;
 
-  payload.vacancies = data.vacancies === "" ? null : Number(data.vacancies);
+      continue;
+    }
+
+    if (["salaryMin", "salaryMax"].includes(key)) {
+      payload[key] =
+        data.salaryType === "range" ? accessibilityNumberPayload(data[key], 100000000) : null;
+
+      continue;
+    }
+
+    if (key === "salaryPeriod") {
+      payload[key] = ["fixed", "range", "stipend"].includes(data.salaryType) ? data[key] : "";
+
+      continue;
+    }
+
+    if (key === "salaryPayLevel") {
+      payload[key] = data.salaryType === "pay-level" ? String(data[key] ?? "").trim() : "";
+
+      continue;
+    }
+
+    if (key === "postVacancies") {
+      payload[key] = buildPostVacanciesPayload(data);
+      continue;
+    }
+
+    // Accessibility schema version
+    if (key === "accessibilitySchemaVersion") {
+      payload[key] = 2;
+      continue;
+    }
+
+    // Three-state accessibility values
+    if (ACCESSIBILITY_BOOLEAN_FIELDS.includes(key)) {
+      payload[key] = data[key] === true ? true : data[key] === false ? false : null;
+
+      continue;
+    }
+
+    // Reserved vacancies
+    if (key === "pwbdVacancies" || key === "deafHhVacancies") {
+      payload[key] = data.pwbdReservation === true ? accessibilityNumberPayload(data[key]) : null;
+
+      continue;
+    }
+
+    // Minimum disability percentage
+    if (key === "minimumDisabilityPercentage") {
+      payload[key] =
+        data.disabilityCertificateRequired === true
+          ? accessibilityNumberPayload(data[key], 100)
+          : null;
+
+      continue;
+    }
+
+    // Total vacancies
+    if (key === "vacancies") {
+      payload[key] = data[key] === "" || data[key] == null ? null : Number(data[key]);
+
+      continue;
+    }
+
+    // Remaining fields
+    payload[key] = typeof data[key] === "string" ? data[key].trim() : data[key];
+  }
 
   payload.status = status;
-
   payload.updatedAt = serverTimestamp();
-
   payload.updatedBy = currentUser.uid;
 
   return payload;
@@ -2404,6 +4776,7 @@ async function saveJobWithSlug(payload) {
 
   updateJobUrlPreview();
 }
+
 async function saveJob(status) {
   if (busy || !ready) return;
 
@@ -2418,7 +4791,35 @@ async function saveJob(status) {
   // ========================================
   // VALIDATION
   // ========================================
+  const accessibilityError = validateAccessibility(data);
 
+  if (accessibilityError) {
+    goToStep(3);
+    showMessage(accessibilityError);
+    return;
+  }
+  const applicationDraftError = validateApplicationDraft(data);
+
+  if (applicationDraftError) {
+    goToStep(6);
+    showMessage(applicationDraftError);
+    return;
+  }
+  const salaryError = validateSalary(data, false);
+
+  if (salaryError) {
+    goToStep(5);
+    showMessage(salaryError);
+    return;
+  }
+
+  const postVacancyError = validatePostVacancies(data, false);
+
+  if (postVacancyError) {
+    goToStep(5);
+    showMessage(postVacancyError);
+    return;
+  }
   const deadlineError = validateDeadline(data, status === "published");
 
   if (deadlineError) {
@@ -2597,6 +4998,63 @@ async function saveJob(status) {
 // LOAD EXISTING JOB
 // ==========================================
 
+function normalizeAccessibilityValue(value, schemaVersion) {
+  // Confirmed Yes remains valid for existing jobs.
+  if (value === true) {
+    return true;
+  }
+
+  // Confirmed No is supported by the new schema.
+  if (schemaVersion === 2 && value === false) {
+    return false;
+  }
+
+  // Legacy false, missing or invalid values are unconfirmed.
+  return null;
+}
+
+function normalizeAccessibilityNumber(value, max) {
+  if (value === null || value === undefined || value === "") {
+    return "";
+  }
+
+  if (typeof value !== "number" && typeof value !== "string") {
+    return "";
+  }
+
+  const text = String(value).trim();
+
+  if (!/^\d+$/.test(text)) {
+    return "";
+  }
+
+  const number = Number(text);
+
+  if (!Number.isInteger(number) || number < 1 || number > max) {
+    return "";
+  }
+
+  return String(number);
+}
+
+function normalizePostVacancies(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .filter((post) => post && typeof post === "object" && !Array.isArray(post))
+    .map((post) => ({
+      postName: typeof post.postName === "string" ? post.postName : "",
+
+      vacancies: normalizeAccessibilityNumber(post.vacancies, 1000000),
+
+      pwbdVacancies: normalizeAccessibilityNumber(post.pwbdVacancies, 1000000),
+
+      deafHhVacancies: normalizeAccessibilityNumber(post.deafHhVacancies, 1000000),
+    }));
+}
+
 async function loadExistingJob() {
   if (!jobId) return;
 
@@ -2615,13 +5073,81 @@ async function loadExistingJob() {
   savedJobSlug = typeof job.slug === "string" ? job.slug : "";
 
   loadJobMedia(job);
-  Object.keys(initialData).forEach((key) => {
+
+  for (const key of Object.keys(initialData)) {
+    // Current accessibility schema
+    if (key === "accessibilitySchemaVersion") {
+      data[key] = 2;
+      continue;
+    }
+
+    if (key === "postVacancies") {
+      data[key] = normalizePostVacancies(job[key]);
+      continue;
+    }
+
+    if (key === "salaryType") {
+      const value = String(job[key] ?? "")
+        .trim()
+        .toLowerCase();
+
+      data[key] = SALARY_TYPES.some(([option]) => option === value) ? value : "";
+
+      continue;
+    }
+
+    if (key === "salaryPeriod") {
+      const value = String(job[key] ?? "")
+        .trim()
+        .toLowerCase();
+
+      data[key] = SALARY_PERIODS.some(([option]) => option === value) ? value : "";
+
+      continue;
+    }
+
+    if (["salaryAmount", "salaryMin", "salaryMax"].includes(key)) {
+      data[key] = normalizeAccessibilityNumber(job[key], 100000000);
+
+      continue;
+    }
+
+    // Preserve three-state accessibility values
+    if (ACCESSIBILITY_BOOLEAN_FIELDS.includes(key)) {
+      data[key] = normalizeAccessibilityValue(job[key], job.accessibilitySchemaVersion);
+
+      continue;
+    }
+
+    // Optional accessibility numbers
+    if (ACCESSIBILITY_NUMBER_FIELDS.includes(key)) {
+      const max = key === "minimumDisabilityPercentage" ? 100 : 1000000;
+
+      data[key] = normalizeAccessibilityNumber(job[key], max);
+
+      continue;
+    }
+
+    // Normalize existing application modes
+    if (key === "applicationMode") {
+      const mode = typeof job[key] === "string" ? job[key].trim().toLowerCase() : "";
+
+      const validModes = APPLICATION_MODES.map(([value]) => value);
+
+      data[key] = validModes.includes(mode) ? mode : "";
+
+      continue;
+    }
+
+    // Existing Boolean fields
     if (typeof initialData[key] === "boolean") {
       data[key] = job[key] === true;
-    } else {
-      data[key] = job[key] == null ? initialData[key] : String(job[key]);
+      continue;
     }
-  });
+
+    // Remaining existing fields
+    data[key] = job[key] === null || job[key] === undefined ? initialData[key] : String(job[key]);
+  }
 
   originalStatus = ["draft", "published", "archived", "expired"].includes(job.status)
     ? job.status
@@ -2723,8 +5249,30 @@ protectPage(async (user, admin) => {
     goToStep(currentStep - 1);
   });
 
+  $("backToJobs")?.addEventListener("click", (event) => {
+    if (busy || isMediaProcessing()) {
+      event.preventDefault();
+
+      showMessage("Please wait until the current operation is complete.");
+
+      return;
+    }
+
+    if (!hasUnsavedChanges()) return;
+
+    const confirmed = window.confirm(
+      "You have unsaved changes. Leave the job editor without saving?",
+    );
+
+    if (!confirmed) {
+      event.preventDefault();
+    }
+  });
+
   $("nextStep").addEventListener("click", () => {
     if (busy || !ready) return;
+
+    if (currentStep >= TOTAL_STEPS - 1) return;
 
     if (isMediaProcessing()) {
       showMessage("Please wait until image compression is complete.");
@@ -2735,12 +5283,15 @@ protectPage(async (user, admin) => {
     const error = validateStep(currentStep);
 
     if (error) {
+      completedSteps.delete(currentStep);
+
+      renderProgress();
+      renderNavigation();
+
       showMessage(error);
 
       return;
     }
-
-    completedSteps.add(currentStep);
 
     goToStep(currentStep + 1);
   });

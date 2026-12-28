@@ -113,7 +113,21 @@ window.DeafJobsPortal = (() => {
   }
 
   function isExpired(job) {
-    return hasDeadlineExpired(job);
+    if (hasDeadlineExpired(job)) {
+      return true;
+    }
+
+    if (getApplicationMode(job) === "walk-in") {
+      const interviewDate = safeText(job.walkInDate);
+
+      if (!validDate(interviewDate)) {
+        return true;
+      }
+
+      return interviewDate < todayIndia();
+    }
+
+    return false;
   }
 
   function isPublished(job) {
@@ -571,16 +585,44 @@ window.DeafJobsPortal = (() => {
       badges.append(makeBadge("Source checked", "bg-emerald-50 text-emerald-800"));
     }
 
+    const deafStatus = getPublicAccessibilityStatus(job, "deafEligible");
+
+    const hhStatus = getPublicAccessibilityStatus(job, "hhEligible");
+
+    const pwbdStatus = getPublicAccessibilityStatus(job, "pwbdReservation");
+
+    if (deafStatus === true) {
+      badges.append(makeBadge("Deaf Eligible", "bg-emerald-50 text-emerald-800"));
+    }
+
+    if (hhStatus === true) {
+      badges.append(makeBadge("HH Eligible", "bg-emerald-50 text-emerald-800"));
+    }
+
+    if (pwbdStatus === true) {
+      badges.append(makeBadge("PwBD Reservation", "bg-blue-50 text-blue-700"));
+    }
+
     const details = element("div", "mt-4 space-y-2");
 
     details.append(
       metadata("map-pin", location(job)),
-      metadata("wallet", safeText(job.salary, "Salary not disclosed")),
+      metadata("wallet", safeText(job.salary, "Salary not specified")),
       metadata("briefcase-business", safeText(job.experience, "Check requirements")),
     );
 
-    if (job.accessibilityConfirmed === true && job.demo !== true) {
-      details.append(metadata("accessibility", "Accessibility support confirmed"));
+    if (hasConfirmedAccessibilitySupport(job)) {
+      const supportLabels = [
+        ["writtenInterview", "Written interview"],
+        ["islSupport", "ISL support"],
+        ["textCommunication", "Text communication"],
+      ];
+
+      const confirmedSupport = supportLabels
+        .filter(([key]) => getPublicAccessibilityStatus(job, key) === true)
+        .map(([, label]) => label);
+
+      details.append(metadata("accessibility", confirmedSupport.join(" · ")));
     }
 
     const bottom = element("div", "mt-auto flex flex-col gap-3 border-t border-slate-100 pt-4");
@@ -627,14 +669,27 @@ window.DeafJobsPortal = (() => {
       `Location: ${location(job)}`,
       `Job type: ${safeText(job.employmentType, "Not specified")}`,
       `Work mode: ${safeText(job.workMode, "Not specified")}`,
-      `Deaf: ${job.deafEligible === true ? "Listed as eligible" : "Not confirmed"}`,
-      `HH: ${job.hhEligible === true ? "Listed as eligible" : "Not confirmed"}`,
-      `PwBD reservation: ${job.pwbdReservationAvailable === true ? "Available" : "Not confirmed"}`,
-      `Salary: ${safeText(job.salary, "Not disclosed")}`,
+      `Deaf: ${eligibilityStatus(getPublicAccessibilityStatus(job, "deafEligible"))}`,
+
+      `HH: ${eligibilityStatus(getPublicAccessibilityStatus(job, "hhEligible"))}`,
+
+      `PwBD reservation: ${reservationStatus(
+        getPublicAccessibilityStatus(job, "pwbdReservation"),
+      )}`,
+      `Salary: ${safeText(job.salary, "Not specified")}`,
       `Qualification: ${safeText(job.qualification, "Check requirements")}`,
       "",
-      safeText(job.deafEligibility, "Eligibility not confirmed"),
     ];
+
+    if (getPublicAccessibilityStatus(job, "pwbdReservation") === true) {
+      if (Number.isInteger(job.pwbdVacancies) && job.pwbdVacancies > 0) {
+        lines.push(`PwBD reserved vacancies: ${job.pwbdVacancies}`);
+      }
+
+      if (Number.isInteger(job.deafHhVacancies) && job.deafHhVacancies > 0) {
+        lines.push(`Deaf / HH reserved vacancies: ${job.deafHhVacancies}`);
+      }
+    }
 
     if (job.deadline) {
       lines.push(
@@ -720,19 +775,58 @@ window.DeafJobsPortal = (() => {
       .trim();
   }
 
-  function eligibilityStatus(value) {
-    if (value === true) {
-      return "Eligible";
+  function getPublicAccessibilityStatus(job, key) {
+    // Never confirm accessibility for demo jobs.
+    if (job.demo === true) return null;
+
+    const statuses = job.accessibilityStatus;
+
+    // New three-state API format.
+    if (statuses && Object.hasOwn(statuses, key)) {
+      const value = statuses[key];
+
+      return value === true ? true : value === false ? false : null;
     }
 
-    // A false flag may mean unchecked or unconfirmed.
-    return "Not confirmed";
+    // Backward compatibility with older API responses.
+    const legacyKey = key === "pwbdReservation" ? "pwbdReservationAvailable" : key;
+
+    return job[legacyKey] === true ? true : null;
+  }
+
+  function eligibilityStatus(value) {
+    if (value === true) return "Listed as eligible";
+    if (value === false) return "Listed as not eligible";
+
+    return "Not Specified";
   }
 
   function reservationStatus(value) {
-    return value === true ? "Available" : "Not confirmed";
+    if (value === true) return "Available";
+    if (value === false) return "Not Available";
+
+    return "Not Specified";
+  }
+  function supportStatus(value) {
+    if (value === true) return "Available";
+    if (value === false) return "Not Available";
+
+    return "Not Specified";
   }
 
+  function certificateStatus(value) {
+    if (value === true) return "Required";
+    if (value === false) return "Not Required";
+
+    return "Not Specified";
+  }
+  function hasConfirmedAccessibilitySupport(job) {
+    if (job.demo === true) return false;
+
+    return ["writtenInterview", "islSupport", "textCommunication"].some(
+      (key) => getPublicAccessibilityStatus(job, key) === true,
+    );
+  }
   function getAccessibilitySupport(job) {
     if (job.demo === true) return [];
 
@@ -753,7 +847,7 @@ window.DeafJobsPortal = (() => {
     return support;
   }
 
-  function createEligibilityRow(label, status, confirmed) {
+  function createEligibilityRow(label, status, value) {
     const row = element(
       "div",
       "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-white p-3",
@@ -764,21 +858,24 @@ window.DeafJobsPortal = (() => {
       "flex min-w-0 items-center gap-2 text-sm font-semibold text-slate-700",
     );
 
+    const iconName = value === true ? "check-circle" : value === false ? "x-circle" : "info";
+
+    const iconColor =
+      value === true ? "text-emerald-700" : value === false ? "text-slate-600" : "text-amber-700";
+
     name.append(
-      icon(
-        confirmed ? "check-circle" : "info",
-        `h-5 w-5 shrink-0 ${confirmed ? "text-emerald-700" : "text-slate-500"}`,
-      ),
+      icon(iconName, `h-5 w-5 shrink-0 ${iconColor}`),
       element("span", "break-words", label),
     );
 
-    const badge = element(
-      "span",
-      `rounded-md px-3 py-1 text-xs font-bold ${
-        confirmed ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"
-      }`,
-      status,
-    );
+    const badgeStyle =
+      value === true
+        ? "bg-emerald-50 text-emerald-800"
+        : value === false
+          ? "bg-slate-100 text-slate-700"
+          : "bg-amber-50 text-amber-800";
+
+    const badge = element("span", `rounded-md px-3 py-1 text-xs font-bold ${badgeStyle}`, status);
 
     row.append(name, badge);
 
@@ -818,29 +915,69 @@ window.DeafJobsPortal = (() => {
 
     const rows = element("div", "grid gap-3");
 
-    const deafConfirmed = job.deafEligible === true && job.demo !== true;
+    const deafStatus = getPublicAccessibilityStatus(job, "deafEligible");
 
-    const hhConfirmed = job.hhEligible === true && job.demo !== true;
+    const hhStatus = getPublicAccessibilityStatus(job, "hhEligible");
 
-    const reservationConfirmed = job.pwbdReservationAvailable === true && job.demo !== true;
+    const pwbdStatus = getPublicAccessibilityStatus(job, "pwbdReservation");
 
     rows.append(
-      createEligibilityRow("Deaf candidates", eligibilityStatus(deafConfirmed), deafConfirmed),
+      createEligibilityRow("Deaf candidates", eligibilityStatus(deafStatus), deafStatus),
 
-      createEligibilityRow(
-        "Hard-of-Hearing candidates",
-        eligibilityStatus(hhConfirmed),
-        hhConfirmed,
-      ),
+      createEligibilityRow("Hard-of-Hearing candidates", eligibilityStatus(hhStatus), hhStatus),
 
-      createEligibilityRow(
-        "PwBD reservation",
-        reservationStatus(reservationConfirmed),
-        reservationConfirmed,
-      ),
+      createEligibilityRow("PwBD reservation", reservationStatus(pwbdStatus), pwbdStatus),
     );
 
     section.append(rows);
+
+    section.append(
+      element(
+        "p",
+        "rounded-xl border border-blue-100 bg-white p-3 text-xs leading-6 text-slate-700",
+        "PwBD reservation is separate from disability eligibility. Candidates may still be eligible for general vacancies even when PwBD reservation is not available. Always check the official recruitment requirements.",
+      ),
+    );
+
+    // Reserved vacancy information
+    if (pwbdStatus === true && job.demo !== true) {
+      const reservedFacts = element("dl", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+      if (
+        Number.isInteger(job.pwbdVacancies) &&
+        job.pwbdVacancies > 0 &&
+        job.pwbdVacancies <= 1000000
+      ) {
+        addFact(reservedFacts, "PwBD reserved vacancies", job.pwbdVacancies, "users");
+      }
+
+      if (
+        Number.isInteger(job.deafHhVacancies) &&
+        job.deafHhVacancies > 0 &&
+        job.deafHhVacancies <= 1000000
+      ) {
+        addFact(
+          reservedFacts,
+          "Deaf / HH reserved vacancies",
+          job.deafHhVacancies,
+          "accessibility",
+        );
+      }
+
+      if (reservedFacts.children.length > 0) {
+        const reservationBox = element(
+          "div",
+          "space-y-3 rounded-xl border border-blue-100 bg-white p-4",
+        );
+
+        reservationBox.append(
+          element("h3", "font-extrabold text-slate-900", "Reserved Vacancies"),
+          reservedFacts,
+        );
+
+        section.append(reservationBox);
+      }
+    }
 
     // Accessibility support is distinct from eligibility.
     const supportBox = element("div", "space-y-3 rounded-xl border border-blue-100 bg-white p-4");
@@ -855,39 +992,29 @@ window.DeafJobsPortal = (() => {
 
     supportBox.append(supportHeading);
 
-    const support = getAccessibilitySupport(job);
+    const supportFields = [
+      ["writtenInterview", "Written interview"],
+      ["islSupport", "Indian Sign Language support"],
+      ["textCommunication", "Text-based communication"],
+    ];
 
-    if (support.length > 0) {
-      const list = element("ul", "space-y-3 text-sm text-slate-700");
+    const supportRows = element("div", "grid gap-3");
 
-      support.forEach((item) => {
-        const li = element("li", "flex items-start gap-2");
+    supportFields.forEach(([key, label]) => {
+      const value = getPublicAccessibilityStatus(job, key);
 
-        li.append(
-          icon("check-circle", "mt-0.5 h-5 w-5 shrink-0 text-emerald-700"),
-          element("span", "break-words", item),
-        );
+      supportRows.append(createEligibilityRow(label, supportStatus(value), value));
+    });
 
-        list.append(li);
-      });
+    supportBox.append(supportRows);
 
-      supportBox.append(
-        element(
-          "p",
-          "text-sm font-semibold text-emerald-800",
-          "Support recorded for this vacancy:",
-        ),
-        list,
-      );
-    } else {
-      supportBox.append(
-        element(
-          "p",
-          "text-sm leading-6 text-slate-600",
-          "Specific accessibility arrangements have not been confirmed. Contact the recruiting employer or check the official notification.",
-        ),
-      );
-    }
+    supportBox.append(
+      element(
+        "p",
+        "text-xs leading-6 text-slate-600",
+        "Not Specified means the arrangement has not been confirmed. Contact the recruiting employer for clarification.",
+      ),
+    );
 
     if (safeText(job.accessibilityNotes)) {
       const notes = element("div", "space-y-2 rounded-lg bg-slate-50 p-3");
@@ -905,6 +1032,60 @@ window.DeafJobsPortal = (() => {
     }
 
     section.append(supportBox);
+
+    // Disability certificate requirements
+    const certificateRequired = getPublicAccessibilityStatus(job, "disabilityCertificateRequired");
+
+    const certificateBox = element(
+      "div",
+      "space-y-3 rounded-xl border border-blue-100 bg-white p-4",
+    );
+
+    const certificateHeading = element(
+      "h3",
+      "flex items-center gap-2 font-extrabold text-slate-900",
+      "Disability Certificate Requirements",
+    );
+
+    certificateHeading.prepend(icon("file-check", "h-5 w-5 text-blue-700"));
+
+    certificateBox.append(
+      certificateHeading,
+
+      createEligibilityRow(
+        "Disability certificate",
+        certificateStatus(certificateRequired),
+        certificateRequired,
+      ),
+    );
+
+    if (
+      certificateRequired === true &&
+      Number.isInteger(job.minimumDisabilityPercentage) &&
+      job.minimumDisabilityPercentage >= 1 &&
+      job.minimumDisabilityPercentage <= 100
+    ) {
+      const certificateFacts = element("dl", "grid grid-cols-1 gap-3");
+
+      addFact(
+        certificateFacts,
+        "Minimum disability percentage",
+        `${job.minimumDisabilityPercentage}%`,
+        "file-check",
+      );
+
+      certificateBox.append(certificateFacts);
+    }
+
+    certificateBox.append(
+      element(
+        "p",
+        "text-xs leading-6 text-slate-600",
+        "Refer to the official notification for applicable disability certificate requirements and eligibility conditions.",
+      ),
+    );
+
+    section.append(certificateBox);
 
     section.append(
       element(
@@ -942,30 +1123,596 @@ window.DeafJobsPortal = (() => {
     return item;
   }
 
+  function getApplicationMode(job) {
+    const mode = safeText(job.applicationMode).trim().toLowerCase();
+
+    const allowedModes = ["online", "offline", "walk-in", "online-offline"];
+
+    return allowedModes.includes(mode) ? mode : "";
+  }
+
+  function getApplicationModeLabel(job) {
+    const labels = {
+      online: "Online",
+      offline: "Offline",
+      "walk-in": "Walk-in Interview",
+      "online-offline": "Online & Offline",
+    };
+
+    return labels[getApplicationMode(job)] || "Not Specified";
+  }
+
+  function getApplicationOptions(job) {
+    const mode = getApplicationMode(job);
+
+    return {
+      mode,
+
+      isOnline: mode === "online" || mode === "online-offline",
+
+      isOffline: mode === "offline" || mode === "online-offline",
+
+      isWalkIn: mode === "walk-in",
+
+      isUnspecified: mode === "",
+
+      applyUrl: safeUrl(job.applyUrl),
+
+      applicationFormUrl: safeUrl(job.applicationFormUrl),
+
+      notificationUrl: safeUrl(job.notificationUrl),
+
+      officialWebsiteUrl: safeUrl(job.officialWebsiteUrl),
+
+      sourceUrl: safeUrl(job.sourceUrl),
+
+      applicationAddress: safeText(job.applicationAddress),
+
+      applicationInstructions: safeText(job.applicationInstructions),
+    };
+  }
+
+  function createApplicationButtons(job, onExpired) {
+    const buttons = element("div", "flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap");
+    const options = getApplicationOptions(job);
+
+    const applicationAllowed = canApply(job);
+
+    function appendApplicationButton(url, label, primary = false) {
+      if (!applicationAllowed || !url) return;
+
+      const button = externalButton(url, label, primary);
+
+      if (!button) return;
+      button.classList.add(
+        "w-full",
+        "sm:w-auto",
+        "min-h-11",
+        "justify-center",
+        "break-words",
+        "focus-visible:ring-2",
+        "focus-visible:ring-blue-600",
+        "focus-visible:ring-offset-2",
+      );
+
+      button.setAttribute("aria-label", `${label} — opens in a new tab`);
+      button.dataset.jobApplyAction = "true";
+
+      button.addEventListener("click", (event) => {
+        if (!canApply(job)) {
+          event.preventDefault();
+
+          if (typeof onExpired === "function") {
+            onExpired();
+          }
+        }
+      });
+
+      buttons.append(button);
+    }
+
+    // Online application
+    if (options.isOnline) {
+      appendApplicationButton(options.applyUrl, "Apply Online", true);
+    }
+
+    // Preserve existing application links
+    if (options.isUnspecified) {
+      appendApplicationButton(options.applyUrl, "View Official Application", true);
+    }
+
+    // Offline application form
+    if (options.isOffline) {
+      appendApplicationButton(options.applicationFormUrl, "Download Application Form");
+    }
+
+    return buttons;
+  }
+
+  // ==========================================
+  // PUBLIC APPLICATION INFORMATION
+  // ==========================================
+
+  function createApplicationInfoItem(label, value, iconName) {
+    const content = safeText(value);
+
+    if (!content) return null;
+
+    const item = element(
+      "div",
+      "min-w-0 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-4",
+    );
+
+    const heading = element("h4", "flex items-center gap-2 text-sm font-bold text-slate-700");
+
+    heading.append(
+      icon(iconName, "h-4 w-4 shrink-0 text-blue-700"),
+      document.createTextNode(label),
+    );
+
+    const text = element(
+      "p",
+      "whitespace-pre-wrap break-words text-sm leading-6 text-slate-800",
+      content,
+    );
+
+    item.append(heading, text);
+
+    return item;
+  }
+
+  // ==========================================
+  // COPY APPLICATION ADDRESS
+  // ==========================================
+
+  function createCopyAddressButton(job, address) {
+    const wrapper = element("div", "space-y-2");
+
+    const button = element(
+      "button",
+      "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-600 sm:w-auto",
+    );
+
+    button.type = "button";
+
+    button.append(
+      icon("copy", "h-4 w-4 shrink-0"),
+      document.createTextNode("Copy Application Address"),
+    );
+
+    const status = element("p", "text-sm leading-5 text-slate-600");
+
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+
+    button.addEventListener("click", async () => {
+      if (!canApply(job)) {
+        status.textContent = "Application is no longer available.";
+
+        button.disabled = true;
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(address);
+
+        status.textContent = "Application address copied successfully.";
+
+        button.replaceChildren(
+          icon("check", "h-4 w-4 shrink-0"),
+          document.createTextNode("Address Copied"),
+        );
+
+        refreshIcons();
+
+        setTimeout(() => {
+          button.replaceChildren(
+            icon("copy", "h-4 w-4 shrink-0"),
+            document.createTextNode("Copy Application Address"),
+          );
+
+          refreshIcons();
+        }, 2000);
+      } catch {
+        status.textContent =
+          "Unable to copy automatically. Please select and copy the address manually.";
+      }
+    });
+
+    wrapper.append(button, status);
+
+    return wrapper;
+  }
+
+  // ==========================================
+  // OFFLINE APPLICATION INFORMATION
+  // ==========================================
+
+  function renderOfflineApplication(job) {
+    const options = getApplicationOptions(job);
+
+    if (!options.isOffline) return null;
+
+    const address = options.applicationAddress;
+
+    const instructions = options.applicationInstructions;
+
+    if (!address && !instructions) return null;
+
+    const section = element(
+      "div",
+      "space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5",
+    );
+
+    const heading = element(
+      "h4",
+      "flex items-center gap-2 text-base font-extrabold text-slate-900",
+    );
+
+    heading.append(
+      icon("mail", "h-5 w-5 shrink-0 text-blue-700"),
+      document.createTextNode("Offline Application"),
+    );
+
+    section.append(heading);
+
+    // Application address
+    if (address) {
+      const addressBox = createApplicationInfoItem("Application Address", address, "map-pin");
+
+      if (canApply(job)) {
+        addressBox.append(createCopyAddressButton(job, address));
+      }
+
+      section.append(addressBox);
+    }
+
+    // Submission instructions
+    if (instructions) {
+      const instructionBox = element("div", "space-y-3 rounded-xl bg-slate-50 p-4");
+
+      instructionBox.append(
+        element("h4", "text-sm font-bold text-slate-900", "Submission Instructions"),
+      );
+
+      const content = element("div", "space-y-2 text-sm leading-6 text-slate-700");
+
+      renderFormattedText(content, instructions);
+
+      instructionBox.append(content);
+      section.append(instructionBox);
+    }
+
+    section.append(
+      element(
+        "p",
+        "text-xs leading-5 text-slate-500",
+        "Confirm the submission address, required documents and deadline in the official recruitment notification.",
+      ),
+    );
+
+    return section;
+  }
+
+  // ==========================================
+  // WALK-IN DATE AND TIME FORMATTING
+  // ==========================================
+
+  function formatWalkInDate(value) {
+    const date = safeText(value);
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return "";
+    }
+
+    const parsed = new Date(`${date}T00:00:00Z`);
+
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return "";
+    }
+
+    return new Intl.DateTimeFormat("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      weekday: "long",
+      timeZone: "UTC",
+    }).format(parsed);
+  }
+
+  function formatWalkInTime(value) {
+    const time = safeText(value);
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      return "";
+    }
+
+    const [hours, minutes] = time.split(":").map(Number);
+
+    const period = hours >= 12 ? "PM" : "AM";
+
+    const displayHours = hours % 12 || 12;
+
+    return `${displayHours}:${String(minutes).padStart(2, "0")} ${period} IST`;
+  }
+
+  // ==========================================
+  // WALK-IN INTERVIEW INFORMATION
+  // ==========================================
+
+  function renderWalkInApplication(job) {
+    const options = getApplicationOptions(job);
+
+    if (!options.isWalkIn) return null;
+
+    const date = formatWalkInDate(job.walkInDate);
+    const time = formatWalkInTime(job.walkInTime);
+    const venue = safeText(job.walkInVenue);
+    const documents = safeText(job.walkInDocuments);
+
+    const instructions = options.applicationInstructions;
+
+    if (!date && !time && !venue && !documents && !instructions) {
+      return null;
+    }
+
+    const section = element(
+      "div",
+      "space-y-4 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5",
+    );
+
+    const heading = element("h4", "flex items-center gap-2 text-base font-extrabold text-blue-950");
+
+    heading.append(
+      icon("calendar-clock", "h-5 w-5 shrink-0 text-blue-700"),
+      document.createTextNode("Walk-in Interview"),
+    );
+
+    section.append(heading);
+
+    // Interview schedule
+    const schedule = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+    const dateItem = createApplicationInfoItem("Interview Date", date, "calendar-days");
+
+    const timeItem = createApplicationInfoItem("Interview Time", time, "clock");
+
+    if (dateItem) schedule.append(dateItem);
+    if (timeItem) schedule.append(timeItem);
+
+    if (schedule.children.length > 0) {
+      section.append(schedule);
+    }
+
+    // Interview venue
+    const venueItem = createApplicationInfoItem("Interview Venue", venue, "map-pin");
+
+    if (venueItem) {
+      section.append(venueItem);
+    }
+
+    // Required documents
+    if (documents) {
+      const documentsBox = element(
+        "div",
+        "space-y-3 rounded-xl border border-slate-200 bg-white p-4",
+      );
+
+      const documentsHeading = element(
+        "h4",
+        "flex items-center gap-2 text-sm font-bold text-slate-900",
+      );
+
+      documentsHeading.append(
+        icon("file-text", "h-4 w-4 shrink-0 text-blue-700"),
+        document.createTextNode("Required Documents"),
+      );
+
+      const content = element("div", "space-y-2 text-sm leading-6 text-slate-700");
+
+      renderFormattedText(content, documents);
+
+      documentsBox.append(documentsHeading, content);
+
+      section.append(documentsBox);
+    }
+
+    // Additional interview instructions
+    if (instructions) {
+      const instructionsBox = element("div", "space-y-2 rounded-xl bg-white p-4");
+
+      instructionsBox.append(
+        element("h4", "text-sm font-bold text-slate-900", "Interview Instructions"),
+      );
+
+      const content = element("div", "space-y-2 text-sm leading-6 text-slate-700");
+
+      renderFormattedText(content, instructions);
+
+      instructionsBox.append(content);
+      section.append(instructionsBox);
+    }
+
+    section.append(
+      element(
+        "p",
+        "text-xs leading-5 text-blue-900",
+        "Confirm the interview schedule, venue, required documents and accessibility arrangements with the recruiting organization before travelling.",
+      ),
+    );
+
+    return section;
+  }
+
+  // ==========================================
+  // MAIN APPLICATION INFORMATION SECTION
+  // ==========================================
+
+  function renderApplicationInformation(job) {
+    if (job.demo === true) return null;
+
+    const options = getApplicationOptions(job);
+
+    const section = element(
+      "section",
+      "space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6",
+    );
+
+    const heading = element("h3", "flex items-center gap-2 text-lg font-extrabold text-slate-900");
+
+    heading.append(
+      icon("clipboard-list", "h-5 w-5 shrink-0 text-blue-700"),
+      document.createTextNode("How to Apply"),
+    );
+
+    const content = element("div", "space-y-4");
+
+    // Display confirmed application mode
+    if (options.mode) {
+      content.append(makeBadge(getApplicationModeLabel(job), "bg-blue-50 text-blue-800"));
+    }
+
+    // Offline information
+    const offline = renderOfflineApplication(job);
+
+    if (offline) {
+      content.append(offline);
+    }
+
+    // Walk-in information
+    const walkIn = renderWalkInApplication(job);
+
+    if (walkIn) {
+      content.append(walkIn);
+    }
+
+    // Online or legacy instructions
+    if (!options.isOffline && !options.isWalkIn && options.applicationInstructions) {
+      const instructions = element("div", "space-y-3 rounded-xl bg-slate-50 p-4");
+
+      instructions.append(
+        element("h4", "text-sm font-bold text-slate-900", "Application Instructions"),
+      );
+
+      const text = element("div", "space-y-2 text-sm leading-6 text-slate-700");
+
+      renderFormattedText(text, options.applicationInstructions);
+
+      instructions.append(text);
+      content.append(instructions);
+    }
+
+    // Avoid empty application sections
+    if (!content.children.length) {
+      return null;
+    }
+
+    section.setAttribute("role", "region");
+
+    section.setAttribute("aria-label", "How to apply for this job");
+
+    section.append(heading, content);
+
+    return section;
+  }
+
+  function getApplicationAvailability(job) {
+    const result = (code, allowed, message) => ({
+      code,
+      allowed,
+      message,
+    });
+
+    if (!job || job.demo === true || job.status !== "published") {
+      return result("unavailable", false, "Applications unavailable");
+    }
+
+    const deadlineStatus = getDeadlineStatus(job);
+
+    // Existing deadline protection
+    if (deadlineStatus === "invalid") {
+      return result("invalid", false, "Application deadline could not be verified");
+    }
+
+    if (deadlineStatus === "expired") {
+      return result("expired", false, "Applications closed");
+    }
+
+    if (deadlineStatus === "unavailable") {
+      return result("unavailable", false, "Applications unavailable");
+    }
+
+    const today = todayIndia();
+
+    const startDate = safeText(job.applicationStartDate);
+
+    // Validate application start date
+    if (startDate && !validDate(startDate)) {
+      return result("invalid", false, "Application start date could not be verified");
+    }
+
+    if (startDate && job.deadline && startDate > job.deadline) {
+      return result("invalid", false, "Application schedule could not be verified");
+    }
+
+    // Walk-in interview protection
+    if (getApplicationMode(job) === "walk-in") {
+      const interviewDate = safeText(job.walkInDate);
+      const interviewTime = safeText(job.walkInTime);
+
+      if (!validDate(interviewDate)) {
+        return result("invalid", false, "Interview date could not be verified");
+      }
+
+      if (interviewTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(interviewTime)) {
+        return result("invalid", false, "Interview time could not be verified");
+      }
+
+      if (startDate && startDate > interviewDate) {
+        return result("invalid", false, "Interview schedule could not be verified");
+      }
+
+      if (interviewDate < today) {
+        return result("walk-in-expired", false, "Walk-in interview date has passed");
+      }
+    }
+
+    // Applications have not opened yet
+    if (startDate && today < startDate) {
+      return result("upcoming", false, `Applications open on ${formatDate(startDate)}`);
+    }
+
+    const options = getApplicationOptions(job);
+
+    const hasOnlineApplication =
+      (options.isOnline || options.isUnspecified) && Boolean(options.applyUrl);
+
+    const hasOfflineApplication = options.isOffline && Boolean(options.applicationAddress);
+
+    const hasWalkInApplication = options.isWalkIn && Boolean(safeText(job.walkInVenue));
+
+    if (!hasOnlineApplication && !hasOfflineApplication && !hasWalkInApplication) {
+      return result("missing-information", false, "Application information unavailable");
+    }
+
+    // Unknown deadline must not be presented as confirmed
+    if (deadlineStatus === "unspecified" && !options.isWalkIn) {
+      return result("unspecified", true, "Check current application availability");
+    }
+
+    if (options.isWalkIn) {
+      return result("walk-in", true, "Walk-in interview scheduled");
+    }
+
+    return result("active", true, "Within recorded application period");
+  }
+
+  function canApply(job) {
+    return getApplicationAvailability(job).allowed;
+  }
+
   function getApplicationStatus(job) {
-    const status = getDeadlineStatus(job);
-
-    if (status === "unavailable") {
-      return "Application unavailable";
-    }
-
-    if (status === "invalid") {
-      return "Application deadline could not be verified";
-    }
-
-    if (status === "expired") {
-      return "Applications closed";
-    }
-
-    if (!safeUrl(job.applyUrl)) {
-      return "Application link unavailable";
-    }
-
-    if (status === "unspecified") {
-      return "Check current availability";
-    }
-
-    return "Confirm your applicable deadline";
+    return getApplicationAvailability(job).message;
   }
 
   // ==========================================
@@ -973,83 +1720,199 @@ window.DeafJobsPortal = (() => {
   // ==========================================
 
   function renderDeadlineNotice(job) {
-    const status = getDeadlineStatus(job);
+    const availability = getApplicationAvailability(job);
 
-    const blocked = ["expired", "invalid", "unavailable"].includes(status);
+    const upcoming = availability.code === "upcoming";
+
+    const blocked = !availability.allowed;
 
     const section = element(
       "section",
-      `space-y-3 rounded-xl border p-4 ${
-        blocked ? "border-red-200 bg-red-50" : "border-amber-200 bg-amber-50"
+      `min-w-0 space-y-4 rounded-xl border p-4 sm:p-5 ${
+        upcoming
+          ? "border-blue-200 bg-blue-50"
+          : blocked
+            ? "border-red-200 bg-red-50"
+            : "border-amber-200 bg-amber-50"
       }`,
     );
 
     section.dataset.jobDeadlineNotice = "true";
 
-    const heading = element(
-      "h3",
-      "flex items-center gap-2 font-extrabold",
-      "Important Application Deadline",
-    );
+    const heading = element("h3", "flex items-center gap-2 font-extrabold text-slate-900");
 
-    heading.prepend(icon(blocked ? "calendar-x" : "calendar-clock", "h-5 w-5 shrink-0"));
+    heading.append(
+      icon(
+        upcoming ? "calendar-clock" : blocked ? "calendar-x" : "calendar-check",
+        "h-5 w-5 shrink-0",
+      ),
+      document.createTextNode("Important Application Dates"),
+    );
 
     section.append(heading);
 
+    const status = element(
+      "p",
+      "break-words text-sm font-bold leading-6 text-slate-900",
+      availability.message,
+    );
+
+    status.setAttribute("role", "status");
+
+    section.append(status);
+
+    const dates = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+    // Application opening date
+    if (validDate(job.applicationStartDate)) {
+      const start = createApplicationInfoItem(
+        "Application Start Date",
+        formatDate(job.applicationStartDate),
+        "calendar-days",
+      );
+
+      if (start) dates.append(start);
+    }
+
+    // Application closing date
+    if (deadlineIso(job)) {
+      const deadline = createApplicationInfoItem(
+        "Application Deadline",
+        formatDeadline(job),
+        "calendar-clock",
+      );
+
+      if (deadline) dates.append(deadline);
+    }
+
+    if (dates.children.length > 0) {
+      section.append(dates);
+    }
+
     const messages = {
-      expired: "The recorded application deadline has passed. Applications are marked as closed.",
+      upcoming: "Applications have not opened yet. Check the official recruitment schedule.",
+
+      expired: "The recorded application deadline has passed. Application actions are unavailable.",
+
+      "walk-in-expired": "The recorded walk-in interview date has passed.",
 
       invalid:
-        "The application deadline could not be verified. Application actions have been disabled.",
+        "The application schedule contains missing or invalid information. Verify the official notification.",
 
       unavailable: "Applications are unavailable for this vacancy.",
 
-      unspecified:
-        "No application deadline has been specified. Check the official recruitment source.",
+      "missing-information":
+        "Complete application information is not available. Refer to the official recruitment source.",
 
-      "recorded-active": `Recorded deadline: ${formatDeadline(job)}.`,
+      unspecified:
+        "No closing deadline has been specified. Confirm current availability before applying.",
+
+      active:
+        "Confirm the applicable deadline and recruitment requirements before submitting your application.",
+
+      "walk-in":
+        "Confirm the interview date, reporting time and venue with the recruiting organization.",
     };
 
-    section.append(element("p", "break-words text-sm font-bold leading-6", messages[status]));
+    section.append(
+      element(
+        "p",
+        "break-words text-sm leading-6 text-slate-700",
+        messages[availability.code] || "Check the official recruitment notification.",
+      ),
+    );
 
-    if (status === "recorded-active") {
-      section.append(
-        element(
-          "p",
-          "text-sm leading-6 text-amber-900",
-          "Earlier deadlines may apply to particular candidate groups, regions or recruitment conditions. Confirm your applicable deadline before applying.",
-        ),
-      );
+    if (job.demo !== true) {
+      const notification = externalButton(job.notificationUrl, "Read Official Notification");
+
+      if (notification) {
+        section.append(notification);
+      }
     }
 
-    // Use existing recruitment instructions.
-    // Do not infer conditional deadlines from free text.
+    return section;
+  }
 
-    if (safeText(job.applicationInstructions)) {
-      const instructions = element(
-        "details",
-        "group rounded-lg border border-slate-200 bg-white p-3",
-      );
+  function renderPostVacancyDetails(job) {
+    if (job.demo === true) return null;
 
-      const summary = element(
-        "summary",
-        "cursor-pointer text-sm font-bold text-slate-900",
-        "Check official application instructions",
-      );
-
-      const content = element("div", "mt-3 space-y-3");
-
-      renderFormattedText(content, job.applicationInstructions);
-
-      instructions.append(summary, content);
-      section.append(instructions);
+    if (!Array.isArray(job.postVacancies)) {
+      return null;
     }
 
-    const notification = externalButton(job.notificationUrl, "Read Official Notification");
+    const posts = job.postVacancies.filter((post) => post && safeText(post.postName));
 
-    if (notification) {
-      section.append(notification);
-    }
+    if (!posts.length) return null;
+
+    const reservationConfirmed = getPublicAccessibilityStatus(job, "pwbdReservation") === true;
+
+    const validCount = (value) => Number.isInteger(value) && value >= 1 && value <= 1000000;
+
+    const section = element(
+      "section",
+      "space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6",
+    );
+
+    const heading = element(
+      "h2",
+      "flex items-center gap-2 text-lg font-extrabold text-slate-900",
+      "Post-wise Vacancies",
+    );
+
+    heading.prepend(icon("users", "h-5 w-5 shrink-0 text-blue-700"));
+
+    section.append(
+      heading,
+      element(
+        "p",
+        "text-sm leading-6 text-slate-600",
+        "Vacancy distribution by individual post, where information is available.",
+      ),
+    );
+
+    const list = element("div", "space-y-3");
+
+    posts.forEach((post) => {
+      const card = element(
+        "article",
+        "min-w-0 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4",
+      );
+
+      card.append(element("h3", "break-words text-base font-bold text-slate-900", post.postName));
+
+      const facts = element("dl", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+      if (validCount(post.vacancies)) {
+        addFact(facts, "Total vacancies", post.vacancies, "users");
+      }
+
+      if (reservationConfirmed) {
+        if (validCount(post.pwbdVacancies)) {
+          addFact(facts, "PwBD vacancies", post.pwbdVacancies, "accessibility");
+        }
+
+        if (validCount(post.deafHhVacancies)) {
+          addFact(facts, "Deaf / HH vacancies", post.deafHhVacancies, "users");
+        }
+      }
+
+      if (facts.children.length) {
+        card.append(facts);
+      } else {
+        card.append(element("p", "text-sm text-slate-600", "Vacancy count not specified."));
+      }
+
+      list.append(card);
+    });
+
+    section.append(
+      list,
+      element(
+        "p",
+        "text-xs leading-6 text-slate-600",
+        "Refer to the official recruitment notification for the complete vacancy distribution and reservation requirements.",
+      ),
+    );
 
     return section;
   }
@@ -1111,17 +1974,20 @@ window.DeafJobsPortal = (() => {
       },
       {
         label: "Total Vacancies",
-        value: jobContentText(job.vacancies),
+        value:
+          Number.isInteger(job.vacancies) && job.vacancies > 0 && job.vacancies <= 1000000
+            ? job.vacancies
+            : "",
         icon: "users",
       },
       {
         label: "Salary / Pay",
-        value: jobContentText(job.salary) || "Salary not disclosed",
+        value: jobContentText(job.salary),
         icon: "wallet",
       },
       {
         label: "Experience",
-        value: jobContentText(job.experience) || "Check official requirements",
+        value: jobContentText(job.experience),
         icon: "briefcase",
       },
       {
@@ -1147,10 +2013,16 @@ window.DeafJobsPortal = (() => {
     ];
 
     summaryItems.forEach((item) => {
-      facts.append(createSummaryItem(item.label, item.value, item.icon));
+      const value = jobContentText(item.value);
+
+      if (!value) return;
+
+      facts.append(createSummaryItem(item.label, value, item.icon));
     });
 
-    section.append(facts);
+    if (facts.children.length > 0) {
+      section.append(facts);
+    }
 
     // Educational qualification
     if (jobContentText(job.qualification)) {
@@ -1289,11 +2161,11 @@ window.DeafJobsPortal = (() => {
 
     const company = safeText(job.company, "the recruiting employer");
 
-    const deafEligible = job.deafEligible === true && job.demo !== true;
+    const deafEligible = getPublicAccessibilityStatus(job, "deafEligible");
 
-    const hhEligible = job.hhEligible === true && job.demo !== true;
+    const hhEligible = getPublicAccessibilityStatus(job, "hhEligible");
 
-    const reservationAvailable = job.pwbdReservationAvailable === true && job.demo !== true;
+    const reservationAvailable = getPublicAccessibilityStatus(job, "pwbdReservation");
 
     // FAQ 1 — Vacancy overview
     add(
@@ -1304,25 +2176,31 @@ window.DeafJobsPortal = (() => {
     // FAQ 2 — Deaf eligibility
     add(
       "Can Deaf candidates apply for this job?",
-      deafEligible
-        ? `Yes. Deaf candidates are listed as eligible for the ${title} vacancy, subject to the official educational, disability and other recruitment requirements.`
-        : "Eligibility for Deaf candidates has not been confirmed in the available job record. Check the official recruitment notification or contact the recruiting authority.",
+      deafEligible === true
+        ? `Yes. Deaf candidates are listed as eligible for the ${title} vacancy, subject to the official recruitment requirements.`
+        : deafEligible === false
+          ? "The available job record lists Deaf candidates as not eligible. Refer to the official recruitment notification for the applicable eligibility conditions."
+          : "Eligibility for Deaf candidates has not been confirmed. Check the official recruitment notification or contact the recruiting authority.",
     );
 
     // FAQ 3 — Hard-of-Hearing eligibility
     add(
       "Can Hard-of-Hearing candidates apply?",
-      hhEligible
+      hhEligible === true
         ? `Yes. Hard-of-Hearing candidates are listed as eligible for the ${title} vacancy, subject to the official recruitment requirements.`
-        : "Eligibility for Hard-of-Hearing candidates has not been confirmed in the available job record. Review the official notification before applying.",
+        : hhEligible === false
+          ? "The available job record lists Hard-of-Hearing candidates as not eligible. Check the official recruitment requirements."
+          : "Eligibility for Hard-of-Hearing candidates has not been confirmed. Review the official notification before applying.",
     );
 
     // FAQ 4 — PwBD reservation
     add(
       "Is PwBD reservation available?",
-      reservationAvailable
-        ? "The vacancy record indicates that PwBD reservation is available. Check the official notification for eligible disability categories, applicable reservation details and certificate requirements."
-        : "PwBD reservation has not been confirmed in the available job record. Refer to the official recruitment notification for accurate reservation information.",
+      reservationAvailable === true
+        ? "The vacancy record indicates that PwBD reservation is available. Check the official notification for eligible disability categories and reservation requirements."
+        : reservationAvailable === false
+          ? "PwBD reservation is listed as not available. However, Deaf and Hard-of-Hearing candidates may still be eligible for general vacancies, subject to the official recruitment requirements."
+          : "PwBD reservation has not been confirmed in the available job record. Refer to the official recruitment notification.",
     );
 
     // FAQ 5 — Salary
@@ -1336,10 +2214,10 @@ window.DeafJobsPortal = (() => {
     }
 
     // FAQ 6 — Vacancies
-    if (jobContentText(job.vacancies)) {
+    if (Number.isInteger(job.vacancies) && job.vacancies > 0 && job.vacancies <= 1000000) {
       add(
         "How many vacancies are available?",
-        `The published vacancy information lists: ${jobContentText(job.vacancies)}. Check the official vacancy distribution for category-specific posts.`,
+        `The published vacancy information lists ${job.vacancies} vacancies. Check the official vacancy distribution for category-specific posts.`,
       );
     }
 
@@ -1592,55 +2470,55 @@ window.DeafJobsPortal = (() => {
 
     wrapper.append(badges);
 
-    const salary = element(
-      "p",
-      "text-xl font-extrabold text-slate-900",
-      safeText(job.salary, "Salary not disclosed"),
-    );
-    wrapper.append(salary);
+    const salaryValue = jobContentText(job.salary);
+
+    if (salaryValue) {
+      const salary = element("p", "text-xl font-extrabold text-slate-900", salaryValue);
+
+      wrapper.append(salary);
+    }
+
     // 12F.5 — Quick vacancy summary
     wrapper.append(renderQuickVacancySummary(job));
+
+    const postVacancyDetails = renderPostVacancyDetails(job);
+
+    if (postVacancyDetails) {
+      wrapper.append(postVacancyDetails);
+    }
+
     wrapper.append(renderAdvancedEligibility(job));
     // 12F.7 — Important application deadline
     wrapper.append(renderDeadlineNotice(job));
-    const actions = element("div", "flex flex-wrap gap-2");
+    const applicationInformation = renderApplicationInformation(job);
 
-    const applicationAllowed =
-      job.status === "published" &&
-      job.demo !== true &&
-      !isExpired(job) &&
-      Boolean(safeUrl(job.applyUrl));
+    if (applicationInformation) {
+      wrapper.append(applicationInformation);
+    }
+    const actions = element("div", "flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap");
 
-    const apply = applicationAllowed
-      ? externalButton(job.applyUrl, "View Official Application", true)
-      : null;
-    if (apply) {
-      apply.dataset.jobApplyAction = "true";
+    actions.setAttribute("role", "group");
 
-      apply.addEventListener("click", (event) => {
-        if (isExpired(job)) {
-          event.preventDefault();
-          renderJobDetails(container, job, options);
-          refreshIcons();
-        }
-      });
+    actions.setAttribute("aria-label", "Job application and saved job actions");
+    const applicationButtons = createApplicationButtons(job, () => {
+      renderJobDetails(container, job, options);
+      refreshIcons();
+    });
 
-      actions.append(apply);
-    } else {
-      const disabled = element(
-        "button",
-        "min-h-12 rounded-xl bg-slate-100 px-5 py-3 text-sm font-bold text-slate-500",
-        job.demo === true
-          ? "Sample — Cannot Apply"
-          : isExpired(job)
-            ? getApplicationStatus(job)
-            : "Application Link Unavailable",
+    if (applicationButtons.children.length > 0) {
+      actions.append(...applicationButtons.children);
+    }
+
+    if (!canApply(job)) {
+      const notice = element(
+        "p",
+        "rounded-xl bg-slate-100 px-5 py-3 text-sm font-bold text-slate-600",
+        job.demo === true ? "Sample — Cannot Apply" : getApplicationStatus(job),
       );
 
-      disabled.type = "button";
-      disabled.disabled = true;
+      notice.setAttribute("role", "status");
 
-      actions.append(disabled);
+      actions.append(notice);
     }
 
     actions.append(makeSaveButton(job, options.onSave));
@@ -1720,16 +2598,40 @@ window.DeafJobsPortal = (() => {
     }
 
     if (job.demo !== true) {
-      const sourceLinks = element("div", "flex flex-wrap gap-2");
+      const sourceLinks = element("div", "flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap");
 
-      const notification = externalButton(job.notificationUrl, "Official Notification");
+      sourceLinks.setAttribute("role", "group");
 
-      const source = externalButton(job.sourceUrl, "Original Source");
+      sourceLinks.setAttribute("aria-label", "Official recruitment resources");
 
-      if (notification) sourceLinks.append(notification);
-      if (source) sourceLinks.append(source);
+      const applicationOptions = getApplicationOptions(job);
 
-      if (sourceLinks.children.length) {
+      const notification = externalButton(
+        applicationOptions.notificationUrl,
+        "Official Notification",
+      );
+
+      const website = externalButton(applicationOptions.officialWebsiteUrl, "Official Website");
+
+      const source = externalButton(applicationOptions.sourceUrl, "Original Source");
+
+      if (notification) {
+        sourceLinks.append(notification);
+      }
+
+      if (website) {
+        sourceLinks.append(website);
+      }
+
+      if (
+        source &&
+        applicationOptions.sourceUrl !== applicationOptions.officialWebsiteUrl &&
+        applicationOptions.sourceUrl !== applicationOptions.notificationUrl
+      ) {
+        sourceLinks.append(source);
+      }
+
+      if (sourceLinks.children.length > 0) {
         wrapper.append(sourceLinks);
       }
     }
@@ -1773,8 +2675,6 @@ window.DeafJobsPortal = (() => {
 
       wrapper.append(section);
     }
-
-    addSection(wrapper, "How to Apply", job.applicationInstructions);
 
     if (job.sourceName && job.demo !== true) {
       addSection(wrapper, "Source", job.sourceName);
@@ -1846,6 +2746,8 @@ window.DeafJobsPortal = (() => {
     refreshIcons,
     show,
     safeText,
+    getApplicationAvailability,
+    canApply,
     safeUrl,
     stringList,
     todayIndia,
@@ -2344,26 +3246,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let expiryTimer;
 
+    let previousApplicationState = portal.getApplicationAvailability(job).code;
+
     function refreshDeadline() {
-      if (!portal.isExpired(job)) return;
+      const availability = portal.getApplicationAvailability(job);
 
-      clearInterval(expiryTimer);
+      const expired = portal.isExpired(job);
+      renderRelated();
+      // Refresh only when application status changes.
+      if (previousApplicationState !== availability.code) {
+        previousApplicationState = availability.code;
 
-      window.removeEventListener("focus", refreshDeadline);
-      document.removeEventListener("visibilitychange", refreshDeadline);
+        portal.renderJobDetails(details, job, {
+          standalone: true,
+        });
 
-      portal.renderJobDetails(details, job, {
-        standalone: true,
-      });
+        portal.refreshIcons();
+      }
 
-      document.querySelectorAll('[id="jobPostingSchema"]').forEach((node) => node.remove());
+      // Preserve existing SEO expiry protection.
+      if (expired) {
+        document.querySelectorAll('[id="jobPostingSchema"]').forEach((node) => node.remove());
 
-      document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
+        document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, follow");
 
-      portal.refreshIcons();
+        clearInterval(expiryTimer);
+
+        window.removeEventListener("focus", refreshDeadline);
+
+        document.removeEventListener("visibilitychange", refreshDeadline);
+      }
     }
 
-    if (job.deadline || job.deadlineTime) {
+    if (job.deadline || job.deadlineTime || job.applicationStartDate || job.walkInDate) {
       expiryTimer = window.setInterval(refreshDeadline, 1000);
 
       window.addEventListener("focus", refreshDeadline);
@@ -2372,6 +3287,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       refreshDeadline();
     }
+
     // Related jobs must never block main vacancy rendering or expiry protection.
     if (relatedList && relatedSection) {
       loadRelatedPublishedJobs(job, 3)
