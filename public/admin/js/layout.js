@@ -56,11 +56,6 @@ const navigation = [
   },
   { label: "Analytics", icon: "chart-column", href: "analytics.html" },
   { label: "Security & Privacy", icon: "shield-check", href: "security.html" },
-  {
-    label: "Audit Logs",
-    icon: "clipboard-list",
-    href: ["localhost", "127.0.0.1"].includes(location.hostname) ? "audit-logs.html" : undefined,
-  },
   { label: "Settings", icon: "settings", href: "settings.html" },
 ];
 
@@ -200,16 +195,6 @@ export function initializeLayout(user, admin) {
         ${renderNavigation(currentPage)}
       </nav>
 
-      <div class="shrink-0 px-3 pb-3">
-        <div class="rounded-xl border border-slate-700 bg-slate-900 p-3">
-          <p class="text-xs font-bold text-white">System Status</p>
-          <div class="mt-2 flex items-center gap-2 text-xs text-slate-300">
-            <i data-lucide="circle-help" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
-            <span>Not checked</span>
-          </div>
-          <p class="mt-2 text-[10px] leading-relaxed text-slate-400">Firebase &middot; Workers &middot; Zoho &middot; Turnstile</p>
-        </div>
-      </div>
 
       <!-- LOGOUT -->
 
@@ -340,6 +325,20 @@ export function initializeLayout(user, admin) {
         </div>
       </div>
       <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <a
+  id="adminAttentionLink"
+  href="dashboard.html#attentionCenter"
+  aria-label="Open admin action center"
+  title="Needs attention"
+  class="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-blue-50 hover:text-blue-600"
+>
+  <i data-lucide="bell" class="h-5 w-5" aria-hidden="true"></i>
+
+  <span
+    id="adminAttentionBadge"
+    class="absolute -right-1 -top-1 hidden min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white"
+  ></span>
+</a>
         <a href="/" target="_blank" rel="noopener noreferrer" aria-label="View public website (opens in a new tab)"
            class="flex items-center gap-2 rounded-lg border border-slate-200 p-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">
           <i data-lucide="external-link" class="h-4 w-4" aria-hidden="true"></i>

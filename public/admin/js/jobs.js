@@ -182,6 +182,25 @@ function isExpired(job) {
 function effectiveStatus(job) {
   return isExpired(job) ? "expired" : job.status;
 }
+function isClosingSoon(job) {
+  if (job.status !== "published" || isExpired(job)) {
+    return false;
+  }
+
+  if (typeof job.deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(job.deadline)) {
+    return false;
+  }
+
+  const today = todayIndia();
+
+  const end = new Date(`${today}T00:00:00Z`);
+
+  end.setUTCDate(end.getUTCDate() + 7);
+
+  const cutoff = end.toISOString().slice(0, 10);
+
+  return job.deadline >= today && job.deadline <= cutoff;
+}
 
 function formatDate(value) {
   if (!value) return "Not specified";
@@ -279,22 +298,7 @@ async function loadJobs() {
     }));
 
     state.page = 1;
-    const today = todayIndia();
-    const end = new Date(today + "T00:00:00Z");
-    end.setUTCDate(end.getUTCDate() + 7);
-    const cutoff = end.toISOString().slice(0, 10);
-    animateCounter(
-      "closingCount",
-      state.jobs.filter(
-        (job) =>
-          job.status === "published" &&
-          !isExpired(job) &&
-          typeof job.deadline === "string" &&
-          /^\d{4}-\d{2}-\d{2}$/.test(job.deadline) &&
-          job.deadline >= today &&
-          job.deadline <= cutoff,
-      ).length,
-    );
+    animateCounter("closingCount", state.jobs.filter(isClosingSoon).length);
     animateCounter(
       "expiredCount",
       state.jobs.filter((job) => effectiveStatus(job) === "expired").length,
@@ -343,14 +347,27 @@ async function loadJobs() {
 // ==========================================
 // FILTERS
 // ==========================================
+function syncStatusTabs() {
+  const selected = $("statusFilter").value;
 
+  document.querySelectorAll("#statusTabs [data-status]").forEach((button) => {
+    const active = button.dataset.status === selected;
+
+    button.setAttribute("aria-pressed", String(active));
+
+    button.className = active
+      ? "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+      : "rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100";
+  });
+}
 function applyFilters(resetPage = true) {
   const search = $("jobSearch").value.trim().toLowerCase();
 
   const sector = $("sectorFilter").value;
   const status = $("statusFilter").value;
   const type = $("typeFilter").value;
-
+  const deadline = $("deadlineFilter").value;
+  syncStatusTabs();
   const words = search.split(/\s+/).filter(Boolean);
 
   state.filtered = state.jobs.filter((job) => {
@@ -375,7 +392,12 @@ function applyFilters(resetPage = true) {
 
     const matchesType = type === "all" || job.employmentType === type;
 
-    return matchesSearch && matchesSector && matchesStatus && matchesType;
+    const matchesDeadline =
+      deadline === "all" ||
+      (deadline === "soon" && isClosingSoon(job)) ||
+      (deadline === "passed" && isExpired(job));
+
+    return matchesSearch && matchesSector && matchesStatus && matchesType && matchesDeadline;
   });
 
   if (resetPage) {
@@ -569,7 +591,74 @@ function createJobRow(job) {
       true,
     ),
   );
+  // Move secondary actions into a dropdown.
+  // Keep the first button (Edit job) visible.
 
+  const secondaryButtons = Array.from(actions.children).slice(1);
+
+  const menu = createElement(
+    "div",
+    "w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl",
+  );
+
+  menu.setAttribute("popover", "auto");
+  menu.setAttribute("role", "group");
+  menu.setAttribute("aria-label", "Job actions");
+
+  menu.style.position = "fixed";
+  menu.style.inset = "auto";
+  menu.style.margin = "0";
+  menu.style.maxHeight = "calc(100dvh - 24px)";
+  menu.style.overflowY = "auto";
+
+  secondaryButtons.forEach((button) => {
+    const label = button.getAttribute("aria-label");
+    const danger = label === "Delete job";
+
+    button.className = danger
+      ? "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50"
+      : "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100";
+
+    button.append(createElement("span", "", label));
+
+    menu.append(button);
+  });
+
+  const moreButton = actionButton("ellipsis", "More job actions", () => {
+    const rect = moreButton.getBoundingClientRect();
+
+    const width = 224;
+    const height = secondaryButtons.length * 42 + 16;
+
+    const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+
+    const top = Math.max(
+      12,
+      rect.bottom + height + 8 > window.innerHeight ? rect.top - height - 8 : rect.bottom + 8,
+    );
+
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+  });
+
+  moreButton.popoverTargetElement = menu;
+  moreButton.setAttribute("aria-expanded", "false");
+
+  menu.addEventListener("toggle", (event) => {
+    moreButton.setAttribute("aria-expanded", String(event.newState === "open"));
+  });
+
+  menu.addEventListener(
+    "click",
+    (event) => {
+      if (event.target.closest("button")) {
+        menu.hidePopover();
+      }
+    },
+    true,
+  );
+
+  actions.append(moreButton, menu);
   actionCell.append(actions);
 
   row.append(jobCell, sectorCell, locationCell, deadlineCell, statusCell, actionCell);
@@ -772,7 +861,18 @@ protectPage(async (user, admin) => {
 
   const sector = params.get("sector");
   const type = params.get("type");
+  const status = params.get("status");
+  const deadline = params.get("deadline");
 
+  if (["all", "published", "draft", "expired", "archived"].includes(status)) {
+    $("statusFilter").value = status;
+  }
+
+  if (["all", "soon", "passed"].includes(deadline)) {
+    $("deadlineFilter").value = deadline;
+  }
+
+  syncStatusTabs();
   if (["government", "private"].includes(sector)) {
     $("sectorFilter").value = sector;
 
@@ -787,12 +887,20 @@ protectPage(async (user, admin) => {
 
     $("createJobLink").href = "job-editor.html?type=internship";
   }
+  document.querySelectorAll("#statusTabs [data-status]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.loading) return;
 
+      $("statusFilter").value = button.dataset.status;
+
+      applyFilters();
+    });
+  });
   $("jobSearch").addEventListener("input", () => {
     if (!state.loading) applyFilters();
   });
 
-  ["sectorFilter", "statusFilter", "typeFilter"].forEach((id) => {
+  ["sectorFilter", "statusFilter", "typeFilter", "deadlineFilter"].forEach((id) => {
     $(id).addEventListener("change", () => {
       if (!state.loading) applyFilters();
     });
@@ -803,7 +911,7 @@ protectPage(async (user, admin) => {
     $("sectorFilter").value = "all";
     $("statusFilter").value = "all";
     $("typeFilter").value = "all";
-
+    $("deadlineFilter").value = "all";
     applyFilters();
   }
   $("clearFilters").addEventListener("click", resetFilters);

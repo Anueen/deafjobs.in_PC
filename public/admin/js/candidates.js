@@ -61,6 +61,7 @@ protectPage(async (user, admin) => {
   $("candidateEnvironmentNotice").textContent = CANDIDATE_CONFIG.isDevelopment
     ? "Development — fictional candidate records only."
     : "Production — confidential candidate information.";
+  initializeCandidateFilters();
   initializeEvents();
   animateDashboard();
 
@@ -72,12 +73,35 @@ protectPage(async (user, admin) => {
 // ==========================================
 // EVENTS
 // ==========================================
+function initializeCandidateFilters() {
+  const params = new URLSearchParams(window.location.search);
 
+  const status = params.get("status");
+  const placement = params.get("placement");
+
+  if (["new", "reviewing", "verified", "archived"].includes(status)) {
+    $("statusFilter").value = status;
+  }
+
+  if (["not-placed", "shortlisted", "interviewing", "placed"].includes(placement)) {
+    $("placementFilter").value = placement;
+  }
+
+  syncCandidateStatusTabs();
+}
 function initializeEvents() {
   $("refreshBtn").addEventListener("click", loadCandidates);
 
   $("searchInput").addEventListener("input", resetFilters);
+  document.querySelectorAll("#candidateStatusTabs [data-status]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (loading) return;
 
+      $("statusFilter").value = button.dataset.status;
+
+      resetFilters();
+    });
+  });
   [
     "statusFilter",
     "placementFilter",
@@ -353,8 +377,35 @@ function resetFilters() {
 
   applyFilters();
 }
+function syncCandidateStatusTabs() {
+  const selected = $("statusFilter").value;
 
+  document.querySelectorAll("#candidateStatusTabs [data-status]").forEach((button) => {
+    const active = button.dataset.status === selected;
+
+    button.setAttribute("aria-pressed", String(active));
+
+    button.className = active
+      ? "rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+      : "rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100";
+  });
+}
+function syncAdvancedFilterCount() {
+  const ids = ["educationFilter", "experienceFilter", "stateFilter", "jobFilter", "dateFilter"];
+
+  const count = ids.filter((id) => $(id).value !== "").length;
+
+  const badge = $("advancedFilterCount");
+
+  if (!badge) return;
+
+  badge.textContent = `${count} active`;
+
+  badge.classList.toggle("hidden", count === 0);
+}
 function applyFilters() {
+  syncCandidateStatusTabs();
+  syncAdvancedFilterCount();
   const search = $("searchInput").value.trim().toLowerCase();
 
   const filters = {
@@ -392,7 +443,15 @@ function applyFilters() {
       return false;
     }
 
-    return Object.entries(filters).every(([field, value]) => !value || candidate[field] === value);
+    return Object.entries(filters).every(([field, value]) => {
+      if (!value) return true;
+
+      if (field === "status" && value === "verified") {
+        return candidate.verified === true;
+      }
+
+      return candidate[field] === value;
+    });
   });
 
   const sort = $("sortFilter").value;

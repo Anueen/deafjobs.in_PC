@@ -43,8 +43,7 @@
         >
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="text-xs text-slate-500">Workspace / Candidates</p>
-              <h1 class="mt-1 text-2xl font-extrabold tracking-tight">Candidate management</h1>
+              <h1 class="text-2xl font-extrabold tracking-tight">Candidates</h1>
               <p class="mt-1 text-sm text-slate-500">
                 Review registrations, candidate profiles and placements.
               </p>
@@ -71,10 +70,10 @@
 
           <section
             data-animate="dashboard"
-            class="grid grid-cols-2 gap-3 xl:grid-cols-3 2xl:grid-cols-6"
+            class="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-6"
           >
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-blue-50 p-3 text-blue-600">
                 <i data-lucide="users" class="h-5 w-5"></i>
@@ -86,7 +85,7 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-amber-50 p-3 text-amber-600">
                 <i data-lucide="user-plus" class="h-5 w-5"></i>
@@ -98,7 +97,7 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-emerald-50 p-3 text-emerald-600">
                 <i data-lucide="shield-check" class="h-5 w-5"></i>
@@ -110,7 +109,7 @@
             </div>
 
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-violet-50 p-3 text-violet-600">
                 <i data-lucide="briefcase-business" class="h-5 w-5"></i>
@@ -121,7 +120,7 @@
               </div>
             </div>
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-amber-50 p-3 text-amber-600">
                 <i data-lucide="clock" class="h-5 w-5"></i>
@@ -132,7 +131,7 @@
               </div>
             </div>
             <div
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-lg bg-slate-50 p-3 text-slate-600">
                 <i data-lucide="archive" class="h-5 w-5"></i>
@@ -154,14 +153,64 @@
 
           <section
             data-animate="dashboard"
-            class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm"
+            class="flex min-w-0 shrink-0 flex-col rounded-2xl border border-slate-200 bg-white"
           >
             <div class="border-b border-slate-200 p-4">
               <div class="mb-3 flex items-center justify-between">
                 <h2 class="font-semibold">All candidates</h2>
                 <span id="resultCount" class="text-xs text-slate-500"> Loading... </span>
               </div>
+              <div
+                id="candidateStatusTabs"
+                role="group"
+                aria-label="Filter candidates by status"
+                class="mb-4 flex flex-wrap items-center gap-2"
+              >
+                <button
+                  type="button"
+                  data-status=""
+                  aria-pressed="true"
+                  class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                >
+                  All candidates
+                </button>
 
+                <button
+                  type="button"
+                  data-status="new"
+                  aria-pressed="false"
+                  class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  New
+                </button>
+
+                <button
+                  type="button"
+                  data-status="reviewing"
+                  aria-pressed="false"
+                  class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Under review
+                </button>
+
+                <button
+                  type="button"
+                  data-status="verified"
+                  aria-pressed="false"
+                  class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Verified
+                </button>
+
+                <button
+                  type="button"
+                  data-status="archived"
+                  aria-pressed="false"
+                  class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Archived
+                </button>
+              </div>
               <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="relative sm:col-span-2">
                   <i data-lucide="search" class="absolute left-3 top-3 h-4 w-4 text-slate-400"></i>
@@ -170,12 +219,13 @@
                     type="search"
                     aria-label="Search candidates"
                     placeholder="Name, registration ID, phone or email..."
-                    class="w-full rounded-lg border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500"
+                    class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 <select
                   id="statusFilter"
+                  hidden
                   aria-label="Candidate status"
                   class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
                 >
@@ -185,7 +235,13 @@
                   <option value="verified">Verified</option>
                   <option value="archived">Archived</option>
                 </select>
-
+                <button
+                  id="clearFiltersBtn"
+                  type="button"
+                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Clear filters
+                </button>
                 <select
                   id="placementFilter"
                   aria-label="Placement status"
@@ -197,78 +253,87 @@
                   <option value="interviewing">Interviewing</option>
                   <option value="placed">Placed</option>
                 </select>
-
-                <select
-                  id="educationFilter"
-                  aria-label="Education"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">All education levels</option>
-                </select>
-
-                <select
-                  id="experienceFilter"
-                  aria-label="Experience"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">All experience levels</option>
-                </select>
-
-                <select
-                  id="stateFilter"
-                  aria-label="State"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">All states</option>
-                </select>
-
-                <select
-                  id="jobFilter"
-                  aria-label="Job preference"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">All job preferences</option>
-                </select>
-
-                <select
-                  id="dateFilter"
-                  aria-label="Registration period"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">All registration dates</option>
-                  <option value="today">Registered today</option>
-                  <option value="7">Last 7 days</option>
-                  <option value="30">Last 30 days</option>
-                </select>
-
-                <select
-                  id="sortFilter"
-                  aria-label="Sort candidates"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="newest">Newest first</option>
-                  <option value="oldest">Oldest first</option>
-                  <option value="name">Name A–Z</option>
-                </select>
-
-                <select
-                  id="pageSizeFilter"
-                  aria-label="Candidates per page"
-                  class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="10">10 per page</option>
-                  <option value="25">25 per page</option>
-                  <option value="50">50 per page</option>
-                </select>
-
-                <button
-                  id="clearFiltersBtn"
-                  type="button"
-                  class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  Clear filters
-                </button>
               </div>
+
+              <details id="advancedFilters" class="mt-3 rounded-xl border border-slate-200">
+                <summary
+                  class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  More filters
+
+                  <span
+                    id="advancedFilterCount"
+                    class="ml-2 hidden rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-700"
+                  ></span>
+                </summary>
+
+                <div
+                  class="grid grid-cols-1 gap-2 border-t border-slate-200 p-3 sm:grid-cols-2 xl:grid-cols-4"
+                >
+                  <select
+                    id="educationFilter"
+                    aria-label="Education"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All education levels</option>
+                  </select>
+
+                  <select
+                    id="experienceFilter"
+                    aria-label="Experience"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All experience levels</option>
+                  </select>
+
+                  <select
+                    id="stateFilter"
+                    aria-label="State"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All states</option>
+                  </select>
+
+                  <select
+                    id="jobFilter"
+                    aria-label="Job preference"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All job preferences</option>
+                  </select>
+
+                  <select
+                    id="dateFilter"
+                    aria-label="Registration period"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">All registration dates</option>
+                    <option value="today">Registered today</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                  </select>
+
+                  <select
+                    id="sortFilter"
+                    aria-label="Sort candidates"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                    <option value="name">Name A–Z</option>
+                  </select>
+
+                  <select
+                    id="pageSizeFilter"
+                    aria-label="Candidates per page"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="10">10 per page</option>
+                    <option value="25">25 per page</option>
+                    <option value="50">50 per page</option>
+                  </select>
+                </div>
+              </details>
             </div>
 
             <div class="hidden overflow-x-auto xl:block">
@@ -331,7 +396,6 @@
           class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500"
         >
           <p>&copy; DeafJobs.in &mdash; Administration</p>
-          <span>Candidates v4.3</span>
         </footer>
       </div>
     </div>

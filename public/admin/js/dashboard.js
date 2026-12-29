@@ -7,7 +7,7 @@ import {
   animateChart,
 } from "./dashboard-animation.js";
 import { db } from "../../js/firebase-config.js";
-
+import { hasDeadlineExpired } from "../../js/jobs-api.js";
 import { protectPage } from "./guard.js";
 
 import { CANDIDATE_CONFIG } from "./candidate-config.js";
@@ -96,14 +96,154 @@ async function countCandidates(...constraints) {
 
   return snapshot.data().count;
 }
+// Draw data-driven doughnuts using native SVG: no extra chart library.
+function renderStatusDoughnut(id, parts, centerLabel) {
+  const container = document.getElementById(id);
+  if (!container) return;
+  container.replaceChildren();
+
+  const valid = parts.every((part) => Number.isSafeInteger(part.value) && part.value >= 0);
+  const total = valid ? parts.reduce((sum, part) => sum + part.value, 0) : 0;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 200 200");
+  svg.setAttribute("class", "block h-auto w-full");
+  svg.setAttribute("role", "img");
+  svg.setAttribute(
+    "aria-label",
+    valid
+      ? `${centerLabel}: ${formatNumber(total)}. ${parts.map((p) => `${p.label}: ${formatNumber(p.value)}`).join("; ")}`
+      : `${centerLabel}: statistics unavailable`,
+  );
+
+  const add = (tag, attrs, text) => {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    if (text !== undefined) node.textContent = text;
+    svg.append(node);
+    return node;
+  };
+
+  const radius = 77;
+  const circumference = 2 * Math.PI * radius;
+  const ring = { cx: 100, cy: 100, r: radius, fill: "none", "stroke-width": 22 };
+  add("circle", { ...ring, stroke: "#e2e8f0" });
+
+  if (valid && total > 0) {
+    let offset = 0;
+    const positive = parts.filter((part) => part.value > 0);
+    for (const part of positive) {
+      const length = (part.value / total) * circumference;
+      const arc = add("circle", {
+        ...ring,
+        stroke: part.color,
+        transform: "rotate(-90 100 100)",
+        ...(positive.length > 1
+          ? {
+              "stroke-dasharray": `${length} ${circumference - length}`,
+              "stroke-dashoffset": -offset,
+            }
+          : {}),
+      });
+      const title = document.createElementNS(ns, "title");
+      title.textContent = `${part.label}: ${formatNumber(part.value)}`;
+      arc.append(title);
+      offset += length;
+    }
+  }
+  add(
+    "text",
+    {
+      x: 100,
+      y: 98,
+      "text-anchor": "middle",
+      "font-size": 29,
+      "font-weight": 800,
+      fill: "#0f172a",
+    },
+    valid ? formatNumber(total) : "—",
+  );
+  add(
+    "text",
+    { x: 100, y: 119, "text-anchor": "middle", "font-size": 11, fill: "#64748b" },
+    valid ? centerLabel : "Unavailable",
+  );
+  container.append(svg);
+}
+
+function renderDashboardDoughnuts(counts) {
+  const { publishedCount, draftCount, expiredCount, candidateCount, verifiedCandidateCount } =
+    counts;
+  const remaining = candidateCount - verifiedCandidateCount;
+  const verificationValid =
+    Number.isSafeInteger(candidateCount) &&
+    Number.isSafeInteger(verifiedCandidateCount) &&
+    remaining >= 0;
+  setText(
+    "chartPublishedCount",
+    Number.isFinite(publishedCount) ? formatNumber(publishedCount) : "—",
+  );
+  setText("unverifiedCandidateCount", verificationValid ? formatNumber(remaining) : "—");
+  renderStatusDoughnut(
+    "jobStatusChart",
+    [
+      { label: "Active", value: publishedCount, color: "#3b82f6" },
+      { label: "Draft", value: draftCount, color: "#f59e0b" },
+      { label: "Expired", value: expiredCount, color: "#64748b" },
+    ],
+    "Tracked jobs",
+  );
+  renderStatusDoughnut(
+    "candidateStatusChart",
+    [
+      {
+        label: "Verified",
+        value: verificationValid ? verifiedCandidateCount : NaN,
+        color: "#10b981",
+      },
+      {
+        label: "Not marked verified",
+        value: verificationValid ? remaining : NaN,
+        color: "#3b82f6",
+      },
+    ],
+    "Candidates",
+  );
+}
+function setAdminAttentionCount(count) {
+  const badge = $("adminAttentionBadge");
+  const link = $("adminAttentionLink");
+
+  if (!badge || !link) return;
+
+  const valid = Number.isSafeInteger(count) && count >= 0;
+
+  badge.textContent = valid ? (count > 99 ? "99+" : String(count)) : "";
+
+  badge.classList.toggle("hidden", !valid || count === 0);
+
+  link.setAttribute(
+    "aria-label",
+    valid
+      ? `Open action center: ${count} items need attention`
+      : "Open action center: count unavailable",
+  );
+}
 async function loadStatistics() {
+  const deadlineStats = loadDeadlineStatistics();
+
   const counters = [
-    ["publishedCount", countJobs(where("status", "==", "published"))],
+    ["publishedCount", deadlineStats.then((stats) => stats.activeCount)],
     ["draftCount", countJobs(where("status", "==", "draft"))],
     ["governmentCount", countJobs(where("sector", "==", "government"))],
     ["privateCount", countJobs(where("sector", "==", "private"))],
     ["internshipCount", countJobs(where("employmentType", "==", "internship"))],
-    ["expiredCount", countJobs(where("status", "==", "expired"))],
+    [
+      "expiredCount",
+      Promise.all([countJobs(where("status", "==", "expired")), deadlineStats]).then(
+        ([storedExpired, stats]) => storedExpired + stats.deadlinePassed,
+      ),
+    ],
     ["candidateCount", countCandidates()],
     ["messageCount", countCollection("contact_messages")],
     ["newCandidateCount", countCandidates(where("status", "==", "new"))],
@@ -114,11 +254,41 @@ async function loadStatistics() {
 
   const results = await Promise.allSettled(counters.map(([, request]) => request));
 
+  const counts = Object.fromEntries(
+    results.map((result, index) => [
+      counters[index][0],
+      result.status === "fulfilled" ? result.value : NaN,
+    ]),
+  );
+  renderDashboardDoughnuts(counts);
+  const attentionDeadlines = await deadlineStats.catch(() => null);
+
+  const attentionCounts = [
+    counts.newCandidateCount,
+    counts.reviewingCandidateCount,
+    counts.draftCount,
+    attentionDeadlines?.closingSoon,
+    attentionDeadlines?.deadlinePassed,
+  ];
+
+  const validAttentionCounts = attentionCounts.every(
+    (value) => Number.isSafeInteger(value) && value >= 0,
+  );
+
+  setAdminAttentionCount(
+    validAttentionCounts ? attentionCounts.reduce((total, value) => total + value, 0) : NaN,
+  );
   results.forEach((result, index) => {
     const [id] = counters[index];
 
     const value = result.status === "fulfilled" ? result.value : NaN;
     animateCounter(id, value);
+    if (id === "newCandidateCount") {
+      animateCounter("actionNewCandidateCount", value);
+    }
+    if (id === "draftCount") {
+      animateCounter("actionDraftCount", value);
+    }
     if (id === "reviewingCandidateCount") {
       animateCounter("pipelineReviewCount", value);
       animateCounter("actionReviewCount", value);
@@ -349,12 +519,19 @@ async function loadRecentJobs() {
 // ==========================================
 
 async function loadDeadlineStatistics() {
-  const today = new Intl.DateTimeFormat("en-CA", {
+  setText("closingSoonCount", "—");
+  setText("deadlinePassedCount", "—");
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).format(new Date());
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+
+  const today = `${values.year}-${values.month}-${values.day}`;
 
   const nextWeek = new Date(`${today}T00:00:00Z`);
 
@@ -366,25 +543,27 @@ async function loadDeadlineStatistics() {
     query(jobsCollection, where("status", "==", "published")),
   );
 
+  let activeCount = 0;
   let closingSoon = 0;
   let deadlinePassed = 0;
 
   snapshot.forEach((document) => {
-    const deadline = document.data().deadline;
+    const job = document.data();
 
-    if (typeof deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
-      return;
-    }
-
-    const date = new Date(`${deadline}T00:00:00Z`);
-
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== deadline) {
-      return;
-    }
-
-    if (deadline < today) {
+    // Use the same expiry logic as the All Jobs page.
+    if (hasDeadlineExpired(job)) {
       deadlinePassed++;
-    } else if (deadline <= endDate) {
+      return;
+    }
+
+    activeCount++;
+
+    if (
+      typeof job.deadline === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(job.deadline) &&
+      job.deadline >= today &&
+      job.deadline <= endDate
+    ) {
       closingSoon++;
     }
   });
@@ -392,6 +571,12 @@ async function loadDeadlineStatistics() {
   setText("closingSoonCount", formatNumber(closingSoon));
 
   setText("deadlinePassedCount", formatNumber(deadlinePassed));
+
+  return {
+    activeCount,
+    closingSoon,
+    deadlinePassed,
+  };
 }
 
 function showDashboardError(error) {
@@ -565,7 +750,16 @@ function renderRegistrationChart() {
   if (segment.length) segments.push(segment);
   const paths = segments
     .filter((s) => s.length > 1)
-    .map((s) => "M" + s.map((p) => p.join(",")).join(" L"));
+    .map((s) => {
+      let path = `M${s[0][0]},${s[0][1]}`;
+      for (let i = 1; i < s.length; i++) {
+        const [x0, y0] = s[i - 1];
+        const [x1, y1] = s[i];
+        const midX = (x0 + x1) / 2;
+        path += ` C${midX},${y0} ${midX},${y1} ${x1},${y1}`;
+      }
+      return path;
+    });
   if (paths.length) {
     const area = segments
       .filter((s) => s.length > 1)
@@ -908,7 +1102,6 @@ async function refreshDashboard() {
     const results = await Promise.allSettled([
       loadStatistics(),
       loadRecentJobs(),
-      loadDeadlineStatistics(),
       loadRegistrationActivity(),
       refreshSystemHealth(),
     ]);

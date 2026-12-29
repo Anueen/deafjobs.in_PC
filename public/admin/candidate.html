@@ -68,7 +68,7 @@
           <div
             id="profileLoading"
             role="status"
-            class="rounded-xl border border-slate-200 bg-white shadow-sm p-10 text-center text-sm text-slate-500"
+            class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500"
           >
             <i
               data-lucide="loader-circle"
@@ -82,11 +82,11 @@
 
             <section
               data-profile-animate
-              class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white shadow-sm p-5"
+              class="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5"
             >
               <div
                 id="profileAvatar"
-                class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-2xl font-bold text-blue-700"
+                class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-2xl font-bold text-blue-700"
               ></div>
 
               <div class="min-w-0 flex-1">
@@ -123,37 +123,34 @@
               <!-- Candidate information -->
 
               <div class="space-y-4 xl:col-span-2">
-                <section
-                  data-profile-animate
-                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
-                >
-                  <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
+                <section data-profile-animate class="rounded-2xl border border-slate-200 bg-white">
+                  <div class="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
                     <i data-lucide="user-round" class="h-5 w-5 text-blue-600"></i>
 
                     <h2 class="font-semibold">Personal information</h2>
                   </div>
 
-                  <dl id="personalFields" class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2"></dl>
+                  <dl
+                    id="personalFields"
+                    class="grid grid-cols-1 gap-x-6 gap-y-3 p-4 sm:grid-cols-2"
+                  ></dl>
                 </section>
 
-                <section
-                  data-profile-animate
-                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
-                >
-                  <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
+                <section data-profile-animate class="rounded-2xl border border-slate-200 bg-white">
+                  <div class="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
                     <i data-lucide="graduation-cap" class="h-5 w-5 text-blue-600"></i>
 
                     <h2 class="font-semibold">Education and career</h2>
                   </div>
 
-                  <dl id="careerFields" class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2"></dl>
+                  <dl
+                    id="careerFields"
+                    class="grid grid-cols-1 gap-x-6 gap-y-3 p-4 sm:grid-cols-2"
+                  ></dl>
                 </section>
 
-                <section
-                  data-profile-animate
-                  class="rounded-xl border border-slate-200 bg-white shadow-sm"
-                >
-                  <div class="flex items-center gap-2 border-b border-slate-200 px-5 py-4">
+                <section data-profile-animate class="rounded-2xl border border-slate-200 bg-white">
+                  <div class="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
                     <i data-lucide="shield-check" class="h-5 w-5 text-blue-600"></i>
 
                     <h2 class="font-semibold">Consent and verification</h2>
@@ -161,7 +158,7 @@
 
                   <dl
                     id="verificationFields"
-                    class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2"
+                    class="grid grid-cols-1 gap-x-6 gap-y-3 p-4 sm:grid-cols-2"
                   ></dl>
                 </section>
               </div>
@@ -171,7 +168,7 @@
               <form
                 id="managementForm"
                 data-profile-animate
-                class="space-y-4 rounded-xl border border-slate-200 bg-white shadow-sm p-4 sm:p-5 xl:sticky xl:top-0"
+                class="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 xl:sticky xl:top-0"
               >
                 <div class="flex items-center gap-2">
                   <i data-lucide="settings-2" class="h-5 w-5 text-blue-600"></i>
@@ -237,7 +234,7 @@
 
                   <textarea
                     id="adminNotes"
-                    rows="6"
+                    rows="4"
                     maxlength="5000"
                     placeholder="Add review notes or placement updates..."
                     class="w-full resize-y rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-500"
@@ -274,8 +271,6 @@
           class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500"
         >
           <p>&copy; DeafJobs.in &mdash; Administration</p>
-
-          <span>Candidate Profile v4.3.1</span>
         </footer>
       </div>
     </div>

@@ -18,7 +18,12 @@ const CONFIG = Object.freeze({
   TIMEOUT: 30000,
   BATCH_SIZE: 1000,
 });
-
+const runReport = {
+  pending: null,
+  accepted: 0,
+  validationPending: 0,
+  historySaved: false,
+};
 // ==========================================
 // VALIDATE MANIFEST
 // ==========================================
@@ -205,7 +210,9 @@ async function submitBatch(key, urls) {
     console.log("Received; key validation pending");
   }
 
-  console.log(`Accepted URLs: ${urls.length}`);
+  console.log(`Received URLs: ${urls.length}`);
+
+  return response.status;
 }
 
 // ==========================================
@@ -225,7 +232,33 @@ function saveHistory(manifest) {
 
   console.log("Submission history: SAVED");
 }
+function writeRunSummary(status) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
 
+  if (!summaryPath) return;
+
+  const lines = [
+    "## DeafJobs IndexNow Report",
+    "",
+    "| Metric | Result |",
+    "|---|---|",
+    `| Status | ${status} |`,
+    `| Pending at start | ${runReport.pending ?? "Unavailable"} |`,
+    `| Accepted (HTTP 200) | ${runReport.accepted} |`,
+    `| Received, key validation pending (HTTP 202) | ${runReport.validationPending} |`,
+    `| History saved | ${runReport.historySaved ? "Yes" : "No"} |`,
+    `| Report time (UTC) | ${new Date().toISOString()} |`,
+    "",
+    "Submission does not guarantee search engine indexing.",
+    "",
+  ];
+
+  try {
+    fs.appendFileSync(summaryPath, lines.join("\n"), "utf8");
+  } catch {
+    console.warn("Unable to write IndexNow run summary.");
+  }
+}
 // ==========================================
 // MAIN
 // ==========================================
@@ -242,7 +275,7 @@ async function main() {
   const current = validateManifest(createManifest());
 
   const changes = detectChanges(previous, current);
-
+  runReport.pending = changes.urls.length;
   console.log("Previous URLs:", previous.entries.length);
   console.log("Current URLs:", current.entries.length);
   console.log("New:", changes.added.length);
@@ -267,6 +300,9 @@ async function main() {
 
   if (changes.urls.length === 0) {
     console.log("No changes. API request skipped.");
+
+    writeRunSummary("Skipped — no changes");
+
     return;
   }
 
@@ -275,12 +311,24 @@ async function main() {
   await verifyKey(key);
 
   for (let i = 0; i < changes.urls.length; i += CONFIG.BATCH_SIZE) {
-    await submitBatch(key, changes.urls.slice(i, i + CONFIG.BATCH_SIZE));
+    const batch = changes.urls.slice(i, i + CONFIG.BATCH_SIZE);
+
+    const status = await submitBatch(key, batch);
+
+    if (status === 200) {
+      runReport.accepted += batch.length;
+    } else if (status === 202) {
+      runReport.validationPending += batch.length;
+    }
   }
 
   // Save only after every batch is accepted.
   saveHistory(current);
+  runReport.historySaved = true;
 
+  writeRunSummary(
+    runReport.validationPending > 0 ? "Received — some key validation pending" : "Successful",
+  );
   console.log("\nINDEXNOW SUBMISSION: PASS");
 }
 
@@ -293,6 +341,9 @@ if (require.main === module) {
   main().catch((error) => {
     console.error("\nINDEXNOW: FAIL");
     console.error(error.message);
+    if (process.argv.includes("--submit")) {
+      writeRunSummary("Failed");
+    }
     process.exitCode = 1;
   });
 }

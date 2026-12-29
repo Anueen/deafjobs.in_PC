@@ -19,8 +19,8 @@ const WORKER_URL = "https://deafjobs-sitemap.deafinjobs.workers.dev";
 const sitemaps = [
   {
     name: "Public pages",
-    description: "Main website sitemap",
-    url: `${SITE_URL}/sitemap.xml`,
+    description: "Public website page URLs",
+    url: `${SITE_URL}/sitemap-pages.xml`,
     icon: "globe",
     counterId: "publicPageCount",
   },
@@ -277,7 +277,95 @@ async function checkSitemap(sitemap, index) {
 // ==========================================
 // REFRESH ALL SITEMAPS
 // ==========================================
+async function checkSitemapIndex() {
+  const status = $("sitemapIndexStatus");
 
+  if (!status) return;
+
+  status.textContent = "Checking sitemap index...";
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT);
+
+  try {
+    const response = await fetch(`${SITE_URL}/sitemap.xml`, {
+      method: "GET",
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const xml = await response.text();
+
+    const parsed = new DOMParser().parseFromString(xml, "application/xml");
+
+    const root = parsed.documentElement;
+
+    if (
+      parsed.getElementsByTagName("parsererror").length ||
+      root.localName !== "sitemapindex" ||
+      root.namespaceURI !== SITEMAP_NAMESPACE
+    ) {
+      throw new Error("Invalid sitemap index");
+    }
+
+    const entries = Array.from(root.children).filter(
+      (node) => node.localName === "sitemap" && node.namespaceURI === SITEMAP_NAMESPACE,
+    );
+
+    const urls = new Set();
+
+    for (const entry of entries) {
+      const loc = Array.from(entry.children).find(
+        (node) => node.localName === "loc" && node.namespaceURI === SITEMAP_NAMESPACE,
+      );
+
+      const url = new URL(loc?.textContent.trim() || "");
+
+      if (url.origin !== SITE_URL || url.username || url.password || url.hash) {
+        throw new Error("Invalid sitemap reference");
+      }
+
+      urls.add(url.href);
+    }
+
+    if (!urls.size) {
+      throw new Error("Sitemap index is empty");
+    }
+
+    const expected = ["sitemap-pages.xml", "sitemap-jobs.xml", "sitemap-blog.xml"];
+
+    const missing = expected.filter((file) => !urls.has(`${SITE_URL}/${file}`));
+
+    const hasEvents = urls.has(`${SITE_URL}/sitemap-events.xml`);
+
+    status.className =
+      missing.length || !hasEvents
+        ? "mt-1 text-xs font-medium text-amber-700"
+        : "mt-1 text-xs font-medium text-emerald-700";
+
+    status.textContent = missing.length
+      ? `${urls.size} references · Missing: ${missing.join(", ")}`
+      : `${urls.size} references · ${
+          hasEvents ? "All expected sitemaps listed" : "Events not listed"
+        }`;
+  } catch (error) {
+    status.className = "mt-1 text-xs font-medium text-red-700";
+
+    status.textContent =
+      error.name === "AbortError" ? "Index check timed out" : "Unable to verify sitemap index";
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 async function refreshSitemaps() {
   if (isRefreshing) {
     return;
@@ -296,10 +384,10 @@ async function refreshSitemaps() {
   $("seoLastChecked").textContent = "Checking production sitemaps...";
 
   try {
-    const results = await Promise.allSettled(
-      sitemaps.map((sitemap, index) => checkSitemap(sitemap, index)),
-    );
-
+    const [results] = await Promise.all([
+      Promise.allSettled(sitemaps.map((sitemap, index) => checkSitemap(sitemap, index))),
+      checkSitemapIndex(),
+    ]);
     const successful = results.filter(
       (result) => result.status === "fulfilled" && result.value === true,
     ).length;

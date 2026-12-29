@@ -78,7 +78,7 @@
           <section class="grid shrink-0 grid-cols-2 gap-3 xl:grid-cols-4">
             <article
               data-animate="dashboard"
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-xl bg-blue-50 p-3 text-blue-600">
                 <i data-lucide="briefcase-business" class="h-5 w-5"></i>
@@ -92,7 +92,7 @@
 
             <article
               data-animate="dashboard"
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-xl bg-emerald-50 p-3 text-emerald-600">
                 <i data-lucide="check-circle" class="h-5 w-5"></i>
@@ -106,7 +106,7 @@
 
             <article
               data-animate="dashboard"
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-xl bg-amber-50 p-3 text-amber-600">
                 <i data-lucide="file-pen-line" class="h-5 w-5"></i>
@@ -120,7 +120,7 @@
 
             <article
               data-animate="dashboard"
-              class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4"
             >
               <div class="rounded-xl bg-slate-100 p-3 text-slate-600">
                 <i data-lucide="archive" class="h-5 w-5"></i>
@@ -163,8 +163,59 @@
 
           <section
             data-animate="dashboard"
-            class="flex min-h-72 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            class="flex min-w-0 shrink-0 flex-col rounded-2xl border border-slate-200 bg-white"
           >
+            <div
+              id="statusTabs"
+              role="group"
+              aria-label="Filter jobs by status"
+              class="flex flex-wrap items-center gap-2 border-b border-slate-200 p-4"
+            >
+              <button
+                type="button"
+                data-status="all"
+                aria-pressed="true"
+                class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+              >
+                All jobs
+              </button>
+
+              <button
+                type="button"
+                data-status="published"
+                aria-pressed="false"
+                class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Active
+              </button>
+
+              <button
+                type="button"
+                data-status="draft"
+                aria-pressed="false"
+                class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Drafts
+              </button>
+
+              <button
+                type="button"
+                data-status="expired"
+                aria-pressed="
+                class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Expired
+              </button>
+
+              <button
+                type="button"
+                data-status="archived"
+                aria-pressed="false"
+                class="rounded-lg px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+              >
+                Archived
+              </button>
+            </div>
             <!-- FILTER TOOLBAR -->
 
             <div class="flex shrink-0 flex-wrap items-center gap-3 border-b border-slate-200 p-4">
@@ -195,6 +246,7 @@
 
               <select
                 id="statusFilter"
+                hidden
                 aria-label="Filter by status"
                 class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
               >
@@ -204,7 +256,15 @@
                 <option value="archived">Archived</option>
                 <option value="expired">Expired</option>
               </select>
-
+                 <select
+                    id="deadlineFilter"
+                    aria-label="Filter by deadline"
+                    class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                  >
+                    <option value="all">All deadlines</option>
+                    <option value="soon">Closing within 7 days</option>
+                    <option value="passed">Deadline passed</option>
+                  </select>
               <select
                 id="typeFilter"
                 aria-label="Filter by employment type"
@@ -231,7 +291,7 @@
 
             <!-- TABLE CONTENT -->
 
-            <div class="min-h-0 flex-1 overflow-auto">
+            <div class="overflow-x-auto">
               <table class="hidden w-full min-w-[850px] text-left text-sm lg:table">
                 <thead
                   class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-xs text-slate-500"
@@ -322,7 +382,6 @@
           class="flex shrink-0 items-center justify-between border-t border-slate-200 bg-white px-5 py-2.5 text-[11px] text-slate-500"
         >
           <span>&copy; DeafJobs.in — Administration</span>
-          <span>Version 4.2</span>
         </footer>
       </div>
     </div>

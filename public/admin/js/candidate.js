@@ -273,31 +273,86 @@ function initials(name) {
 function addField(container, label, value, fullWidth = false) {
   const wrapper = document.createElement("div");
 
-  wrapper.className = "min-w-0 rounded-lg bg-slate-50 p-3 " + (fullWidth ? "sm:col-span-2" : "");
+  wrapper.className =
+    "min-w-0 border-b border-slate-100 px-1 py-2.5 " + (fullWidth ? "sm:col-span-2" : "");
 
   const term = document.createElement("dt");
 
   term.className = "text-xs font-medium text-slate-500";
-
   term.textContent = label;
 
   const description = document.createElement("dd");
 
   description.className =
-    "mt-1 whitespace-pre-wrap wrap-break-word " + "text-sm font-medium text-slate-800";
+    "mt-1 whitespace-pre-wrap wrap-break-word text-sm font-semibold text-slate-800";
 
   description.textContent =
     value === undefined || value === null || value === "" ? "Not provided" : String(value);
 
-  wrapper.append(term, description);
+  if (container.id === "verificationFields" && ["Yes", "No"].includes(value)) {
+    description.className =
+      value === "Yes"
+        ? "mt-1 inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"
+        : "mt-1 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600";
+  }
 
+  wrapper.append(term, description);
   container.append(wrapper);
+
+  return description;
 }
 
 // ==========================================
 // RENDER PROFILE
 // ==========================================
+function addPrivateContactField(container, label, value, maskedValue) {
+  const field = addField(container, label, value ? maskedValue : "");
 
+  if (!value) return field;
+
+  const text = document.createElement("span");
+
+  text.textContent = maskedValue;
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+
+  button.className =
+    "ml-2 rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50";
+
+  button.textContent = "Show";
+
+  button.setAttribute("aria-label", `Show ${label}`);
+  button.setAttribute("aria-pressed", "false");
+
+  let revealed = false;
+
+  button.addEventListener("click", () => {
+    if (!isSessionActive()) {
+      revealed = false;
+      text.textContent = maskedValue;
+      button.textContent = "Show";
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", `Show ${label}`);
+      return;
+    }
+
+    revealed = !revealed;
+
+    text.textContent = revealed ? value : maskedValue;
+
+    button.textContent = revealed ? "Hide" : "Show";
+
+    button.setAttribute("aria-pressed", String(revealed));
+
+    button.setAttribute("aria-label", `${revealed ? "Hide" : "Show"} ${label}`);
+  });
+
+  field.replaceChildren(text, button);
+
+  return field;
+}
 function renderProfile() {
   $("profileAvatar").textContent = initials(candidate.fullname);
 
@@ -322,7 +377,14 @@ function renderProfile() {
 
   addField(personal, "Full name", candidate.fullname);
 
-  addField(personal, "WhatsApp number", candidate.whatsapp ? `+91 ${candidate.whatsapp}` : "");
+  const phone = String(candidate.whatsapp || "");
+
+  const whatsappField = addPrivateContactField(
+    personal,
+    "WhatsApp number",
+    phone ? `+91 ${phone}` : "",
+    /^\d{10}$/.test(phone) ? `+91 ••••••${phone.slice(-4)}` : "••••••••••",
+  );
 
   if (candidate.terms === true && /^[6-9]\d{9}$/.test(candidate.whatsapp || "")) {
     const whatsappLink = document.createElement("a");
@@ -337,14 +399,14 @@ function renderProfile() {
     whatsappLink.rel = "noopener noreferrer";
 
     whatsappLink.className =
-      "inline-flex w-fit items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700";
+      "mt-2 flex w-fit items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100";
 
     whatsappLink.textContent = "Open WhatsApp";
 
-    personal.append(whatsappLink);
+    whatsappField.append(whatsappLink);
   }
 
-  addField(personal, "Email address", candidate.email);
+  addPrivateContactField(personal, "Email address", candidate.email, "••••••@••••••");
   addField(personal, "City", candidate.city);
 
   addField(personal, "State", candidate.state);
