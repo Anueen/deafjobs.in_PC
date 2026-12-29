@@ -92,6 +92,8 @@ function initializeCandidateFilters() {
 function initializeEvents() {
   $("refreshBtn").addEventListener("click", loadCandidates);
 
+  $("exportCandidatesBtn").addEventListener("click", exportCandidatesCSV);
+
   $("searchInput").addEventListener("input", resetFilters);
   document.querySelectorAll("#candidateStatusTabs [data-status]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -172,7 +174,7 @@ async function loadCandidates() {
   if (loading) return;
 
   loading = true;
-
+  updateExportButton();
   $("refreshBtn").disabled = true;
   animateRefresh($("refreshBtn"), true);
   $("candidateLoading").classList.remove("hidden");
@@ -234,7 +236,7 @@ async function loadCandidates() {
     $("resultCount").textContent = "Loading failed";
   } finally {
     loading = false;
-
+    updateExportButton();
     $("refreshBtn").disabled = false;
     $("candidateLoading").classList.add("hidden");
     animateRefresh($("refreshBtn"), false);
@@ -539,8 +541,9 @@ function statusBadge(value) {
 // ==========================================
 // RENDER CANDIDATE TABLE
 // ==========================================
-
 function renderCandidates() {
+  updateExportButton();
+
   const total = filteredCandidates.length;
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -710,4 +713,89 @@ function createCandidateCard(candidate) {
   footer.append(statusBadge(candidate.placementStatus), cells[6].firstElementChild);
   card.append(footer);
   return card;
+}
+// ==========================================
+// CANDIDATE CSV EXPORT
+// ==========================================
+
+function updateExportButton() {
+  $("exportCandidatesBtn").disabled =
+    loading ||
+    filteredCandidates.length === 0 ||
+    !currentUser ||
+    auth.currentUser?.uid !== currentUser.uid ||
+    $("adminApp").classList.contains("hidden");
+}
+
+function escapeCSV(value) {
+  let text = String(value ?? "");
+
+  // Remove control characters to keep fields single-line.
+  text = text.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ");
+
+  // Protect against spreadsheet formula injection.
+  if (/^[\s\u200b-\u200f\ufeff]*[=+\-@]/u.test(text.normalize("NFKC"))) {
+    text = "'" + text;
+  }
+
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function exportCandidatesCSV() {
+  if (
+    loading ||
+    !filteredCandidates.length ||
+    !currentUser ||
+    auth.currentUser?.uid !== currentUser.uid ||
+    $("adminApp").classList.contains("hidden")
+  ) {
+    return;
+  }
+
+  const headers = [
+    "Candidate Name",
+    "Education",
+    "Experience",
+    "City",
+    "State",
+    "Job Preference",
+    "Review Status",
+    "Profile Verified",
+    "Placement Status",
+    "Registration Date (IST)",
+  ];
+
+  const rows = filteredCandidates.map((candidate) => [
+    candidate.fullname,
+    candidate.education,
+    candidate.experience,
+    candidate.city,
+    candidate.state,
+    candidate.jobRole,
+    candidate.status === "reviewing" ? "Under review" : formatLabel(candidate.status),
+    candidate.verified === true ? "Yes" : "No",
+    formatLabel(candidate.placementStatus),
+    formatRegistrationDate(candidate.createdAt).date,
+  ]);
+
+  const csv = [headers, ...rows].map((row) => row.map(escapeCSV).join(",")).join("\r\n");
+
+  const blob = new Blob(["\uFEFF", csv], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const date = dayFormatter.format(new Date());
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = `deafjobs-candidates-${date}.csv`;
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

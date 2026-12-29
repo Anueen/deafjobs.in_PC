@@ -210,25 +210,7 @@ function renderDashboardDoughnuts(counts) {
     "Candidates",
   );
 }
-function setAdminAttentionCount(count) {
-  const badge = $("adminAttentionBadge");
-  const link = $("adminAttentionLink");
 
-  if (!badge || !link) return;
-
-  const valid = Number.isSafeInteger(count) && count >= 0;
-
-  badge.textContent = valid ? (count > 99 ? "99+" : String(count)) : "";
-
-  badge.classList.toggle("hidden", !valid || count === 0);
-
-  link.setAttribute(
-    "aria-label",
-    valid
-      ? `Open action center: ${count} items need attention`
-      : "Open action center: count unavailable",
-  );
-}
 async function loadStatistics() {
   const deadlineStats = loadDeadlineStatistics();
 
@@ -261,26 +243,12 @@ async function loadStatistics() {
     ]),
   );
   renderDashboardDoughnuts(counts);
-  const attentionDeadlines = await deadlineStats.catch(() => null);
 
-  const attentionCounts = [
-    counts.newCandidateCount,
-    counts.reviewingCandidateCount,
-    counts.draftCount,
-    attentionDeadlines?.closingSoon,
-    attentionDeadlines?.deadlinePassed,
-  ];
-
-  const validAttentionCounts = attentionCounts.every(
-    (value) => Number.isSafeInteger(value) && value >= 0,
-  );
-
-  setAdminAttentionCount(
-    validAttentionCounts ? attentionCounts.reduce((total, value) => total + value, 0) : NaN,
-  );
   results.forEach((result, index) => {
     const [id] = counters[index];
-
+    if (result.status === "rejected") {
+      console.error(`[Dashboard Counter] ${id}:`, result.reason);
+    }
     const value = result.status === "fulfilled" ? result.value : NaN;
     animateCounter(id, value);
     if (id === "newCandidateCount") {
@@ -1111,7 +1079,19 @@ async function refreshDashboard() {
     }
 
     const failures = results.filter((result) => result.status === "rejected");
+    const sections = [
+      "Dashboard statistics",
+      "Recent jobs",
+      "Deadline statistics",
+      "Registration activity",
+      "System health",
+    ];
 
+    results.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.error(`[Dashboard] ${sections[index]} failed:`, result.reason);
+      }
+    });
     if (results[1].status === "rejected") {
       setText("recentJobs", "Unable to load recent jobs.");
     }
