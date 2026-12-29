@@ -1,5 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
+  // NEW YEAR 2027 BANNER
+  // ==========================================
+
+  const newYearBanner = document.getElementById("newYearBanner");
+
+  const newYearStart = Date.parse("2027-01-01T00:00:00+05:30");
+
+  const newYearEnd = Date.parse("2027-02-01T00:00:00+05:30");
+
+  const now = Date.now();
+
+  if (newYearBanner) {
+    const showBanner = now >= newYearStart && now < newYearEnd;
+
+    newYearBanner.classList.toggle("hidden", !showBanner);
+  }
+  // ==========================================
   // CONFIGURATION
   // ==========================================
   const BOOKING_ENABLED = true;
@@ -21,7 +38,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // DOM ELEMENTS
   // ==========================================
+  const copyrightYear = document.getElementById("copyrightYear");
 
+  if (copyrightYear) {
+    copyrightYear.textContent = new Intl.DateTimeFormat("en-IN", {
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+  }
   const form = document.getElementById("englishDemoForm");
   const formFields = document.getElementById("demoFormFields");
   const submitButton = document.getElementById("demoSubmitButton");
@@ -74,6 +98,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     status.classList.add(...(styles[type] || styles.info));
     status.textContent = message;
+    if (type === "success") {
+      preferences.hidden = true;
+      heading.textContent = submitted ? "Request sent" : "Test complete";
+      status.tabIndex = -1;
+      status.focus();
+    }
   }
 
   function clearStatus() {
@@ -95,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
 
   function updateSubmitButton() {
+    back.disabled = isSubmitting || submitted || verificationCompleted || submissionUncertain;
     submitButton.disabled =
       !bookingAvailable ||
       !turnstileToken ||
@@ -114,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else if (submissionUncertain) {
       submitText.textContent = "Submission Unconfirmed";
     } else {
-      submitText.textContent = "Request Free Demo Class";
+      submitText.textContent = "Request my free class";
     }
   }
   // ==========================================
@@ -165,7 +196,27 @@ document.addEventListener("DOMContentLoaded", () => {
     clearStatus();
   });
 
-  function validateForm() {
+  const details = document.getElementById("detailsStep");
+  const preferences = document.getElementById("classStep");
+  const finish = document.getElementById("finishStep");
+  const back = document.getElementById("previousStep");
+  const heading = document.getElementById("stepHeading");
+  let securityStarted = false;
+
+  function changeStep(second) {
+    details.hidden = second;
+    preferences.hidden = finish.hidden = !second;
+    form.classList.toggle("second", second);
+    heading.textContent = second ? "Step 2 of 2 · Your class" : "Step 1 of 2 · Your details";
+    heading.focus();
+    heading.scrollIntoView({ block: "start" });
+    if (second && !securityStarted) {
+      securityStarted = true;
+      loadTurnstile();
+    }
+  }
+
+  function validateDetails() {
     if (!fullName || !whatsapp) return false;
 
     fullName.setCustomValidity(
@@ -176,7 +227,30 @@ document.addEventListener("DOMContentLoaded", () => {
       normalizeWhatsapp(whatsapp.value) ? "" : "Please enter a valid Indian mobile number.",
     );
 
-    return form.reportValidity();
+    const invalid = [...details.querySelectorAll("input")].find((input) => !input.validity.valid);
+    if (!invalid) return true;
+    if (details.hidden) changeStep(false);
+    invalid.reportValidity();
+    return false;
+  }
+
+  function nextStep() {
+    if (!formFields.disabled && validateDetails()) changeStep(true);
+  }
+
+  document.getElementById("continueStep").addEventListener("click", nextStep);
+  back.addEventListener("click", () => {
+    if (!formFields.disabled) changeStep(false);
+  });
+  details.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing && event.target.matches("input")) {
+      event.preventDefault();
+      nextStep();
+    }
+  });
+
+  function validateForm() {
+    return validateDetails() && form.reportValidity();
   }
 
   // ==========================================
@@ -312,6 +386,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (!details.hidden) {
+      nextStep();
+      return;
+    }
     if (!validateForm()) return;
 
     if (!turnstileToken) {
@@ -487,7 +565,6 @@ document.addEventListener("DOMContentLoaded", () => {
     developmentNotice?.classList.add("hidden");
   }
 
+  if (!bookingAvailable && noticeText) noticeText.textContent = "Demo booking is unavailable here.";
   updateSubmitButton();
-
-  loadTurnstile();
 });
