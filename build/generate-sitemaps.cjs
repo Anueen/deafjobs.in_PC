@@ -202,10 +202,15 @@ function collectGeneratedPages(folder, marker) {
       .toLowerCase()
       .split(/[\s,]+/);
 
+    // Exclude non-indexable jobs without blocking deployment.
     if (directives.includes("noindex") || directives.includes("none")) {
+      if (folder === "jobs") {
+        console.log(`SKIPPED NON-INDEXABLE JOB: ${url}`);
+        continue;
+      }
+
       throw new Error(`Non-indexable page: ${url}`);
     }
-
     entries.push({
       loc: url,
       lastmod: folder === "blog" ? getBlogLastmod(head) : "",
@@ -255,7 +260,7 @@ function createSitemapIndex() {
 }
 
 function generateSitemaps() {
-  console.log("\nDEAFJOBS SITEMAP GENERATOR v1.1.0");
+  console.log("\nDEAFJOBS SITEMAP GENERATOR v1.1.1");
 
   const academyPages = collectAcademyPages();
 
