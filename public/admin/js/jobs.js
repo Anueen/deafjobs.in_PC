@@ -1,6 +1,13 @@
 import { auth, db } from "../../js/firebase-config.js";
 
-import { hasDeadlineExpired, formatDeadline } from "../../js/jobs-api.js";
+import {
+  hasDeadlineExpired,
+  formatDeadline,
+  getJobClosingInfo,
+  isJobClosingSoon,
+  formatJobClosing,
+} from "../../js/jobs-api.js";
+
 import { protectPage } from "./guard.js";
 
 import { initializeLayout, renderIcons } from "./layout.js";
@@ -176,30 +183,14 @@ function todayIndia() {
 }
 
 function isExpired(job) {
-  return job.status === "published" && hasDeadlineExpired(job);
+  return job.status === "published" && getJobClosingInfo(job).status === "expired";
 }
 
 function effectiveStatus(job) {
   return isExpired(job) ? "expired" : job.status;
 }
 function isClosingSoon(job) {
-  if (job.status !== "published" || isExpired(job)) {
-    return false;
-  }
-
-  if (typeof job.deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(job.deadline)) {
-    return false;
-  }
-
-  const today = todayIndia();
-
-  const end = new Date(`${today}T00:00:00Z`);
-
-  end.setUTCDate(end.getUTCDate() + 7);
-
-  const cutoff = end.toISOString().slice(0, 10);
-
-  return job.deadline >= today && job.deadline <= cutoff;
+  return isJobClosingSoon(job);
 }
 
 function formatDate(value) {
@@ -505,7 +496,7 @@ function createJobRow(job) {
   const deadlineCell = createElement(
     "td",
     "whitespace-nowrap px-4 py-3 text-xs text-slate-600",
-    formatDeadline(job),
+    formatJobClosing(job),
   );
 
   const statusCell = createElement("td", "px-4 py-3");
@@ -536,11 +527,11 @@ function createJobRow(job) {
 
   // Share published active jobs on WhatsApp
 
-  if (job.status === "published" && !isExpired(job)) {
+  if (job.status === "published" && !hasDeadlineExpired(job)) {
     const whatsapp = actionButton("message-circle", "Share on WhatsApp", () => {
       if (state.busy || state.loading) return;
 
-      if (isExpired(job)) {
+      if (hasDeadlineExpired(job)) {
         showMessage("Applications for this job have closed.", true);
         return;
       }
@@ -680,7 +671,7 @@ function createMobileJob(job) {
   [
     ["Sector", capitalize(job.sector)],
     ["Location", job.location || "—"],
-    ["Deadline", formatDeadline(job)],
+    ["Closing date", formatJobClosing(job)],
     ["Type", capitalize(job.employmentType)],
   ].forEach(([label, value]) => {
     const item = createElement("div", "min-w-0 break-words");

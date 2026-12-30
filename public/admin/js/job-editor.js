@@ -179,6 +179,7 @@ const initialData = {
   walkInTime: "",
   walkInVenue: "",
   walkInDocuments: "",
+  walkInSchedules: [],
 
   // Official verification
   sourceVerified: false,
@@ -1108,7 +1109,19 @@ function showJsonImportPreview(nextData, count) {
 
     const fields = dialog.querySelector("#json-preview-fields");
 
-    const formatValue = (value) => {
+    const formatValue = (value, key) => {
+      if (key === "walkInSchedules") {
+        if (!Array.isArray(value) || !value.length) {
+          return "No schedules added";
+        }
+
+        return value
+          .map(
+            (schedule, index) =>
+              `${index + 1}. ${schedule.postName || "Common schedule"} | ${schedule.date || "Date not specified"} | ${schedule.time ? `${schedule.time} IST` : "Time not specified"}`,
+          )
+          .join("\n");
+      }
       if (value === "" || value == null) {
         return "Not specified";
       }
@@ -1144,11 +1157,11 @@ function showJsonImportPreview(nextData, count) {
 
       const oldValue = document.createElement("p");
       oldValue.className = "text-xs text-gray-500 break-words";
-      oldValue.textContent = `Existing: ${formatValue(data[key])}`;
+      oldValue.textContent = `Existing: ${formatValue(data[key], key)}`;
 
       const newValue = document.createElement("p");
       newValue.className = "mt-1 text-sm text-green-700 break-words";
-      newValue.textContent = `New: ${formatValue(nextData[key])}`;
+      newValue.textContent = `New: ${formatValue(nextData[key], key)}`;
 
       item.append(label, oldValue, newValue);
       fields.append(item);
@@ -1461,7 +1474,16 @@ function createSmartPaste() {
               nextData[key] = String(value);
             }
           }
+          // Multiple walk-in schedules
+          else if (key === "walkInSchedules") {
+            const scheduleError = validateWalkInSchedules(value, true);
 
+            if (scheduleError) {
+              throw new Error(scheduleError);
+            }
+
+            nextData[key] = buildWalkInSchedulesPayload(value);
+          }
           // Post-wise vacancies
           else if (key === "postVacancies") {
             if (value === null) {
@@ -1664,7 +1686,35 @@ function createSmartPaste() {
         errors.push("applicationStartDate cannot be after deadline.");
       }
 
-      if (nextData.applicationMode === "walk-in" && nextData.walkInTime && !nextData.walkInDate) {
+      if (
+        !Object.hasOwn(imported, "walkInSchedules") &&
+        (Object.hasOwn(imported, "walkInDate") || Object.hasOwn(imported, "walkInTime"))
+      ) {
+        nextData.walkInSchedules = [];
+      }
+
+      const importedScheduleError = validateWalkInSchedules(nextData.walkInSchedules, true);
+
+      if (importedScheduleError) {
+        errors.push(importedScheduleError);
+      }
+
+      if (Array.isArray(nextData.walkInSchedules) && nextData.walkInSchedules.length) {
+        if (nextData.applicationMode !== "walk-in") {
+          errors.push("walkInSchedules requires walk-in application mode.");
+        }
+
+        if (imported.walkInDate || imported.walkInTime) {
+          errors.push("Use walkInSchedules or the single walk-in date and time, not both.");
+        }
+
+        nextData.walkInDate = "";
+        nextData.walkInTime = "";
+      } else if (
+        nextData.applicationMode === "walk-in" &&
+        nextData.walkInTime &&
+        !nextData.walkInDate
+      ) {
         errors.push("walkInDate is required when walkInTime is provided.");
       }
       const requiredFields = {
@@ -1833,7 +1883,14 @@ function createSmartPaste() {
     walkInTime: "",
     walkInVenue: "",
     walkInDocuments: "",
-
+    walkInSchedules: [
+      "Walk-in schedules: Array of up to 20 schedule objects",
+      "Schedule fields: postName, date, time",
+      "Schedule date: Required, YYYY-MM-DD",
+      "Schedule post name and reporting time: Optional",
+      "Use either walkInSchedules or walkInDate/walkInTime",
+      "Stipend amount and period may be unspecified",
+    ],
     seoTitle: "",
     seoDescription: "",
   };
@@ -2556,8 +2613,12 @@ function renderSalaryFields(container) {
         type: "number",
         min: 1,
         max: 100000000,
-        required: true,
-        placeholder: "e.g. 25000",
+        required: type === "fixed",
+        placeholder: type === "stipend" ? "Leave empty if not disclosed" : "e.g. 25000",
+        help:
+          type === "stipend"
+            ? "Enter the amount only if disclosed in the official notification."
+            : "",
       }),
     );
   }
@@ -2590,11 +2651,15 @@ function renderSalaryFields(container) {
     container.append(
       field({
         key: "salaryPeriod",
-        label: "Salary period",
+        label: type === "stipend" ? "Stipend period" : "Salary period",
         type: "select",
         options: SALARY_PERIODS,
-        required: true,
+        required: type !== "stipend",
         full: true,
+        help:
+          type === "stipend"
+            ? "Select a period only if confirmed by the official notification."
+            : "",
       }),
     );
   }
@@ -2788,7 +2853,142 @@ function renderSalary(container) {
 // ==========================================
 // STEP 7: APPLICATION
 // ==========================================
+function renderWalkInSchedules(container, refresh) {
+  const section = element(
+    "div",
+    "space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2",
+  );
 
+  const header = element("div", "flex flex-wrap items-center justify-between gap-2");
+
+  const addButton = element(
+    "button",
+    "rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50",
+    "+ Add schedule",
+  );
+
+  addButton.type = "button";
+  addButton.disabled = data.walkInSchedules.length >= 10;
+
+  addButton.addEventListener("click", () => {
+    if (busy || data.walkInSchedules.length >= 10) return;
+
+    let schedules = [...data.walkInSchedules];
+
+    if (!schedules.length && (data.walkInDate || data.walkInTime)) {
+      schedules.push({
+        postName: "",
+        date: data.walkInDate,
+        time: data.walkInTime,
+      });
+
+      data.walkInDate = "";
+      data.walkInTime = "";
+    }
+
+    data.walkInSchedules = [
+      ...schedules,
+      {
+        postName: "",
+        date: "",
+        time: "",
+      },
+    ];
+
+    markDirty();
+    refresh();
+
+    container.querySelector(`#walk-in-${data.walkInSchedules.length - 1}-postName`)?.focus();
+  });
+
+  header.append(element("h3", "text-sm font-bold", "Walk-in schedules"), addButton);
+
+  section.append(
+    header,
+    element(
+      "p",
+      "text-xs leading-5 text-slate-500",
+      "Add separate schedules for different posts. Leave the reporting time empty if it is not specified.",
+    ),
+  );
+
+  data.walkInSchedules.forEach((schedule, index) => {
+    const card = element("div", "space-y-3 rounded-xl border border-slate-200 bg-white p-4");
+
+    const top = element("div", "flex items-center justify-between gap-2");
+
+    const removeButton = element(
+      "button",
+      "text-xs font-semibold text-red-600 hover:underline",
+      "Remove",
+    );
+
+    removeButton.type = "button";
+    removeButton.setAttribute("aria-label", `Remove schedule ${index + 1}`);
+
+    removeButton.addEventListener("click", () => {
+      if (busy) return;
+
+      data.walkInSchedules = data.walkInSchedules.filter((_, position) => position !== index);
+
+      markDirty();
+      refresh();
+
+      container.querySelector("button")?.focus();
+    });
+
+    top.append(element("h4", "text-sm font-bold", `Schedule ${index + 1}`), removeButton);
+
+    const fields = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+
+    function scheduleField(key, label, type = "text") {
+      const wrapper = element("div", key === "postName" ? "sm:col-span-2" : "min-w-0");
+
+      const input = element("input", inputClass);
+
+      input.id = `walk-in-${index}-${key}`;
+      input.type = type;
+      input.value = schedule[key] || "";
+
+      if (key === "postName") {
+        input.maxLength = 150;
+        input.placeholder = "Leave empty for a common schedule";
+      }
+
+      if (key === "date") {
+        input.required = true;
+      }
+
+      const fieldLabel = element(
+        "label",
+        "mb-1.5 block text-xs font-semibold text-slate-700",
+        label,
+      );
+
+      fieldLabel.htmlFor = input.id;
+
+      input.addEventListener("input", () => {
+        schedule[key] = input.value;
+        markDirty();
+      });
+
+      wrapper.append(fieldLabel, input);
+
+      return wrapper;
+    }
+
+    fields.append(
+      scheduleField("postName", "Post name (Optional)"),
+      scheduleField("date", "Interview date (Required)", "date"),
+      scheduleField("time", "Reporting time (IST)", "time"),
+    );
+
+    card.append(top, fields);
+    section.append(card);
+  });
+
+  container.append(section);
+}
 function renderApplication(container) {
   // Application mode selector
   container.append(
@@ -2860,20 +3060,26 @@ function renderApplication(container) {
 
     // Walk-in interview
     if (isWalkIn) {
+      if (!data.walkInSchedules.length) {
+        dynamicFields.append(
+          field({
+            key: "walkInDate",
+            label: "Interview date",
+            type: "date",
+            required: true,
+          }),
+
+          field({
+            key: "walkInTime",
+            label: "Interview time (IST)",
+            type: "time",
+          }),
+        );
+      }
+
+      renderWalkInSchedules(dynamicFields, renderApplicationFields);
+
       dynamicFields.append(
-        field({
-          key: "walkInDate",
-          label: "Interview date",
-          type: "date",
-          required: true,
-        }),
-
-        field({
-          key: "walkInTime",
-          label: "Interview time (IST)",
-          type: "time",
-        }),
-
         field({
           key: "walkInVenue",
           label: "Interview venue",
@@ -2896,7 +3102,6 @@ function renderApplication(container) {
         }),
       );
     }
-
     // Unspecified application mode
     if (!mode) {
       dynamicFields.append(
@@ -3094,9 +3299,21 @@ function renderApplicationReview(container) {
 
   // Walk-in interview
   if (isWalkIn) {
-    addDetail("Interview date", data.walkInDate);
+    if (data.walkInSchedules.length) {
+      data.walkInSchedules.forEach((schedule, index) => {
+        addDetail(
+          `Schedule ${index + 1} — ${schedule.postName || "Common interview"}`,
+          [
+            schedule.date || "Date not specified",
+            schedule.time ? `${schedule.time} IST` : "Reporting time not specified",
+          ].join("\n"),
+        );
+      });
+    } else {
+      addDetail("Interview date", data.walkInDate);
 
-    addDetail("Interview time", data.walkInTime ? `${data.walkInTime} IST` : "");
+      addDetail("Interview time", data.walkInTime ? `${data.walkInTime} IST` : "");
+    }
 
     addDetail("Interview venue", data.walkInVenue);
 
@@ -3648,7 +3865,55 @@ function validVacancies() {
 // ==========================================
 // STEP VALIDATION
 // ==========================================
+function validateWalkInSchedules(schedules, requireDate = true) {
+  if (!Array.isArray(schedules) || schedules.length > 10) {
+    return "walkInSchedules must be an array of up to 10 schedules.";
+  }
 
+  for (const [index, schedule] of schedules.entries()) {
+    const label = `walkInSchedules[${index}]`;
+
+    if (!schedule || typeof schedule !== "object" || Array.isArray(schedule)) {
+      return `${label} must be an object.`;
+    }
+
+    for (const key of Object.keys(schedule)) {
+      if (!["postName", "date", "time"].includes(key)) {
+        return `${label}: Unsupported field ${key}.`;
+      }
+
+      if (typeof schedule[key] !== "string") {
+        return `${label}.${key} must be text.`;
+      }
+    }
+
+    const postName = (schedule.postName ?? "").trim();
+    const date = (schedule.date ?? "").trim();
+    const time = (schedule.time ?? "").trim();
+
+    if (postName.length > 150) {
+      return `${label}.postName cannot exceed 150 characters.`;
+    }
+
+    if ((requireDate || date || time) && !validDate(date)) {
+      return `${label}.date must be a valid YYYY-MM-DD date.`;
+    }
+
+    if (time && !validDeadlineTime(time)) {
+      return `${label}.time must use HH:mm in IST.`;
+    }
+  }
+
+  return "";
+}
+
+function buildWalkInSchedulesPayload(schedules) {
+  return schedules.map((schedule) => ({
+    postName: (schedule.postName ?? "").trim(),
+    date: (schedule.date ?? "").trim(),
+    time: (schedule.time ?? "").trim(),
+  }));
+}
 function validateApplication(job, publishing = false) {
   const mode = job.applicationMode || "";
 
@@ -3673,32 +3938,51 @@ function validateApplication(job, publishing = false) {
   if (isOffline && !job.applicationAddress.trim()) {
     return "Enter the offline application address.";
   }
-
   // Walk-in interview validation
   if (isWalkIn) {
-    if (!job.walkInDate || !validDate(job.walkInDate)) {
-      return "Enter a valid walk-in interview date.";
+    const scheduleError = validateWalkInSchedules(job.walkInSchedules, true);
+
+    if (scheduleError) {
+      return scheduleError;
     }
+
+    const schedules = job.walkInSchedules.length
+      ? job.walkInSchedules
+      : [
+          {
+            date: job.walkInDate,
+            time: job.walkInTime,
+          },
+        ];
 
     if (!job.walkInVenue.trim()) {
       return "Enter the walk-in interview venue.";
     }
 
-    if (job.walkInTime && !validDeadlineTime(job.walkInTime)) {
-      return "Enter a valid walk-in interview time.";
+    for (const schedule of schedules) {
+      if (!validDate(schedule.date)) {
+        return "Enter a valid walk-in interview date.";
+      }
+
+      if (schedule.time && !validDeadlineTime(schedule.time)) {
+        return "Enter a valid walk-in interview time.";
+      }
     }
 
     if (publishing) {
-      const time = job.walkInTime ? `${job.walkInTime}:00` : "23:59:59";
+      const hasUpcomingSchedule = schedules.some((schedule) => {
+        const time = schedule.time ? `${schedule.time}:00` : "23:59:59";
 
-      const interviewDate = Date.parse(`${job.walkInDate}T${time}+05:30`);
+        const interviewDate = Date.parse(`${schedule.date}T${time}+05:30`);
 
-      if (Date.now() >= interviewDate) {
-        return "The walk-in interview date or time has already passed.";
+        return Number.isFinite(interviewDate) && interviewDate > Date.now();
+      });
+
+      if (!hasUpcomingSchedule) {
+        return "All walk-in interview schedules have already passed.";
       }
     }
   }
-
   // Official recruitment source
   if (!validUrl(job.sourceUrl)) {
     return "Enter a valid HTTPS official source URL.";
@@ -3822,20 +4106,35 @@ function validateSalary(job, publishing = true) {
     return "Invalid salary type.";
   }
 
+  const hasValue = (value) => String(value ?? "").trim() !== "";
+
   function validAmount(value) {
-    const number = Number(value);
+    const text = String(value ?? "").trim();
+
+    if (!/^\d+$/.test(text)) {
+      return false;
+    }
+
+    const number = Number(text);
 
     return Number.isInteger(number) && number >= 1 && number <= 100000000;
   }
 
-  const hasValue = (value) => String(value ?? "").trim() !== "";
-
-  if (type === "fixed" || type === "stipend") {
+  // Fixed salary requires an amount when publishing.
+  if (type === "fixed") {
     if ((publishing || hasValue(job.salaryAmount)) && !validAmount(job.salaryAmount)) {
-      return "Enter a valid salary or stipend amount.";
+      return "Enter a valid salary amount.";
     }
   }
 
+  // Stipend amount is optional.
+  if (type === "stipend") {
+    if (hasValue(job.salaryAmount) && !validAmount(job.salaryAmount)) {
+      return "Enter a valid stipend amount or leave it empty.";
+    }
+  }
+
+  // Salary range validation.
   if (type === "range") {
     if ((publishing || hasValue(job.salaryMin)) && !validAmount(job.salaryMin)) {
       return "Enter a valid minimum salary.";
@@ -3854,14 +4153,18 @@ function validateSalary(job, publishing = true) {
     }
   }
 
+  // Validate salary period.
   if (["fixed", "range", "stipend"].includes(type)) {
     const validPeriod = SALARY_PERIODS.some(([value]) => value && value === job.salaryPeriod);
 
-    if ((publishing || hasValue(job.salaryPeriod)) && !validPeriod) {
+    const periodRequired = publishing && type !== "stipend";
+
+    if ((periodRequired || hasValue(job.salaryPeriod)) && !validPeriod) {
       return "Select a valid salary period.";
     }
   }
 
+  // Government pay scale validation.
   if (type === "pay-level") {
     const payLevel = String(job.salaryPayLevel ?? "").trim();
 
@@ -4471,7 +4774,13 @@ function validateApplicationDraft(job) {
   if (!validModes.includes(mode)) {
     return "Select a valid application mode.";
   }
+  if (mode === "walk-in") {
+    const scheduleError = validateWalkInSchedules(job.walkInSchedules, false);
 
+    if (scheduleError) {
+      return scheduleError;
+    }
+  }
   // Validate provided URLs
   const urlFields = [
     ["applyUrl", "Application URL"],
@@ -4560,8 +4869,15 @@ function formatSalaryText(job) {
         ? `${formatAmount(job.salaryMin)}–${formatAmount(job.salaryMax)}${suffix}`
         : "";
 
-    case "stipend":
-      return job.salaryAmount ? `${formatAmount(job.salaryAmount)}${suffix} (Stipend)` : "";
+    case "stipend": {
+      const amount = Number(job.salaryAmount);
+
+      if (Number.isInteger(amount) && amount >= 1 && amount <= 100000000) {
+        return `${formatAmount(amount)}${suffix} (Stipend)`;
+      }
+
+      return "Stipend — amount not disclosed";
+    }
 
     case "pay-level":
       return String(job.salaryPayLevel ?? "").trim();
@@ -4668,7 +4984,21 @@ function buildPayload(status) {
 
       continue;
     }
+    if (key === "walkInSchedules") {
+      payload[key] =
+        data.applicationMode === "walk-in" ? buildWalkInSchedulesPayload(data.walkInSchedules) : [];
 
+      continue;
+    }
+
+    if (
+      ["walkInDate", "walkInTime"].includes(key) &&
+      data.applicationMode === "walk-in" &&
+      data.walkInSchedules.length
+    ) {
+      payload[key] = "";
+      continue;
+    }
     // Remaining fields
     payload[key] = typeof data[key] === "string" ? data[key].trim() : data[key];
   }
@@ -5085,7 +5415,19 @@ async function loadExistingJob() {
       data[key] = normalizePostVacancies(job[key]);
       continue;
     }
+    if (key === "walkInSchedules") {
+      data[key] = Array.isArray(job[key])
+        ? job[key]
+            .filter((item) => item && typeof item === "object" && !Array.isArray(item))
+            .map((item) => ({
+              postName: typeof item.postName === "string" ? item.postName : "",
+              date: typeof item.date === "string" ? item.date : "",
+              time: typeof item.time === "string" ? item.time : "",
+            }))
+        : [];
 
+      continue;
+    }
     if (key === "salaryType") {
       const value = String(job[key] ?? "")
         .trim()

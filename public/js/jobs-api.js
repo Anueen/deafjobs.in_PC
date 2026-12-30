@@ -56,7 +56,75 @@ function stringList(value) {
     .map((item) => item.trim())
     .filter(Boolean);
 }
+export function getWalkInSchedules(job) {
+  if (!job) return null;
 
+  const raw = job.walkInSchedules;
+
+  if (raw !== undefined && (!Array.isArray(raw) || raw.length > 20)) {
+    return null;
+  }
+
+  const rows = raw?.length
+    ? raw
+    : [
+        {
+          postName: "",
+          date: job.walkInDate ?? "",
+          time: job.walkInTime ?? "",
+        },
+      ];
+
+  if (!raw?.length && rows[0].date === "" && rows[0].time === "") {
+    return [];
+  }
+
+  const result = [];
+
+  for (const row of rows) {
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      return null;
+    }
+
+    const postName = row.postName ?? "";
+    const date = row.date;
+    const time = row.time ?? "";
+
+    if (
+      typeof postName !== "string" ||
+      postName.length > 150 ||
+      !isValidJobDate(date) ||
+      typeof time !== "string" ||
+      (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+    ) {
+      return null;
+    }
+
+    result.push({
+      postName: postName.trim(),
+      date,
+      time,
+    });
+  }
+
+  return result;
+}
+
+export function getWalkInScheduleStatus(job, now = Date.now()) {
+  const schedules = getWalkInSchedules(job);
+
+  if (!schedules?.length) {
+    return "invalid";
+  }
+
+  const upcoming = schedules.some(({ date, time }) => {
+    const timestamp = Date.parse(`${date}T${time ? `${time}:00` : "23:59:59"}+05:30`);
+
+    return Number.isFinite(timestamp) && timestamp > now;
+  });
+
+  return upcoming ? "active" : "expired";
+}
 // ==========================================
 // DATE CONVERSION
 // ==========================================
@@ -85,7 +153,7 @@ export function deadlineIso(job) {
 }
 
 export function hasDeadlineExpired(job) {
-  const status = getDeadlineStatus(job);
+  const { status } = getJobClosingInfo(job);
 
   return ["expired", "invalid", "unavailable"].includes(status);
 }
@@ -120,7 +188,107 @@ export function getDeadlineStatus(job, now = Date.now()) {
 
   return "recorded-active";
 }
+export function getJobClosingInfo(job, now = Date.now()) {
+  const status = getDeadlineStatus(job, now);
 
+  if (status === "invalid" || status === "unavailable") {
+    return { status };
+  }
+
+  let closing = null;
+
+  const explicit = deadlineIso(job);
+
+  if (explicit) {
+    closing = {
+      source: "deadline",
+      date: job.deadline,
+      time: job.deadlineTime || "",
+      timestamp: Date.parse(explicit),
+    };
+  }
+
+  if (job.applicationMode === "walk-in") {
+    const schedules = getWalkInSchedules(job);
+
+    if (!schedules?.length) {
+      if (status === "expired") {
+        return { ...closing, status };
+      }
+
+      return { status: "invalid" };
+    }
+
+    let last = null;
+
+    for (const { date, time } of schedules) {
+      const timestamp = Date.parse(`${date}T${time ? `${time}:00` : "23:59:59"}+05:30`);
+
+      if (!last || timestamp > last.timestamp) {
+        last = {
+          source: "walk-in",
+          date,
+          time,
+          timestamp,
+        };
+      }
+    }
+
+    if (!closing || last.timestamp < closing.timestamp) {
+      closing = last;
+    }
+  }
+
+  if (!closing) {
+    return { status: "unspecified" };
+  }
+
+  return {
+    ...closing,
+    status: now >= closing.timestamp ? "expired" : "recorded-active",
+  };
+}
+
+export function isJobClosingSoon(job, now = Date.now()) {
+  if (job?.status !== "published") {
+    return false;
+  }
+
+  const info = getJobClosingInfo(job, now);
+
+  if (info.status !== "recorded-active") {
+    return false;
+  }
+
+  const today = indiaDate(new Date(now));
+
+  const end = new Date(`${today}T00:00:00Z`);
+
+  end.setUTCDate(end.getUTCDate() + 7);
+
+  const cutoff = end.toISOString().slice(0, 10);
+
+  return info.date <= cutoff;
+}
+
+export function formatJobClosing(job) {
+  const info = getJobClosingInfo(job);
+
+  if (info.status === "invalid") {
+    return "Date not confirmed";
+  }
+
+  if (!info.date) {
+    return "Not specified";
+  }
+
+  const formatted = formatDeadline({
+    deadline: info.date,
+    deadlineTime: info.time,
+  });
+
+  return info.source === "walk-in" ? `Last walk-in: ${formatted}` : formatted;
+}
 export function formatDeadline(job) {
   const deadline = deadlineIso(job);
 
@@ -336,9 +504,10 @@ function normalizeSalary(data) {
       break;
 
     case "stipend":
-      if (salaryAmount !== null && salaryPeriod) {
-        salary = `${formatAmount(salaryAmount)}${suffix} (Stipend)`;
-      }
+      salary =
+        salaryAmount !== null
+          ? `${formatAmount(salaryAmount)}${suffix} (Stipend)`
+          : "Stipend — amount not disclosed";
       break;
 
     case "pay-level":
@@ -595,6 +764,7 @@ function normalizeJob(snapshot) {
     applicationInstructions: text(data.applicationInstructions),
 
     // Walk-in interview
+    // Walk-in interview
     walkInDate: text(data.walkInDate),
 
     walkInTime: text(data.walkInTime),
@@ -602,6 +772,8 @@ function normalizeJob(snapshot) {
     walkInVenue: text(data.walkInVenue),
 
     walkInDocuments: text(data.walkInDocuments),
+
+    walkInSchedules: applicationMode === "walk-in" ? getWalkInSchedules(data) : [],
 
     // Official source verification
     verified: data.sourceVerified === true,

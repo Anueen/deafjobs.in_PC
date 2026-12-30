@@ -6,6 +6,9 @@ import {
   hasDeadlineExpired,
   formatDeadline,
   getDeadlineStatus,
+  getJobClosingInfo,
+  getWalkInSchedules,
+  getWalkInScheduleStatus,
 } from "./jobs-api.js";
 
 // DeafJobs individual job frontend — Phase 12F.8–12F.11
@@ -118,13 +121,7 @@ window.DeafJobsPortal = (() => {
     }
 
     if (getApplicationMode(job) === "walk-in") {
-      const interviewDate = safeText(job.walkInDate);
-
-      if (!validDate(interviewDate)) {
-        return true;
-      }
-
-      return interviewDate < todayIndia();
+      return getWalkInScheduleStatus(job) !== "active";
     }
 
     return false;
@@ -1445,16 +1442,11 @@ window.DeafJobsPortal = (() => {
 
     if (!options.isWalkIn) return null;
 
-    const date = formatWalkInDate(job.walkInDate);
-    const time = formatWalkInTime(job.walkInTime);
+    const schedules = getWalkInSchedules(job);
     const venue = safeText(job.walkInVenue);
     const documents = safeText(job.walkInDocuments);
 
     const instructions = options.applicationInstructions;
-
-    if (!date && !time && !venue && !documents && !instructions) {
-      return null;
-    }
 
     const section = element(
       "div",
@@ -1471,19 +1463,53 @@ window.DeafJobsPortal = (() => {
     section.append(heading);
 
     // Interview schedule
-    const schedule = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
+    // Interview schedules
+    const scheduleList = element("div", "space-y-3");
 
-    const dateItem = createApplicationInfoItem("Interview Date", date, "calendar-days");
+    if (!schedules?.length) {
+      scheduleList.append(
+        element(
+          "p",
+          "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800",
+          "Interview schedule could not be confirmed. Check the official notification.",
+        ),
+      );
+    } else {
+      schedules.forEach((schedule, index) => {
+        const card = element("div", "space-y-3 rounded-xl border border-blue-100 bg-white p-4");
 
-    const timeItem = createApplicationInfoItem("Interview Time", time, "clock");
+        card.append(
+          element(
+            "h4",
+            "break-words text-sm font-extrabold text-slate-900",
+            schedule.postName ||
+              (schedules.length === 1 ? "Interview schedule" : `Interview schedule ${index + 1}`),
+          ),
+        );
 
-    if (dateItem) schedule.append(dateItem);
-    if (timeItem) schedule.append(timeItem);
+        const fields = element("div", "grid grid-cols-1 gap-3 sm:grid-cols-2");
 
-    if (schedule.children.length > 0) {
-      section.append(schedule);
+        const dateItem = createApplicationInfoItem(
+          "Interview Date",
+          formatWalkInDate(schedule.date),
+          "calendar-days",
+        );
+
+        const timeItem = createApplicationInfoItem(
+          "Reporting Time",
+          formatWalkInTime(schedule.time) || "Not specified",
+          "clock",
+        );
+
+        if (dateItem) fields.append(dateItem);
+        if (timeItem) fields.append(timeItem);
+
+        card.append(fields);
+        scheduleList.append(card);
+      });
     }
 
+    section.append(scheduleList);
     // Interview venue
     const venueItem = createApplicationInfoItem("Interview Venue", venue, "map-pin");
 
@@ -1657,26 +1683,21 @@ window.DeafJobsPortal = (() => {
 
     // Walk-in interview protection
     if (getApplicationMode(job) === "walk-in") {
-      const interviewDate = safeText(job.walkInDate);
-      const interviewTime = safeText(job.walkInTime);
+      const schedules = getWalkInSchedules(job);
+      const scheduleStatus = getWalkInScheduleStatus(job);
 
-      if (!validDate(interviewDate)) {
-        return result("invalid", false, "Interview date could not be verified");
-      }
-
-      if (interviewTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(interviewTime)) {
-        return result("invalid", false, "Interview time could not be verified");
-      }
-
-      if (startDate && startDate > interviewDate) {
+      if (scheduleStatus === "invalid") {
         return result("invalid", false, "Interview schedule could not be verified");
       }
 
-      if (interviewDate < today) {
-        return result("walk-in-expired", false, "Walk-in interview date has passed");
+      if (startDate && schedules.some((schedule) => startDate > schedule.date)) {
+        return result("invalid", false, "Interview schedule could not be verified");
+      }
+
+      if (scheduleStatus === "expired") {
+        return result("walk-in-expired", false, "All recorded walk-in schedules have passed");
       }
     }
-
     // Applications have not opened yet
     if (startDate && today < startDate) {
       return result("upcoming", false, `Applications open on ${formatDate(startDate)}`);
@@ -1794,7 +1815,7 @@ window.DeafJobsPortal = (() => {
 
       expired: "The recorded application deadline has passed. Application actions are unavailable.",
 
-      "walk-in-expired": "The recorded walk-in interview date has passed.",
+      "walk-in-expired": "All recorded walk-in interview schedules have passed.",
 
       invalid:
         "The application schedule contains missing or invalid information. Verify the official notification.",
@@ -1981,7 +2002,7 @@ window.DeafJobsPortal = (() => {
         icon: "users",
       },
       {
-        label: "Salary / Pay",
+        label: job.salaryType === "stipend" ? "Stipend" : "Salary / Pay",
         value: jobContentText(job.salary),
         icon: "wallet",
       },
@@ -3126,7 +3147,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       Boolean(job.slug) &&
       validLocation &&
       portal.safeUrl(job.sourceUrl) &&
-      portal.safeUrl(job.applyUrl)
+      (job.applicationMode === "walk-in"
+        ? Boolean(portal.safeText(job.walkInVenue)) &&
+          portal.getApplicationAvailability(job).code === "walk-in"
+        : Boolean(portal.safeUrl(job.applyUrl)))
     ) {
       const schema = {
         "@context": "https://schema.org",
@@ -3147,6 +3171,27 @@ document.addEventListener("DOMContentLoaded", async () => {
           job.skills?.length ? `Required skills:\n${job.skills.join("\n")}` : "",
 
           job.requirements?.length ? `Requirements:\n${job.requirements.join("\n")}` : "",
+          job.applicationMode === "walk-in"
+            ? [
+                "Walk-in interview schedules:",
+
+                ...(getWalkInSchedules(job) || []).map((item) =>
+                  [
+                    item.postName,
+                    item.date,
+                    item.time ? `${item.time} IST` : "Reporting time not specified",
+                  ]
+                    .filter(Boolean)
+                    .join(" | "),
+                ),
+
+                `Interview venue: ${job.walkInVenue}`,
+
+                job.walkInDocuments ? `Documents required: ${job.walkInDocuments}` : "",
+              ]
+                .filter(Boolean)
+                .join("\n")
+            : "",
         ]
           .filter(Boolean)
           .join("\n\n")
@@ -3190,10 +3235,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         schema.hiringOrganization.logo = job.logoUrl;
       }
 
-      if (deadlineIso(job)) {
-        schema.validThrough = deadlineIso(job);
-      }
+      const closing = getJobClosingInfo(job);
 
+      const closingIso = closing.date
+        ? deadlineIso({
+            deadline: closing.date,
+            deadlineTime: closing.time ?? "",
+          })
+        : "";
+
+      if (closingIso) {
+        schema.validThrough = closingIso;
+      }
       const employmentTypes = Object.freeze({
         "full-time": "FULL_TIME",
         "part-time": "PART_TIME",
@@ -3278,7 +3331,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    if (job.deadline || job.deadlineTime || job.applicationStartDate || job.walkInDate) {
+    if (
+      job.deadline ||
+      job.deadlineTime ||
+      job.applicationStartDate ||
+      job.walkInDate ||
+      job.applicationMode === "walk-in"
+    ) {
       expiryTimer = window.setInterval(refreshDeadline, 1000);
 
       window.addEventListener("focus", refreshDeadline);

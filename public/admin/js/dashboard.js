@@ -7,7 +7,8 @@ import {
   animateChart,
 } from "./dashboard-animation.js";
 import { db } from "../../js/firebase-config.js";
-import { hasDeadlineExpired } from "../../js/jobs-api.js";
+import { getJobClosingInfo, isJobClosingSoon } from "../../js/jobs-api.js";
+
 import { protectPage } from "./guard.js";
 
 import { CANDIDATE_CONFIG } from "./candidate-config.js";
@@ -485,31 +486,15 @@ async function loadRecentJobs() {
 // ==========================================
 // DEADLINE MONITORING
 // ==========================================
-
 async function loadDeadlineStatistics() {
   setText("closingSoonCount", "—");
   setText("deadlinePassedCount", "—");
 
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-
-  const today = `${values.year}-${values.month}-${values.day}`;
-
-  const nextWeek = new Date(`${today}T00:00:00Z`);
-
-  nextWeek.setUTCDate(nextWeek.getUTCDate() + 7);
-
-  const endDate = nextWeek.toISOString().slice(0, 10);
-
   const snapshot = await getDocsFromServer(
     query(jobsCollection, where("status", "==", "published")),
   );
+
+  const now = Date.now();
 
   let activeCount = 0;
   let closingSoon = 0;
@@ -517,27 +502,25 @@ async function loadDeadlineStatistics() {
 
   snapshot.forEach((document) => {
     const job = document.data();
+    const info = getJobClosingInfo(job, now);
 
-    // Use the same expiry logic as the All Jobs page.
-    if (hasDeadlineExpired(job)) {
+    if (info.status === "expired") {
       deadlinePassed++;
+      return;
+    }
+
+    if (info.status === "invalid" || info.status === "unavailable") {
       return;
     }
 
     activeCount++;
 
-    if (
-      typeof job.deadline === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(job.deadline) &&
-      job.deadline >= today &&
-      job.deadline <= endDate
-    ) {
+    if (isJobClosingSoon(job, now)) {
       closingSoon++;
     }
   });
 
   setText("closingSoonCount", formatNumber(closingSoon));
-
   setText("deadlinePassedCount", formatNumber(deadlinePassed));
 
   return {
